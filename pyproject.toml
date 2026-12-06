@@ -1,0 +1,84 @@
+[project]
+name = "qgen"
+version = "1.0.0"
+description = "Thai and English lesson-to-question-set generator with automatic checks, a JSON API and a web app."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+dependencies = [
+  "argon2-cffi>=25.1.0",
+  "beautifulsoup4>=4.15.0",
+  "fastapi>=0.162.1",
+  "httpx>=0.27",
+  "numpy>=2.4.6",
+  "pillow>=13.0.0",
+  "pydantic>=2.7",
+  "pypdf>=7.0.0",
+  "pypdfium2>=5.15.1",
+  "pythainlp>=5.4.0",
+  "python-crfsuite>=0.9.12",
+  "python-docx>=1.2.0",
+  "python-multipart>=0.0.33",
+  "qdrant-client>=1.20.0",
+  "rapidfuzz>=3.14.6",
+  "uvicorn[standard]>=0.54.0",
+]
+
+[project.scripts]
+qgen = "qgen.cli:main"
+
+[dependency-groups]
+training = [
+  "huggingface-hub>=2.4.0",
+  "pyarrow>=26.0.1",
+  "transformers>=5.22.2",
+  "pyyaml>=6.0",
+  "jinja2>=3.1",
+]
+evaluation = [
+  "huggingface-hub>=2.4.0",
+  "pyarrow>=26.0.1",
+  "transformers>=5.22.2",
+  "sacrebleu>=2.4",
+  "rouge-score>=0.1.2",
+]
+# Optional, not part of dev: BERTScore for evaluation/reference_overlap.py --bertscore
+# (`uv run --group evaluation --group bertscore ...`). torch comes from the CPU-only index.
+bertscore = [
+  "bert-score>=0.3.13",
+  "torch>=2.15",
+]
+docs = [
+  "markdown>=3.7",
+  "pypdf>=7.0.0",
+]
+dev = [
+  "pytest>=8",
+  "jsonschema>=4.23",
+  "pyyaml>=6.0",
+  { include-group = "training" },
+  { include-group = "evaluation" },
+  { include-group = "docs" },
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build]
+# The editable install puts backend/ on sys.path, so `import qgen, qgen_api` works from the root.
+dev-mode-dirs = ["backend"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["backend/qgen", "backend/qgen_api"]
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests", "training/tests", "evaluation/tests", "tools"]

@@ -1,0 +1,49 @@
+# Allow-list for tools/check_wording.py.
+#
+# Entry forms (one per line; "#" starts a comment):
+#   <glob>                    skip the whole file
+#   <glob> | <rule>           skip one rule in the file
+#   <glob> | <rule> | <text>  skip lines of the file that contain <text>
+# Globs are fnmatch patterns on forward-slash paths relative to the repository root.
+
+# ---------------------------------------------------------------------------------------------
+# False positives (checked and judged fine).
+# ---------------------------------------------------------------------------------------------
+
+# Wikipedia article text of the frozen test lessons (data, not project prose).
+data/test/lessons/*.json
+
+# Code strings, unchanged while the pipeline code is frozen: the refusal message for scenario sets
+# in the short prompt style.
+backend/qgen/pipeline.py | P11 | the short style is not built yet
+
+# "Ready to train" is the name of the training-set readiness rule, not a status line.
+training/build_sft.py | P11 | not ready to train
+
+# Synthetic test fixtures: a Windows upload path and an HTTP Retry-After date.
+backend/tests/test_cli.py | P4 | C:\uploads\
+evaluation/tests/test_reference_overlap.py | P4 | C:/data/train.parquet
+training/tests/test_fetch_passages.py | P1 | Retry-After
+
+# Example dates of the date formatter: its doc comments, its shared test cases, and dated
+# fixtures of page tests that render those dates.
+frontend/src/lib/format.ts | P1
+frontend/src/lib/__fixtures__/format_cases.json | P1
+frontend/src/components/Time.tsx | P1
+frontend/src/features/inspector/HowItWorksPage.test.tsx | P1
+frontend/src/features/library/lessons/LessonsPage.test.tsx | P1
+frontend/src/features/library/sets-list/SetsListPage.test.tsx | P1
+frontend/src/pages/AccountPage.test.tsx | P1
+
+# The SIL Open Font License text of the bundled fonts carries its own version date.
+frontend/public/fonts/OFL-*.txt | P1 | 26 February 2007
+
+# Specification build script: "team details" names the cover fields, the Edge path is the
+# browser's standard install location (overridable through QGEN_EDGE), and "G:/" is one of the
+# machine-path patterns the build itself rejects in the Thai chapters.
+docs/spec/build/build_spec.py | P2 | team details
+docs/spec/build/build_spec.py | P4 | DEFAULT_EDGE = r"C:\Program Files
+docs/spec/build/build_spec.py | P4 | ("G:/", "machine path")
+
+# Data-flow diagrams label their data stores D1 to D4 (standard DFD notation, not day codes).
+docs/spec/figures/fig-*dfd*.svg | P9

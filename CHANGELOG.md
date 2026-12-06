@@ -1,0 +1,49 @@
+# Changelog
+
+All notable changes to this project are documented in this file. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- One repository layout: `backend/` (the `qgen` pipeline and the `qgen_api` service), `frontend/`,
+  `training/`, `evaluation/`, `data/`, `docs/` and `tools/`, installed by a single `uv sync`.
+- `docs/api/openapi.yaml`, the JSON API contract.
+- `QGEN_LIBRARY_DIR` to move the lesson library; by default it lives in `data/library/` of the
+  repository, wherever the command runs from.
+- `qgen.loading` (lesson loading) and `qgen.describe` (stage descriptions) as modules of their own;
+  `qgen.cli` still re-exports their names.
+- `tools/check_privacy.py`, a repository check for secrets, machine paths, large files and
+  private names.
+- `.env.example` with the names of every variable the code reads.
+- `tools/check_wording.py`, a repository check for the documentation wording rules, with an
+  allow-list for reviewed exceptions.
+- `docs/design/decisions.md`, the design decisions with their context and consequences.
+- The JSON API (`qgen_api`), described by `docs/api/openapi.yaml`, in place of the
+  server-rendered pages.
+- The React web app in `frontend/`: composer, lesson library, question sets, editing, practice,
+  inspector and account pages.
+- Remote inference on a rented GPU: `backend/qgen/remote.py`, the pod files in `deploy/runpod/`
+  and the runbook `docs/deploy-runpod.md`.
+- Reference-overlap and course metrics: `evaluation/reference_overlap.py` (BLEU, ROUGE and
+  BERTScore against SciQ reference questions) and `evaluation/course_metrics.py`, with their
+  reports in `evaluation/reports/`.
+- The Thai specification in `docs/spec/`, built into a PDF.
+
+### Changed
+
+- The API package is `qgen_api` (it was `app`).
+- Scripts that take `--verifier` default to `typhoon`, the verifier the app uses.
+- `evaluation/cloud/eval_setup.sh` pulls `gemma3:4b` only with `--with-gemma`.
+- `evaluation/eval_extract.py` reads its private deck sample from the git-ignored
+  `evaluation/decks.local.json` and names decks `deck-01`, `deck-02`, ... in its report.
+- `HF_HOME` and the Ollama binary come from the environment (`HF_HOME`, `OLLAMA_EXE`, or `ollama`
+  on `PATH`); no drive is assumed.
+- The first generation scorecard is kept as `evaluation/reports/scorecard_v1.md`.
+- `docs/architecture.md` and the web app sections of `docs/design/` describe the JSON API and the
+  React app.
+- Docstrings, reports and design notes state measurements without dates or anecdotes; provenance
+  dates use ISO 8601.
+- The speed table names the default configuration "baseline".

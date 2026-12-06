@@ -1,0 +1,54 @@
+# Python
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Data built or downloaded locally (never committed)
+data/raw/
+data/cache/
+data/library/
+data/sft/
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+.cache/
+runs/
+outputs/
+wandb/
+testsets/
+evaluation/decks.local.json
+# Explicit for the reference-overlap evaluation (already covered by data/cache/ and runs/)
+data/cache/reference_overlap/
+runs/reference_overlap/
+
+# Thai specification build output and local cover details
+docs/spec/build/out/
+docs/spec/cover.local.yaml
+
+# Privacy and wording gate deny-lists (local only)
+tools/privacy_denylist.local.txt
+tools/wording_denylist.local.txt
+
+# Any other local-only file (name.local.ext)
+*.local.*
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/src/api/schema.gen.ts
+frontend/test-results/
+frontend/playwright-report/
+*.tsbuildinfo
+.vite/
+
+# Local databases
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

@@ -1,0 +1,50 @@
+# Test lessons: the frozen evaluation set. Edit this list, then run
+#   uv run python training/fetch_lessons.py
+#
+# - Never train on these articles. training/build_sft.py drops them from every training source
+#   (iapp_wiki_qa_squad is built from Thai Wikipedia, so overlaps are likely).
+# - Thai and English share topics on purpose, so you can compare languages on the same subject.
+# - Famous topics stress the "needs the lesson" check (models already know them).
+#   Swap a few for less-known ones if most items end up answerable without the lesson.
+lessons:
+  - {id: th-photosynthesis, lang: th, title: การสังเคราะห์ด้วยแสง}
+  - {id: th-solar-system, lang: th, title: ระบบสุริยะ}
+  - {id: th-siamese-revolution, lang: th, title: การปฏิวัติสยาม พ.ศ. 2475}
+  - {id: th-cell, lang: th, title: เซลล์ (ชีววิทยา)}
+  - {id: th-dna, lang: th, title: ดีเอ็นเอ}
+  - {id: th-earthquake, lang: th, title: แผ่นดินไหว}
+  - {id: th-immune-system, lang: th, title: ระบบภูมิคุ้มกัน}
+  - {id: th-greenhouse, lang: th, title: ปรากฏการณ์เรือนกระจก}
+  - {id: th-newton-laws, lang: th, title: กฎการเคลื่อนที่ของนิวตัน}
+  - {id: th-periodic-table, lang: th, title: ตารางธาตุ}
+  - {id: th-atom, lang: th, title: อะตอม}
+  - {id: th-magnet, lang: th, title: แม่เหล็ก}
+  - {id: th-ecosystem, lang: th, title: ระบบนิเวศ}
+  - {id: th-evolution, lang: th, title: วิวัฒนาการ}
+  - {id: th-chao-phraya, lang: th, title: แม่น้ำเจ้าพระยา}
+  - {id: th-sukhothai, lang: th, title: อาณาจักรสุโขทัย}
+  - {id: th-ayutthaya, lang: th, title: อาณาจักรอยุธยา}
+  - {id: th-industrial-revolution, lang: th, title: การปฏิวัติอุตสาหกรรม}
+  - {id: th-supply-demand, lang: th, title: อุปสงค์และอุปทาน}
+  - {id: th-moon, lang: th, title: ดวงจันทร์}
+
+  - {id: en-photosynthesis, lang: en, title: Photosynthesis}
+  - {id: en-solar-system, lang: en, title: Solar System}
+  - {id: en-siamese-revolution, lang: en, title: Siamese revolution of 1932}
+  - {id: en-cell, lang: en, title: Cell (biology)}
+  - {id: en-dna, lang: en, title: DNA}
+  - {id: en-earthquake, lang: en, title: Earthquake}
+  - {id: en-immune-system, lang: en, title: Immune system}
+  - {id: en-greenhouse, lang: en, title: Greenhouse effect}
+  - {id: en-newton-laws, lang: en, title: "Newton's laws of motion"}
+  - {id: en-periodic-table, lang: en, title: Periodic table}
+  - {id: en-atom, lang: en, title: Atom}
+  - {id: en-magnet, lang: en, title: Magnet}
+  - {id: en-ecosystem, lang: en, title: Ecosystem}
+  - {id: en-evolution, lang: en, title: Evolution}
+  - {id: en-chao-phraya, lang: en, title: Chao Phraya River}
+  - {id: en-sukhothai, lang: en, title: Sukhothai Kingdom}
+  - {id: en-ayutthaya, lang: en, title: Ayutthaya Kingdom}
+  - {id: en-industrial-revolution, lang: en, title: Industrial Revolution}
+  - {id: en-supply-demand, lang: en, title: Supply and demand}
+  - {id: en-moon, lang: en, title: Moon}

@@ -1,0 +1,9 @@
+* text=auto
+# Files that run on Linux pods: keep LF line endings in every checkout.
+*.sh text eol=lf
+training/runpod/** text eol=lf
+evaluation/cloud/** text eol=lf
+deploy/runpod/** text eol=lf
+*.woff2 binary
+*.pdf binary
+*.png binary
