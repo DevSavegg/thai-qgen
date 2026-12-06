@@ -1,0 +1,76 @@
+# Runs notebooks/thai_qgen_pipeline.ipynb from top to bottom on clean Linux machines without a GPU:
+# one set up like a Google Colab runtime (root user, /content, no system service manager) and one
+# like a rented GPU machine (root user, any folder). One Thai question is generated, so each run
+# checks the whole path: project folder, workspace, uv environment, Ollama install and start,
+# model pulls, lesson download, chunking, indexing, search, generation, checks and export.
+name: Notebook smoke test
+
+on:
+  workflow_dispatch:
+    inputs:
+      clone:
+        description: Let the notebook clone the project from GitHub, as it does on Colab
+        type: boolean
+        default: false
+  push:
+    paths:
+      - "notebooks/**"
+      - "tools/run_notebook.py"
+      - ".github/workflows/notebook.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  run-all:
+    name: Run all cells (${{ matrix.machine }}, CPU)
+    runs-on: ubuntu-latest
+    container: ubuntu:24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - machine: colab-like
+            folder: /content
+            colab_tag: smoke-test
+          - machine: linux-root
+            folder: /srv/work
+            colab_tag: ""
+    env:
+      COLAB_RELEASE_TAG: ${{ matrix.colab_tag }}
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Install what such a machine already has
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq python3 python3-venv git curl ca-certificates
+
+      - uses: actions/checkout@v4
+        with:
+          path: checkout
+
+      - name: Prepare the working folder
+        run: |
+          python3 -m venv /opt/kernel
+          /opt/kernel/bin/pip install --quiet nbclient ipykernel
+          mkdir -p "${{ matrix.folder }}"
+          cp checkout/notebooks/thai_qgen_pipeline.ipynb "${{ matrix.folder }}/"
+          if [ "${{ inputs.clone }}" != "true" ]; then cp -r checkout "${{ matrix.folder }}/thai-qgen"; fi
+
+      - name: Run all cells
+        run: |
+          /opt/kernel/bin/python checkout/tools/run_notebook.py "${{ matrix.folder }}/thai_qgen_pipeline.ipynb" \
+            --out "${{ matrix.folder }}/executed.ipynb" \
+            --set N_QUESTIONS=1 --set "JOBS=JOBS[:1]"
+
+      - name: Keep the executed notebook and the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: notebook-run-${{ matrix.machine }}
+          if-no-files-found: ignore
+          path: |
+            ${{ matrix.folder }}/executed.ipynb
+            ${{ matrix.folder }}/thai-qgen/workspace/logs/
+            ${{ matrix.folder }}/thai-qgen/workspace/outputs/
