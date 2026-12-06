@@ -36,7 +36,7 @@
 <text x="815.0" y="339.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">DeepSeek API</text>
 <text x="815.0" y="355.0" font-size="12" text-anchor="middle" fill="#444444">[External system]</text>
 <text x="815.0" y="373.0" font-size="12" text-anchor="middle" fill="#111111">DeepSeek V4 Pro writes training</text>
-<text x="815.0" y="388.0" font-size="12" text-anchor="middle" fill="#111111">questions and judges the checker</text>
+<text x="815.0" y="388.0" font-size="12" text-anchor="middle" fill="#111111">questions and reference verdicts</text>
 <polyline points="540,296 688,358" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
 <rect x="690" y="430" width="250" height="96" rx="6" fill="#EEEEEE" stroke="#6B6B6B" stroke-width="1.5"/>
 <text x="815.0" y="459.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">RunPod</text>
@@ -66,7 +66,7 @@
 <rect x="411.0" y="381" width="127.4" height="49" fill="#FFFFFF" opacity="0.92"/>
 <text x="413" y="392" font-size="12" text-anchor="start" fill="#111111">GGUF model file,</text>
 <text x="413" y="408" font-size="12" text-anchor="start" fill="#111111">imported into Ollama</text>
-<text x="413" y="424" font-size="12" text-anchor="start" fill="#111111">by hand</text>
+<text x="413" y="424" font-size="12" text-anchor="start" fill="#111111">manually</text>
 <rect x="30" y="430" width="180" height="116" rx="4" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1"/>
 <text x="40" y="448" font-size="12" text-anchor="start" fill="#111111" font-weight="600">Key</text>
 <rect x="40" y="460" width="26" height="14" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.2"/>

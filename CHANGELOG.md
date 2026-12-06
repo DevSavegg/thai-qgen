@@ -41,6 +41,13 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Changed
 
+- The Thai specification is rewritten in formal wording for a reader who does not know the
+  project, and prints in the layout of a formal Thai report: TH Sarabun PSK, 16 pt text, 24 pt
+  chapter titles and Thai distributed alignment (`"typography": "sarabun"` in
+  `docs/spec/document.json`). The NLP report keeps the IBM Plex layout.
+- `docs/spec/build/build_spec.py` keeps a paragraph with the table, list, figure or code block it
+  introduces, gives long code break points after its separators, reads a fenced code block under
+  a list item, and its `--check` fails when the body text does not print at its size.
 - With a remote model server (`QGEN_OLLAMA_URL` names another machine), a new question set starts
   on the fine-tuned preset. With a local server it starts on Typhoon with the full prompt, as
   before.

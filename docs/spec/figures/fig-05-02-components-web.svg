@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="960" height="830" viewBox="0 0 960 830" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>
 <title>Components of the web app</title>
-<desc>C4 component diagram of the React single-page app: the app shell and router, feature pages, shared UI parts and the data layer that talks to the API server; types are generated from the OpenAPI contract at build time.</desc>
+<desc>C4 component diagram of the React single-page app: the app shell and router, feature pages, shared UI parts and the data layer that talks to the API server; types are generated from the OpenAPI specification at build time.</desc>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker></defs>
 <rect x="0" y="0" width="960" height="830" fill="#FFFFFF"/>
 <text x="20" y="28" font-size="16" text-anchor="start" fill="#1F4E79" font-weight="600">Components of the web app</text>
@@ -98,7 +98,7 @@
 <text x="368" y="600" font-size="12" text-anchor="start" fill="#111111">JSON, SSE</text>
 <text x="368" y="616" font-size="12" text-anchor="start" fill="#111111">[HTTPS, same origin]</text>
 <rect x="560" y="640" width="300" height="64" rx="6" fill="#F3F6F9" stroke="#1F4E79" stroke-width="1.5"/>
-<text x="710.0" y="669.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">OpenAPI contract</text>
+<text x="710.0" y="669.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">OpenAPI specification</text>
 <text x="710.0" y="685.5" font-size="12" text-anchor="middle" fill="#444444">[File: docs/api/openapi.yaml]</text>
 <polyline points="640,638 440,562" fill="none" stroke="#333333" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
 <rect x="588.0" y="589" width="154.0" height="33" fill="#FFFFFF" opacity="0.92"/>

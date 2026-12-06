@@ -1,1242 +1,1242 @@
 [
  {
   "text": "ประวัติการแก้ไขเอกสาร",
-  "page": 8,
+  "page": 9,
   "listed": true
  },
  {
   "text": "บทที่ 1 บทนำ",
-  "page": 9,
+  "page": 10,
   "listed": true
  },
  {
   "text": "1.1 วัตถุประสงค์ของเอกสาร",
-  "page": 9,
+  "page": 10,
   "listed": true
  },
  {
   "text": "1.2 ขอบเขตของระบบ",
-  "page": 9,
+  "page": 10,
   "listed": true
  },
  {
   "text": "1.3 กลุ่มผู้อ่านและวิธีอ่านเอกสาร",
-  "page": 10,
-  "listed": true
- },
- {
-  "text": "ตารางที่ 1.1 กลุ่มผู้อ่านและบทที่ควรอ่าน",
-  "page": 10,
-  "listed": true
- },
- {
-  "text": "1.4 นิยามและคำย่อ",
-  "page": 10,
-  "listed": true
- },
- {
-  "text": "ตารางที่ 1.2 นิยามคำศัพท์หลัก",
-  "page": 10,
-  "listed": true
- },
- {
-  "text": "1.5 เอกสารอ้างอิง",
   "page": 11,
   "listed": true
  },
  {
-  "text": "1.6 ข้อตกลงในการเขียนเอกสาร",
+  "text": "ตารางที่ 1.1 กลุ่มผู้อ่านและบทที่ควรอ่าน",
+  "page": 11,
+  "listed": true
+ },
+ {
+  "text": "1.4 นิยามและคำย่อ",
   "page": 12,
   "listed": true
  },
  {
-  "text": "บทที่ 2 ภาพรวมของระบบ",
+  "text": "ตารางที่ 1.2 นิยามคำศัพท์หลัก",
+  "page": 12,
+  "listed": true
+ },
+ {
+  "text": "1.5 เอกสารอ้างอิง",
   "page": 14,
+  "listed": true
+ },
+ {
+  "text": "1.6 ข้อตกลงในการเขียนเอกสาร",
+  "page": 15,
+  "listed": true
+ },
+ {
+  "text": "บทที่ 2 ภาพรวมของระบบ",
+  "page": 17,
   "listed": true
  },
  {
   "text": "2.1 ความเป็นมาและเป้าหมาย",
-  "page": 14,
+  "page": 17,
   "listed": true
  },
  {
   "text": "2.2 ผู้ใช้และผู้มีส่วนได้ส่วนเสีย",
-  "page": 14,
+  "page": 18,
   "listed": true
  },
  {
   "text": "ตารางที่ 2.1 ผู้ใช้และผู้มีส่วนได้ส่วนเสียของระบบ",
-  "page": 14,
+  "page": 18,
   "listed": true
  },
  {
   "text": "2.3 ภาพรวมการทำงาน",
-  "page": 14,
+  "page": 18,
   "listed": true
  },
  {
   "text": "รูปที่ 2.1 แผนภาพบริบทของระบบ Thai-QGen ขณะทำงาน",
-  "page": 16,
+  "page": 20,
   "listed": true
  },
  {
   "text": "2.4 สภาพแวดล้อมการทำงาน",
-  "page": 16,
+  "page": 20,
   "listed": true
  },
  {
   "text": "รูปที่ 2.2 แผนภาพบริการภายนอกที่ใช้ระหว่างการพัฒนา",
-  "page": 17,
+  "page": 21,
   "listed": true
  },
  {
   "text": "2.5 ข้อจำกัดในการออกแบบ",
-  "page": 17,
+  "page": 21,
   "listed": true
  },
  {
   "text": "2.6 สมมติฐานและสิ่งที่ระบบต้องพึ่งพา",
-  "page": 17,
+  "page": 22,
   "listed": true
  },
  {
   "text": "บทที่ 3 ความต้องการของระบบ",
-  "page": 19,
+  "page": 23,
   "listed": true
  },
  {
   "text": "3.1 ความต้องการเชิงหน้าที่",
-  "page": 19,
+  "page": 23,
   "listed": true
  },
  {
   "text": "3.1.1 การนำเข้าบทเรียน",
-  "page": 19,
+  "page": 23,
   "listed": false
  },
  {
   "text": "ตารางที่ 3.1 ความต้องการกลุ่มการนำเข้าบทเรียน",
-  "page": 19,
+  "page": 23,
   "listed": true
  },
  {
   "text": "3.1.2 คลังบทเรียนและการค้นคืน",
-  "page": 19,
+  "page": 24,
   "listed": false
  },
  {
   "text": "ตารางที่ 3.2 ความต้องการกลุ่มคลังบทเรียนและการค้นคืน",
-  "page": 19,
+  "page": 24,
   "listed": true
  },
  {
   "text": "3.1.3 การสร้างคำถาม",
-  "page": 20,
+  "page": 25,
   "listed": false
  },
  {
   "text": "ตารางที่ 3.3 ความต้องการกลุ่มการสร้างคำถาม",
-  "page": 20,
+  "page": 25,
   "listed": true
  },
  {
   "text": "3.1.4 การตรวจและซ่อมคำถาม",
-  "page": 21,
+  "page": 26,
   "listed": false
  },
  {
   "text": "ตารางที่ 3.4 ความต้องการกลุ่มการตรวจและซ่อมคำถาม",
-  "page": 21,
+  "page": 26,
   "listed": true
  },
  {
   "text": "3.1.5 การทบทวนและแก้ไขชุดคำถาม",
-  "page": 21,
+  "page": 27,
   "listed": false
  },
  {
   "text": "ตารางที่ 3.5 ความต้องการกลุ่มการทบทวนและแก้ไขชุดคำถาม",
-  "page": 21,
+  "page": 27,
   "listed": true
  },
  {
   "text": "3.1.6 การส่งออก",
-  "page": 22,
+  "page": 27,
   "listed": false
  },
  {
   "text": "ตารางที่ 3.6 ความต้องการกลุ่มการส่งออก",
-  "page": 22,
+  "page": 27,
   "listed": true
  },
  {
   "text": "3.1.7 ลิงก์ฝึกทำ",
-  "page": 22,
+  "page": 28,
   "listed": false
  },
  {
   "text": "ตารางที่ 3.7 ความต้องการกลุ่มลิงก์ฝึกทำ",
-  "page": 22,
+  "page": 28,
   "listed": true
  },
  {
   "text": "3.1.8 บัญชีผู้ใช้และสิทธิ์การเข้าถึง",
-  "page": 22,
+  "page": 28,
   "listed": false
  },
  {
   "text": "ตารางที่ 3.8 ความต้องการกลุ่มบัญชีผู้ใช้และสิทธิ์การเข้าถึง",
-  "page": 22,
+  "page": 28,
   "listed": true
  },
  {
   "text": "ตารางที่ 3.9 ขีดจำกัดการใช้งานของ tester",
-  "page": 23,
+  "page": 29,
   "listed": true
  },
  {
   "text": "3.2 ความต้องการด้านส่วนต่อประสานภายนอก",
-  "page": 23,
+  "page": 29,
   "listed": true
  },
  {
   "text": "ตารางที่ 3.10 ความต้องการด้านส่วนต่อประสานภายนอก",
-  "page": 23,
+  "page": 30,
   "listed": true
  },
  {
   "text": "3.3 ความต้องการที่ไม่ใช่เชิงหน้าที่",
-  "page": 24,
+  "page": 31,
   "listed": true
  },
  {
   "text": "ตารางที่ 3.11 ความต้องการที่ไม่ใช่เชิงหน้าที่",
-  "page": 24,
+  "page": 31,
   "listed": true
  },
  {
   "text": "3.4 ความต้องการด้านข้อมูล",
-  "page": 25,
+  "page": 32,
   "listed": true
  },
  {
   "text": "ตารางที่ 3.12 ความต้องการด้านข้อมูล",
-  "page": 25,
+  "page": 32,
   "listed": true
  },
  {
   "text": "บทที่ 4 สถาปัตยกรรมของระบบ",
-  "page": 26,
+  "page": 33,
   "listed": true
  },
  {
   "text": "4.1 แนวทางการออกแบบ",
-  "page": 26,
+  "page": 33,
   "listed": true
  },
  {
   "text": "4.1.1 เหตุผลที่ใช้ RAG คู่กับการ fine-tune",
-  "page": 26,
+  "page": 33,
   "listed": false
  },
  {
   "text": "4.2 โครงสร้างระดับ container",
-  "page": 26,
-  "listed": true
- },
- {
-  "text": "รูปที่ 4.1 แผนภาพ container ของระบบ Thai-QGen",
-  "page": 27,
-  "listed": true
- },
- {
-  "text": "4.3 การติดตั้งระบบ",
-  "page": 27,
-  "listed": true
- },
- {
-  "text": "รูปที่ 4.2 แผนภาพการติดตั้งระบบ 2 แบบ",
-  "page": 28,
-  "listed": true
- },
- {
-  "text": "4.3.1 การติดตั้งแบบเครื่องเดียว",
-  "page": 28,
-  "listed": false
- },
- {
-  "text": "4.3.2 การติดตั้งแบบใช้ GPU pod",
-  "page": 29,
-  "listed": false
- },
- {
-  "text": "4.4 การตัดสินใจด้านสถาปัตยกรรม",
-  "page": 30,
-  "listed": true
- },
- {
-  "text": "ตารางที่ 4.1 การตัดสินใจด้านสถาปัตยกรรม",
-  "page": 30,
-  "listed": true
- },
- {
-  "text": "4.5 คุณลักษณะด้านคุณภาพ",
-  "page": 31,
-  "listed": true
- },
- {
-  "text": "ตารางที่ 4.2 สถานการณ์ด้านคุณภาพ",
-  "page": 31,
-  "listed": true
- },
- {
-  "text": "บทที่ 5 การออกแบบรายละเอียด",
-  "page": 32,
-  "listed": true
- },
- {
-  "text": "5.1 องค์ประกอบของ API",
-  "page": 32,
-  "listed": true
- },
- {
-  "text": "รูปที่ 5.1 แผนภาพ component ของ API server",
-  "page": 32,
-  "listed": true
- },
- {
-  "text": "ตารางที่ 5.1 องค์ประกอบของ API server และ module ที่รับผิดชอบ",
-  "page": 33,
-  "listed": true
- },
- {
-  "text": "5.2 องค์ประกอบของ frontend",
-  "page": 33,
-  "listed": true
- },
- {
-  "text": "รูปที่ 5.2 แผนภาพ component ของ web app",
   "page": 34,
   "listed": true
  },
  {
-  "text": "5.3 pipeline การสร้างคำถาม",
+  "text": "รูปที่ 4.1 แผนภาพ container ของระบบ Thai-QGen",
   "page": 35,
   "listed": true
  },
  {
-  "text": "รูปที่ 5.3 แผนภาพการไหลของข้อมูลในการสร้างชุดคำถาม",
+  "text": "4.3 การติดตั้งระบบ",
   "page": 35,
   "listed": true
  },
  {
-  "text": "ตารางที่ 5.2 ค่าพารามิเตอร์หลักของ pipeline",
-  "page": 35,
+  "text": "รูปที่ 4.2 แผนภาพการติดตั้งระบบ 2 แบบ",
+  "page": 36,
   "listed": true
  },
  {
-  "text": "5.3.1 การดึงข้อความ",
+  "text": "4.3.1 การติดตั้งแบบเครื่องเดียว",
   "page": 36,
   "listed": false
  },
  {
-  "text": "5.3.2 การทำให้ข้อความเป็นรูปแบบมาตรฐาน",
+  "text": "4.3.2 การติดตั้งแบบใช้ GPU pod",
   "page": 37,
+  "listed": false
+ },
+ {
+  "text": "4.4 การตัดสินใจด้านสถาปัตยกรรม",
+  "page": 39,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 4.1 การตัดสินใจด้านสถาปัตยกรรม",
+  "page": 39,
+  "listed": true
+ },
+ {
+  "text": "4.5 คุณลักษณะด้านคุณภาพ",
+  "page": 41,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 4.2 สถานการณ์ด้านคุณภาพ",
+  "page": 41,
+  "listed": true
+ },
+ {
+  "text": "บทที่ 5 การออกแบบรายละเอียด",
+  "page": 43,
+  "listed": true
+ },
+ {
+  "text": "5.1 องค์ประกอบของ API",
+  "page": 43,
+  "listed": true
+ },
+ {
+  "text": "รูปที่ 5.1 แผนภาพ component ของ API server",
+  "page": 44,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 5.1 องค์ประกอบของ API server และ module ที่รับผิดชอบ",
+  "page": 44,
+  "listed": true
+ },
+ {
+  "text": "5.2 องค์ประกอบของ frontend",
+  "page": 45,
+  "listed": true
+ },
+ {
+  "text": "รูปที่ 5.2 แผนภาพ component ของ web app",
+  "page": 46,
+  "listed": true
+ },
+ {
+  "text": "5.3 pipeline การสร้างคำถาม",
+  "page": 47,
+  "listed": true
+ },
+ {
+  "text": "รูปที่ 5.3 แผนภาพการไหลของข้อมูลในการสร้างชุดคำถาม",
+  "page": 47,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 5.2 ค่าพารามิเตอร์หลักของ pipeline",
+  "page": 47,
+  "listed": true
+ },
+ {
+  "text": "5.3.1 การดึงข้อความ",
+  "page": 49,
+  "listed": false
+ },
+ {
+  "text": "5.3.2 การทำให้ข้อความเป็นรูปแบบมาตรฐาน",
+  "page": 50,
   "listed": false
  },
  {
   "text": "5.3.3 การแบ่ง chunk",
-  "page": 37,
+  "page": 50,
   "listed": false
  },
  {
   "text": "5.3.4 การค้นคืน",
-  "page": 37,
+  "page": 51,
   "listed": false
  },
  {
   "text": "5.3.5 การวางแผนคำถาม",
-  "page": 37,
+  "page": 51,
   "listed": false
  },
  {
   "text": "5.3.6 การสร้างคำถาม",
-  "page": 38,
+  "page": 52,
   "listed": false
  },
  {
   "text": "5.3.7 การตรวจคำถาม",
-  "page": 38,
+  "page": 52,
   "listed": false
  },
  {
   "text": "5.3.8 การซ่อมคำถาม",
-  "page": 38,
+  "page": 52,
   "listed": false
  },
  {
   "text": "5.3.9 การหาตำแหน่งประโยคอ้างอิง",
-  "page": 39,
+  "page": 53,
   "listed": false
  },
  {
   "text": "5.4 การค้นคืนแบบ hybrid",
-  "page": 39,
+  "page": 53,
   "listed": true
  },
  {
   "text": "รูปที่ 5.4 แผนภาพการไหลของข้อมูลในการเพิ่มบทเรียนและการค้นคืนแบบ hybrid",
-  "page": 39,
+  "page": 54,
   "listed": true
  },
  {
   "text": "5.5 การตรวจและซ่อมคำถาม",
-  "page": 40,
+  "page": 55,
   "listed": true
  },
  {
   "text": "ตารางที่ 5.3 รายการการตรวจคำถาม",
-  "page": 40,
+  "page": 55,
   "listed": true
  },
  {
   "text": "5.6 พฤติกรรมขณะทำงาน",
-  "page": 41,
+  "page": 56,
   "listed": true
  },
  {
   "text": "5.6.1 การสร้างชุดคำถามและการติดตามความคืบหน้า",
-  "page": 41,
+  "page": 56,
   "listed": false
  },
  {
   "text": "รูปที่ 5.5 แผนภาพลำดับการสร้างชุดคำถามและการส่งความคืบหน้าผ่าน SSE",
-  "page": 42,
+  "page": 57,
   "listed": true
  },
  {
   "text": "5.6.2 repair round",
-  "page": 42,
+  "page": 58,
   "listed": false
  },
  {
   "text": "รูปที่ 5.6 แผนภาพลำดับของ repair round",
-  "page": 43,
+  "page": 58,
   "listed": true
  },
  {
   "text": "5.6.3 สถานะของ job",
-  "page": 43,
+  "page": 59,
   "listed": false
  },
  {
   "text": "รูปที่ 5.7 แผนภาพสถานะของ job",
-  "page": 44,
+  "page": 59,
   "listed": true
  },
  {
   "text": "5.6.4 สถานะของคำถาม",
-  "page": 44,
+  "page": 59,
   "listed": false
  },
  {
   "text": "รูปที่ 5.8 แผนภาพสถานะของคำถาม",
-  "page": 45,
+  "page": 60,
   "listed": true
  },
  {
   "text": "5.6.5 งานเบื้องหลังอื่น",
-  "page": 45,
+  "page": 60,
   "listed": false
  },
  {
   "text": "ตารางที่ 5.4 ชนิดของ task",
-  "page": 45,
+  "page": 60,
   "listed": true
  },
  {
   "text": "5.7 พื้นฐานด้าน NLP ที่ระบบใช้",
-  "page": 45,
+  "page": 61,
   "listed": true
  },
  {
   "text": "5.7.1 การตัดคำและ tokenization",
-  "page": 46,
+  "page": 61,
   "listed": false
  },
  {
   "text": "รูปที่ 5.9 การตัดคำด้วย newmm เทียบกับ token ของ BPE",
-  "page": 46,
+  "page": 62,
   "listed": true
  },
  {
   "text": "ตารางที่ 5.5 ผลของ tokenization ต่อการออกแบบ",
-  "page": 46,
+  "page": 62,
   "listed": true
  },
  {
   "text": "5.7.2 contextual embedding และ cosine similarity",
-  "page": 47,
+  "page": 62,
   "listed": false
  },
  {
   "text": "5.7.3 กลไก attention และความยาวของ prompt",
-  "page": 47,
+  "page": 63,
   "listed": false
  },
  {
   "text": "รูปที่ 5.10 บทบาทของ model แบบ encoder และแบบ decoder ในระบบ",
-  "page": 47,
+  "page": 63,
   "listed": true
  },
  {
   "text": "5.7.4 grounded generation และ verified grounding",
-  "page": 48,
+  "page": 64,
   "listed": false
  },
  {
   "text": "5.7.5 temperature ในการสุ่ม token",
-  "page": 48,
+  "page": 64,
   "listed": false
  },
  {
   "text": "5.8 แนวคิดที่ใช้ร่วมกันทั้งระบบ",
-  "page": 48,
+  "page": 64,
   "listed": true
  },
  {
   "text": "5.8.1 ข้อความภาษาไทยและตำแหน่งตัวอักษร",
-  "page": 48,
+  "page": 64,
   "listed": false
  },
  {
   "text": "5.8.2 การจัดการข้อผิดพลาด",
-  "page": 48,
+  "page": 65,
   "listed": false
  },
  {
   "text": "5.8.3 การบันทึกการทำงาน",
-  "page": 48,
+  "page": 65,
   "listed": false
  },
  {
   "text": "5.8.4 การตั้งค่า",
-  "page": 48,
+  "page": 65,
   "listed": false
  },
  {
   "text": "5.8.5 การเรียก model บน GPU pod",
-  "page": 49,
+  "page": 65,
   "listed": false
  },
  {
   "text": "5.8.6 ความปลอดภัย",
-  "page": 49,
+  "page": 66,
   "listed": false
  },
  {
   "text": "บทที่ 6 การออกแบบข้อมูล",
-  "page": 50,
+  "page": 67,
   "listed": true
  },
  {
   "text": "6.1 ภาพรวมของ data model",
-  "page": 50,
+  "page": 67,
   "listed": true
  },
  {
   "text": "รูปที่ 6.1 แผนภาพความสัมพันธ์ของตารางในฐานข้อมูลทั้ง 2 ไฟล์",
-  "page": 51,
+  "page": 68,
   "listed": true
  },
  {
   "text": "6.2 ตารางใน library.sqlite",
-  "page": 52,
+  "page": 68,
   "listed": true
  },
  {
   "text": "ตารางที่ 6.1 คอลัมน์ของตาราง lessons",
-  "page": 52,
+  "page": 69,
   "listed": true
  },
  {
   "text": "ตารางที่ 6.2 คอลัมน์ของตาราง chunks",
-  "page": 52,
+  "page": 69,
   "listed": true
  },
  {
   "text": "ตารางที่ 6.3 คอลัมน์ของตาราง jobs",
-  "page": 53,
+  "page": 70,
   "listed": true
  },
  {
   "text": "ตารางที่ 6.4 คอลัมน์ของตาราง items",
-  "page": 53,
+  "page": 70,
   "listed": true
  },
  {
   "text": "ตารางที่ 6.5 คอลัมน์ของตาราง scenarios",
-  "page": 54,
+  "page": 71,
   "listed": true
  },
  {
   "text": "ตารางที่ 6.6 คอลัมน์ของตาราง item_history และ lesson_extraction",
-  "page": 54,
+  "page": 72,
   "listed": true
  },
  {
   "text": "6.3 ตารางใน accounts.sqlite",
-  "page": 54,
+  "page": 73,
   "listed": true
  },
  {
   "text": "ตารางที่ 6.7 คอลัมน์ของตาราง users",
-  "page": 55,
+  "page": 73,
   "listed": true
  },
  {
   "text": "ตารางที่ 6.8 คอลัมน์ของตาราง invites",
-  "page": 55,
+  "page": 73,
   "listed": true
  },
  {
   "text": "ตารางที่ 6.9 คอลัมน์ของตาราง resets",
-  "page": 55,
-  "listed": true
- },
- {
-  "text": "ตารางที่ 6.10 คอลัมน์ของตาราง sessions",
-  "page": 55,
-  "listed": true
- },
- {
-  "text": "ตารางที่ 6.11 คอลัมน์ของตาราง login_events และ login_locks",
-  "page": 56,
-  "listed": true
- },
- {
-  "text": "ตารางที่ 6.12 คอลัมน์ของตาราง usage และ shares",
-  "page": 56,
-  "listed": true
- },
- {
-  "text": "6.4 โครงสร้าง JSON ของคำถาม",
-  "page": 56,
-  "listed": true
- },
- {
-  "text": "ตารางที่ 6.13 ฟิลด์ของคำถามหนึ่งข้อ",
-  "page": 57,
-  "listed": true
- },
- {
-  "text": "6.5 vector index",
-  "page": 57,
-  "listed": true
- },
- {
-  "text": "ตารางที่ 6.14 โครงสร้างของ vector index",
-  "page": 57,
-  "listed": true
- },
- {
-  "text": "6.6 การจัดวางไฟล์",
-  "page": 58,
-  "listed": true
- },
- {
-  "text": "ตารางที่ 6.15 โฟลเดอร์หลักของ repository",
-  "page": 58,
-  "listed": true
- },
- {
-  "text": "6.7 ชุดข้อมูล",
-  "page": 58,
-  "listed": true
- },
- {
-  "text": "ตารางที่ 6.16 ชุดข้อมูลที่ระบบใช้",
-  "page": 58,
-  "listed": true
- },
- {
-  "text": "บทที่ 7 การออกแบบส่วนต่อประสาน",
-  "page": 60,
-  "listed": true
- },
- {
-  "text": "7.1 หลักการของ JSON API",
-  "page": 60,
-  "listed": true
- },
- {
-  "text": "7.2 endpoint หลัก",
-  "page": 60,
-  "listed": true
- },
- {
-  "text": "ตารางที่ 7.1 กลุ่มของ endpoint และ endpoint หลัก",
-  "page": 60,
-  "listed": true
- },
- {
-  "text": "7.3 event stream ของ job",
-  "page": 61,
-  "listed": true
- },
- {
-  "text": "7.4 การรายงานข้อผิดพลาด",
-  "page": 61,
-  "listed": true
- },
- {
-  "text": "ตารางที่ 7.2 รหัสข้อผิดพลาดของ API",
-  "page": 61,
-  "listed": true
- },
- {
-  "text": "7.5 หน้าจอของ web app",
-  "page": 62,
-  "listed": true
- },
- {
-  "text": "รูปที่ 7.1 แผนภาพการเปลี่ยนหน้าจอของ web app",
-  "page": 62,
-  "listed": true
- },
- {
-  "text": "7.5.1 หน้าสร้างชุดคำถาม",
-  "page": 62,
-  "listed": false
- },
- {
-  "text": "รูปที่ 7.2 หน้าสร้างชุดคำถามเมื่อเลือกบทเรียนตัวอย่างภาษาไทย",
-  "page": 63,
-  "listed": true
- },
- {
-  "text": "7.5.2 หน้าคลังบทเรียนและหน้าบทเรียน",
-  "page": 63,
-  "listed": false
- },
- {
-  "text": "รูปที่ 7.3 หน้าคลังบทเรียนที่มีบทเรียนตัวอย่าง 2 บท",
-  "page": 64,
-  "listed": true
- },
- {
-  "text": "7.5.3 หน้าชุดคำถาม",
-  "page": 64,
-  "listed": false
- },
- {
-  "text": "รูปที่ 7.4 หน้าชุดคำถามภาษาไทยที่ทำเสร็จแล้ว",
-  "page": 65,
-  "listed": true
- },
- {
-  "text": "7.5.4 หน้ารายละเอียดการทำงานและหน้าอธิบายการทำงาน",
-  "page": 65,
-  "listed": false
- },
- {
-  "text": "รูปที่ 7.5 หน้ารายละเอียดการทำงานของชุดคำถามในรูปที่ 7.4",
-  "page": 66,
-  "listed": true
- },
- {
-  "text": "7.5.5 หน้าฝึกทำ",
-  "page": 66,
-  "listed": false
- },
- {
-  "text": "รูปที่ 7.6 หน้าฝึกทำในธีมมืดหลังผู้เรียนตอบข้อแรก",
-  "page": 67,
-  "listed": true
- },
- {
-  "text": "7.5.6 หน้าบัญชี หน้าผู้ดูแลระบบ และหน้าเข้าสู่ระบบ",
-  "page": 67,
-  "listed": false
- },
- {
-  "text": "รูปที่ 7.7 หน้าผู้ดูแลระบบ",
-  "page": 68,
-  "listed": true
- },
- {
-  "text": "7.6 รูปแบบไฟล์ส่งออก",
-  "page": 68,
-  "listed": true
- },
- {
-  "text": "ตารางที่ 7.3 รูปแบบไฟล์ส่งออก",
-  "page": 68,
-  "listed": true
- },
- {
-  "text": "บทที่ 8 model และการฝึก",
-  "page": 70,
-  "listed": true
- },
- {
-  "text": "8.1 model ที่ระบบใช้",
-  "page": 70,
-  "listed": true
- },
- {
-  "text": "ตารางที่ 8.1 model ที่ระบบใช้",
-  "page": 70,
-  "listed": true
- },
- {
-  "text": "8.2 ข้อมูลสำหรับ fine-tune",
-  "page": 70,
-  "listed": true
- },
- {
-  "text": "รูปที่ 8.1 แผนภาพการไหลของข้อมูลในการ fine-tune",
-  "page": 71,
-  "listed": true
- },
- {
-  "text": "ตารางที่ 8.2 ขนาดของชุดข้อมูล fine-tune",
-  "page": 71,
-  "listed": true
- },
- {
-  "text": "8.3 การฝึกด้วย LoRA",
-  "page": 72,
-  "listed": true
- },
- {
-  "text": "ตารางที่ 8.3 จำนวนพารามิเตอร์ของ LoRA ต่อหนึ่งชั้น",
-  "page": 72,
-  "listed": true
- },
- {
-  "text": "ตารางที่ 8.4 ค่าที่ใช้ในการฝึก model ที่ fine-tune แล้ว รุ่นที่ 1",
-  "page": 72,
-  "listed": true
- },
- {
-  "text": "8.4 ฟังก์ชัน loss และ perplexity",
-  "page": 73,
-  "listed": true
- },
- {
-  "text": "ตารางที่ 8.5 loss ของชุด validation ระหว่างการฝึก model ที่ fine-tune แล้ว รุ่นที่ 1",
-  "page": 73,
-  "listed": true
- },
- {
-  "text": "8.5 การส่งออกและการนำไปใช้",
-  "page": 73,
-  "listed": true
- },
- {
-  "text": "8.6 prompt",
   "page": 74,
   "listed": true
  },
  {
-  "text": "บทที่ 9 การทดสอบและการประเมินผล",
+  "text": "ตารางที่ 6.10 คอลัมน์ของตาราง sessions",
+  "page": 74,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 6.11 คอลัมน์ของตาราง login_events และ login_locks",
   "page": 75,
   "listed": true
  },
  {
-  "text": "9.1 การทดสอบซอฟต์แวร์",
+  "text": "ตารางที่ 6.12 คอลัมน์ของตาราง usage และ shares",
   "page": 75,
   "listed": true
  },
  {
-  "text": "ตารางที่ 9.1 ระดับของการทดสอบ",
-  "page": 75,
-  "listed": true
- },
- {
-  "text": "9.2 วิธีการประเมิน",
-  "page": 75,
-  "listed": true
- },
- {
-  "text": "ตารางที่ 9.2 ชุดข้อมูลของการประเมิน",
-  "page": 75,
-  "listed": true
- },
- {
-  "text": "9.3 ตัวชี้วัด",
+  "text": "6.4 โครงสร้าง JSON ของคำถาม",
   "page": 76,
   "listed": true
  },
  {
-  "text": "9.3.1 ตัวชี้วัดของการสร้างคำถาม",
+  "text": "ตารางที่ 6.13 ฟิลด์ของคำถามหนึ่งข้อ",
   "page": 76,
-  "listed": false
+  "listed": true
  },
  {
-  "text": "9.3.2 ตัวชี้วัดของ retrieval",
-  "page": 76,
-  "listed": false
- },
- {
-  "text": "9.3.3 ตัวชี้วัดของ checker",
-  "page": 76,
-  "listed": false
- },
- {
-  "text": "9.3.4 BLEU, ROUGE และ BERTScore",
-  "page": 77,
-  "listed": false
- },
- {
-  "text": "9.4 ผลการประเมิน",
+  "text": "6.5 vector index",
   "page": 77,
   "listed": true
  },
  {
-  "text": "9.4.1 คุณภาพของคำถาม",
-  "page": 77,
-  "listed": false
- },
- {
-  "text": "ตารางที่ 9.3 อัตราการผ่านการตรวจหลัง repair round 1 รอบ วัดด้วย checker Gemma 3 4B",
+  "text": "ตารางที่ 6.14 โครงสร้างของ vector index",
   "page": 77,
   "listed": true
  },
  {
-  "text": "รูปที่ 9.1 อัตราการผ่านการตรวจหลัง repair round 1 รอบ แยกตามการตั้งค่าและภาษา (120 คำถามต่อภาษาต่อการตั้งค่า จาก 20 บทเรียนต่อภาษา)",
+  "text": "6.6 การจัดวางไฟล์",
   "page": 78,
   "listed": true
  },
  {
-  "text": "9.4.2 retrieval",
+  "text": "ตารางที่ 6.15 โฟลเดอร์หลักของ repository",
   "page": 78,
-  "listed": false
+  "listed": true
  },
  {
-  "text": "ตารางที่ 9.4 ผลของ retrieval",
+  "text": "6.7 ชุดข้อมูล",
   "page": 79,
   "listed": true
  },
  {
-  "text": "9.4.3 ความถูกต้องของ checker",
-  "page": 79,
-  "listed": false
- },
- {
-  "text": "ตารางที่ 9.5 อัตราการปฏิเสธผิด อัตราการยอมรับผิด และ kappa ของ checker 2 ตัว (ถ่วงน้ำหนัก, 560 คำถาม)",
-  "page": 79,
-  "listed": true
- },
- {
-  "text": "ตารางที่ 9.6 confusion matrix ของ checker ระดับคำถาม (ไม่ถ่วงน้ำหนัก, ไทย 311 คำถาม, อังกฤษ 235 คำถาม)",
-  "page": 79,
-  "listed": true
- },
- {
-  "text": "9.4.4 ความเร็ว",
-  "page": 80,
-  "listed": false
- },
- {
-  "text": "ตารางที่ 9.7 เวลาต่อ job บน GPU RTX A6000",
+  "text": "ตารางที่ 6.16 ชุดข้อมูลที่ระบบใช้",
   "page": 80,
   "listed": true
  },
  {
-  "text": "9.4.5 การอ่าน PDF",
-  "page": 81,
-  "listed": false
- },
- {
-  "text": "ตารางที่ 9.8 ผลของ model OCR",
+  "text": "บทที่ 7 การออกแบบส่วนต่อประสาน",
   "page": 81,
   "listed": true
  },
  {
-  "text": "9.4.6 ความทับซ้อนกับคำถามอ้างอิง",
-  "page": 81,
-  "listed": false
- },
- {
-  "text": "ตารางที่ 9.9 ความทับซ้อนระหว่างคำถามที่สร้างกับคำถามอ้างอิงของ SciQ (สเกล 0 ถึง 100, 100 ย่อหน้า)",
+  "text": "7.1 หลักการของ JSON API",
   "page": 81,
   "listed": true
  },
  {
-  "text": "9.5 การวิเคราะห์ผล",
+  "text": "7.2 endpoint หลัก",
   "page": 82,
   "listed": true
  },
  {
-  "text": "9.6 แหล่งที่มาของตัวเลข",
+  "text": "ตารางที่ 7.1 กลุ่มของ endpoint และ endpoint หลัก",
+  "page": 82,
+  "listed": true
+ },
+ {
+  "text": "7.3 event stream ของ job",
   "page": 83,
   "listed": true
  },
  {
-  "text": "ตารางที่ 9.10 แหล่งที่มาของตัวเลข",
-  "page": 83,
+  "text": "7.4 การรายงานข้อผิดพลาด",
+  "page": 84,
   "listed": true
  },
  {
-  "text": "บทที่ 10 การติดตั้งและการใช้งาน",
+  "text": "ตารางที่ 7.2 รหัสข้อผิดพลาดของ API",
+  "page": 84,
+  "listed": true
+ },
+ {
+  "text": "7.5 หน้าจอของ web app",
+  "page": 84,
+  "listed": true
+ },
+ {
+  "text": "รูปที่ 7.1 แผนภาพการเปลี่ยนหน้าจอของ web app",
   "page": 85,
   "listed": true
  },
  {
-  "text": "10.1 ซอฟต์แวร์และฮาร์ดแวร์ที่ต้องมี",
+  "text": "7.5.1 หน้าสร้างชุดคำถาม",
   "page": 85,
-  "listed": true
+  "listed": false
  },
  {
-  "text": "ตารางที่ 10.1 ซอฟต์แวร์และฮาร์ดแวร์ที่ต้องมี",
-  "page": 85,
-  "listed": true
- },
- {
-  "text": "10.2 การติดตั้ง",
-  "page": 85,
-  "listed": true
- },
- {
-  "text": "ตารางที่ 10.2 model ที่ต้องดาวน์โหลด",
-  "page": 85,
-  "listed": true
- },
- {
-  "text": "10.3 การเริ่ม server",
+  "text": "รูปที่ 7.2 หน้าสร้างชุดคำถามเมื่อเลือกบทเรียนตัวอย่างภาษาไทย",
   "page": 86,
   "listed": true
  },
  {
-  "text": "10.4 ตัวแปรสภาพแวดล้อม",
+  "text": "7.5.2 หน้าคลังบทเรียนและหน้าบทเรียน",
+  "page": 86,
+  "listed": false
+ },
+ {
+  "text": "รูปที่ 7.3 หน้าคลังบทเรียนที่มีบทเรียนตัวอย่าง 2 บท",
   "page": 86,
   "listed": true
  },
  {
-  "text": "ตารางที่ 10.3 ตัวแปรสภาพแวดล้อม",
-  "page": 86,
+  "text": "7.5.3 หน้าชุดคำถาม",
+  "page": 87,
+  "listed": false
+ },
+ {
+  "text": "รูปที่ 7.4 หน้าชุดคำถามภาษาไทยที่สร้างเสร็จแล้ว",
+  "page": 87,
   "listed": true
  },
  {
-  "text": "10.5 การเปิดให้ tester ใช้งานจากภายนอก",
+  "text": "7.5.4 หน้ารายละเอียดการทำงานและหน้าอธิบายการทำงาน",
+  "page": 88,
+  "listed": false
+ },
+ {
+  "text": "รูปที่ 7.5 หน้ารายละเอียดการทำงานของชุดคำถามในรูปที่ 7.4",
   "page": 88,
   "listed": true
  },
  {
-  "text": "10.6 การติดตั้งแบบใช้ GPU pod",
-  "page": 88,
-  "listed": true
+  "text": "7.5.5 หน้าฝึกทำ",
+  "page": 89,
+  "listed": false
  },
  {
-  "text": "10.7 การทดสอบและการสร้างเอกสาร",
+  "text": "รูปที่ 7.6 หน้าฝึกทำในธีมมืดหลังผู้เรียนตอบข้อแรก",
   "page": 89,
   "listed": true
  },
  {
-  "text": "ตารางที่ 10.4 คำสั่งทดสอบและสร้างเอกสาร",
+  "text": "7.5.6 หน้าบัญชี หน้าผู้ดูแลระบบ และหน้าเข้าสู่ระบบ",
   "page": 89,
+  "listed": false
+ },
+ {
+  "text": "รูปที่ 7.7 หน้าผู้ดูแลระบบ",
+  "page": 90,
   "listed": true
  },
  {
-  "text": "10.8 การแก้ปัญหาที่พบบ่อย",
-  "page": 89,
+  "text": "7.6 รูปแบบไฟล์ส่งออก",
+  "page": 90,
   "listed": true
  },
  {
-  "text": "ตารางที่ 10.5 การแก้ปัญหาที่พบบ่อย",
-  "page": 89,
+  "text": "ตารางที่ 7.3 รูปแบบไฟล์ส่งออก",
+  "page": 90,
   "listed": true
  },
  {
-  "text": "บทที่ 11 ข้อจำกัดและงานในอนาคต",
-  "page": 91,
-  "listed": true
- },
- {
-  "text": "11.1 ข้อจำกัดของระบบ",
-  "page": 91,
-  "listed": true
- },
- {
-  "text": "ตารางที่ 11.1 ข้อจำกัดของระบบ",
-  "page": 91,
-  "listed": true
- },
- {
-  "text": "11.2 ข้อจำกัดของการประเมิน",
-  "page": 91,
-  "listed": true
- },
- {
-  "text": "11.3 ความเสี่ยง",
+  "text": "บทที่ 8 model และการฝึก",
   "page": 92,
   "listed": true
  },
  {
-  "text": "ตารางที่ 11.2 ความเสี่ยงและวิธีลดความเสี่ยง",
+  "text": "8.1 model ที่ระบบใช้",
   "page": 92,
   "listed": true
  },
  {
-  "text": "11.4 งานในอนาคต",
+  "text": "ตารางที่ 8.1 model ที่ระบบใช้",
+  "page": 92,
+  "listed": true
+ },
+ {
+  "text": "8.2 ข้อมูลสำหรับ fine-tune",
   "page": 93,
   "listed": true
  },
  {
-  "text": "ภาคผนวก ก อภิธานศัพท์",
+  "text": "รูปที่ 8.1 แผนภาพการไหลของข้อมูลในการ fine-tune",
   "page": 94,
   "listed": true
  },
  {
-  "text": "ตารางที่ ก.1 คำศัพท์ภาษาไทย",
+  "text": "ตารางที่ 8.2 ขนาดของชุดข้อมูล fine-tune",
   "page": 94,
   "listed": true
  },
  {
-  "text": "ตารางที่ ก.2 คำศัพท์ภาษาอังกฤษและคำย่อ",
+  "text": "8.3 การฝึกด้วย LoRA",
   "page": 95,
   "listed": true
  },
  {
-  "text": "ภาคผนวก ข การสืบย้อนความต้องการ",
+  "text": "ตารางที่ 8.3 จำนวนพารามิเตอร์ของ LoRA ต่อหนึ่งชั้น",
+  "page": 96,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 8.4 ค่าที่ใช้ในการฝึก model ที่ fine-tune แล้ว รุ่นที่ 1",
+  "page": 96,
+  "listed": true
+ },
+ {
+  "text": "8.4 ฟังก์ชัน loss และ perplexity",
+  "page": 97,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 8.5 loss ของชุด validation ระหว่างการฝึก model ที่ fine-tune แล้ว รุ่นที่ 1",
+  "page": 97,
+  "listed": true
+ },
+ {
+  "text": "8.5 การส่งออกและการนำไปใช้",
+  "page": 97,
+  "listed": true
+ },
+ {
+  "text": "8.6 prompt",
   "page": 98,
   "listed": true
  },
  {
-  "text": "ตารางที่ ข.1 การสืบย้อนความต้องการเชิงหน้าที่",
-  "page": 98,
+  "text": "บทที่ 9 การทดสอบและการประเมินผล",
+  "page": 99,
   "listed": true
  },
  {
-  "text": "ตารางที่ ข.2 การสืบย้อนความต้องการด้านส่วนต่อประสานภายนอก",
+  "text": "9.1 การทดสอบซอฟต์แวร์",
+  "page": 99,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 9.1 ระดับของการทดสอบ",
+  "page": 99,
+  "listed": true
+ },
+ {
+  "text": "9.2 วิธีการประเมิน",
   "page": 100,
   "listed": true
  },
  {
-  "text": "ตารางที่ ข.3 การสืบย้อนความต้องการที่ไม่ใช่เชิงหน้าที่",
+  "text": "ตารางที่ 9.2 ชุดข้อมูลของการประเมิน",
+  "page": 100,
+  "listed": true
+ },
+ {
+  "text": "9.3 ตัวชี้วัด",
   "page": 101,
   "listed": true
  },
  {
-  "text": "ตารางที่ ข.4 การสืบย้อนความต้องการด้านข้อมูล",
+  "text": "9.3.1 ตัวชี้วัดของการสร้างคำถาม",
   "page": 101,
-  "listed": true
+  "listed": false
  },
  {
-  "text": "ภาคผนวก ค รายการ endpoint",
+  "text": "9.3.2 ตัวชี้วัดของ retrieval",
+  "page": 101,
+  "listed": false
+ },
+ {
+  "text": "9.3.3 ตัวชี้วัดของ checker",
+  "page": 101,
+  "listed": false
+ },
+ {
+  "text": "9.3.4 BLEU, ROUGE และ BERTScore",
   "page": 102,
-  "listed": true
+  "listed": false
  },
  {
-  "text": "ตารางที่ ค.1 endpoint กลุ่มระบบ (system)",
-  "page": 102,
-  "listed": true
- },
- {
-  "text": "ตารางที่ ค.2 endpoint กลุ่มการยืนยันตัวตน (auth)",
-  "page": 102,
-  "listed": true
- },
- {
-  "text": "ตารางที่ ค.3 endpoint กลุ่มบัญชีของผู้ใช้ (account)",
-  "page": 102,
-  "listed": true
- },
- {
-  "text": "ตารางที่ ค.4 endpoint กลุ่มการดูแลระบบ (admin)",
+  "text": "9.4 ผลการประเมิน",
   "page": 103,
   "listed": true
  },
  {
-  "text": "ตารางที่ ค.5 endpoint กลุ่มข้อมูลประกอบหน้าจอ (meta)",
+  "text": "9.4.1 คุณภาพของคำถาม",
+  "page": 103,
+  "listed": false
+ },
+ {
+  "text": "ตารางที่ 9.3 อัตราการผ่านการตรวจหลัง repair round 1 รอบ วัดด้วย checker Gemma 3 4B",
   "page": 103,
   "listed": true
  },
  {
-  "text": "ตารางที่ ค.6 endpoint กลุ่มบทเรียน (lessons)",
-  "page": 103,
-  "listed": true
- },
- {
-  "text": "ตารางที่ ค.7 endpoint กลุ่มชุดคำถามและ job (jobs)",
+  "text": "รูปที่ 9.1 อัตราการผ่านการตรวจหลัง repair round 1 รอบ แยกตามการตั้งค่าและภาษา (120 คำถามต่อภาษาต่อการตั้งค่า จาก 20 บทเรียนต่อภาษา)",
   "page": 104,
   "listed": true
  },
  {
-  "text": "ตารางที่ ค.8 endpoint กลุ่มลิงก์ฝึกทำ (practice)",
-  "page": 104,
-  "listed": true
+  "text": "9.4.2 retrieval",
+  "page": 105,
+  "listed": false
  },
  {
-  "text": "ตารางที่ ค.9 endpoint กลุ่มคำถามแต่ละข้อ (items)",
+  "text": "ตารางที่ 9.4 ผลของ retrieval",
   "page": 105,
   "listed": true
  },
  {
-  "text": "ตารางที่ ค.10 endpoint กลุ่มสถานการณ์ (scenarios)",
-  "page": 105,
-  "listed": true
+  "text": "9.4.3 ความถูกต้องของ checker",
+  "page": 106,
+  "listed": false
  },
  {
-  "text": "ตารางที่ ค.11 endpoint กลุ่มtask ของ worker (tasks)",
+  "text": "ตารางที่ 9.5 อัตราการปฏิเสธผิด อัตราการยอมรับผิด และ kappa ของ checker 2 model (ถ่วงน้ำหนัก, 560 คำถาม)",
   "page": 106,
   "listed": true
  },
  {
-  "text": "ภาคผนวก ง prompt ของระบบ",
+  "text": "ตารางที่ 9.6 confusion matrix ของ checker ระดับคำถาม (ไม่ถ่วงน้ำหนัก, ไทย 311 คำถาม, อังกฤษ 235 คำถาม)",
   "page": 107,
   "listed": true
  },
  {
-  "text": "ง.1 prompt ของ generator",
-  "page": 107,
-  "listed": true
+  "text": "9.4.4 ความเร็ว",
+  "page": 108,
+  "listed": false
  },
  {
-  "text": "ง.2 prompt ของ checker",
+  "text": "ตารางที่ 9.7 เวลาต่อ job บน GPU RTX A6000",
   "page": 108,
   "listed": true
  },
  {
-  "text": "ง.3 prompt ของการตรวจชุดคำถามแบบสถานการณ์",
+  "text": "9.4.5 การอ่าน PDF",
+  "page": 109,
+  "listed": false
+ },
+ {
+  "text": "ตารางที่ 9.8 ผลของ model OCR",
+  "page": 109,
+  "listed": true
+ },
+ {
+  "text": "9.4.6 ความทับซ้อนกับคำถามอ้างอิง",
+  "page": 109,
+  "listed": false
+ },
+ {
+  "text": "ตารางที่ 9.9 ความทับซ้อนระหว่างคำถามที่สร้างกับคำถามอ้างอิงของ SciQ (สเกล 0 ถึง 100, 100 ย่อหน้า)",
   "page": 110,
   "listed": true
  },
  {
-  "text": "ง.4 prompt ของ OCR",
+  "text": "9.5 การวิเคราะห์ผล",
   "page": 111,
   "listed": true
  },
  {
-  "text": "ภาคผนวก จ สัญญาอนุญาต",
+  "text": "9.6 แหล่งที่มาของตัวเลข",
   "page": 112,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 9.10 แหล่งที่มาของตัวเลข",
+  "page": 112,
+  "listed": true
+ },
+ {
+  "text": "บทที่ 10 การติดตั้งและการใช้งาน",
+  "page": 115,
+  "listed": true
+ },
+ {
+  "text": "10.1 ซอฟต์แวร์และฮาร์ดแวร์ที่ต้องมี",
+  "page": 115,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 10.1 ซอฟต์แวร์และฮาร์ดแวร์ที่ต้องมี",
+  "page": 115,
+  "listed": true
+ },
+ {
+  "text": "10.2 การติดตั้ง",
+  "page": 115,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 10.2 model ที่ต้องดาวน์โหลด",
+  "page": 116,
+  "listed": true
+ },
+ {
+  "text": "10.3 การเริ่ม server",
+  "page": 117,
+  "listed": true
+ },
+ {
+  "text": "10.4 ตัวแปรสภาพแวดล้อม",
+  "page": 117,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 10.3 ตัวแปรสภาพแวดล้อม",
+  "page": 117,
+  "listed": true
+ },
+ {
+  "text": "10.5 การเปิดให้ tester ใช้งานจากภายนอก",
+  "page": 120,
+  "listed": true
+ },
+ {
+  "text": "10.6 การติดตั้งแบบใช้ GPU pod",
+  "page": 120,
+  "listed": true
+ },
+ {
+  "text": "10.7 การทดสอบและการสร้างเอกสาร",
+  "page": 121,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 10.4 คำสั่งทดสอบและสร้างเอกสาร",
+  "page": 121,
+  "listed": true
+ },
+ {
+  "text": "10.8 การแก้ปัญหาที่พบบ่อย",
+  "page": 122,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 10.5 การแก้ปัญหาที่พบบ่อย",
+  "page": 122,
+  "listed": true
+ },
+ {
+  "text": "บทที่ 11 ข้อจำกัดและงานในอนาคต",
+  "page": 124,
+  "listed": true
+ },
+ {
+  "text": "11.1 ข้อจำกัดของระบบ",
+  "page": 124,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 11.1 ข้อจำกัดของระบบ",
+  "page": 124,
+  "listed": true
+ },
+ {
+  "text": "11.2 ข้อจำกัดของการประเมิน",
+  "page": 125,
+  "listed": true
+ },
+ {
+  "text": "11.3 ความเสี่ยง",
+  "page": 127,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 11.2 ความเสี่ยงและวิธีลดความเสี่ยง",
+  "page": 127,
+  "listed": true
+ },
+ {
+  "text": "11.4 งานในอนาคต",
+  "page": 128,
+  "listed": true
+ },
+ {
+  "text": "ภาคผนวก ก อภิธานศัพท์",
+  "page": 129,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ ก.1 คำศัพท์ภาษาไทย",
+  "page": 129,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ ก.2 คำศัพท์ภาษาอังกฤษและคำย่อ",
+  "page": 131,
+  "listed": true
+ },
+ {
+  "text": "ภาคผนวก ข การสืบย้อนความต้องการ",
+  "page": 135,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ ข.1 การสืบย้อนความต้องการเชิงหน้าที่",
+  "page": 135,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ ข.2 การสืบย้อนความต้องการด้านส่วนต่อประสานภายนอก",
+  "page": 138,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ ข.3 การสืบย้อนความต้องการที่ไม่ใช่เชิงหน้าที่",
+  "page": 139,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ ข.4 การสืบย้อนความต้องการด้านข้อมูล",
+  "page": 140,
+  "listed": true
+ },
+ {
+  "text": "ภาคผนวก ค รายการ endpoint",
+  "page": 141,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ ค.1 endpoint กลุ่มระบบ (system)",
+  "page": 141,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ ค.2 endpoint กลุ่มการยืนยันตัวตน (auth)",
+  "page": 141,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ ค.3 endpoint กลุ่มบัญชีของผู้ใช้ (account)",
+  "page": 142,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ ค.4 endpoint กลุ่มการดูแลระบบ (admin)",
+  "page": 142,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ ค.5 endpoint กลุ่มข้อมูลประกอบหน้าจอ (meta)",
+  "page": 144,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ ค.6 endpoint กลุ่มบทเรียน (lessons)",
+  "page": 144,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ ค.7 endpoint กลุ่มชุดคำถามและ job (jobs)",
+  "page": 145,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ ค.8 endpoint กลุ่มลิงก์ฝึกทำ (practice)",
+  "page": 146,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ ค.9 endpoint กลุ่มคำถามแต่ละข้อ (items)",
+  "page": 147,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ ค.10 endpoint กลุ่มสถานการณ์ (scenarios)",
+  "page": 148,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ ค.11 endpoint กลุ่มtask ของ worker (tasks)",
+  "page": 148,
+  "listed": true
+ },
+ {
+  "text": "ภาคผนวก ง prompt ของระบบ",
+  "page": 149,
+  "listed": true
+ },
+ {
+  "text": "ง.1 prompt ของ generator",
+  "page": 149,
+  "listed": true
+ },
+ {
+  "text": "ง.2 prompt ของ checker",
+  "page": 153,
+  "listed": true
+ },
+ {
+  "text": "ง.3 prompt ของการตรวจชุดคำถามแบบสถานการณ์",
+  "page": 156,
+  "listed": true
+ },
+ {
+  "text": "ง.4 prompt ของ OCR",
+  "page": 158,
+  "listed": true
+ },
+ {
+  "text": "ภาคผนวก จ สัญญาอนุญาต",
+  "page": 159,
   "listed": true
  },
  {
   "text": "ตารางที่ จ.1 สัญญาอนุญาตของชุดข้อมูล",
-  "page": 112,
+  "page": 159,
   "listed": true
  },
  {
   "text": "ตารางที่ จ.2 สัญญาอนุญาตของ model",
-  "page": 112,
+  "page": 160,
   "listed": true
  },
  {
   "text": "ตารางที่ จ.3 สัญญาอนุญาตของฟอนต์",
-  "page": 113,
+  "page": 161,
   "listed": true
  },
  {
   "text": "ตารางที่ จ.4 สัญญาอนุญาตของไลบรารี Python",
-  "page": 113,
+  "page": 161,
   "listed": true
  },
  {
   "text": "ตารางที่ จ.5 สัญญาอนุญาตของไลบรารี frontend และซอฟต์แวร์ภายนอก",
-  "page": 114,
+  "page": 162,
   "listed": true
  }
 ]

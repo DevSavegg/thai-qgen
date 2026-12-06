@@ -166,5 +166,5 @@
 <polyline points="330,831 330,936 438,936" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
 <rect x="334" y="878" width="168" height="17" fill="#FFFFFF" opacity="0.92"/>
 <text x="338" y="890" font-size="12" text-anchor="start" fill="#111111">Uploads once (write token)</text>
-<text x="20" y="1006" font-size="12" text-anchor="start" fill="#444444">In deployment B, lesson text and generated questions travel to the pod. Use public or sample lessons only.</text>
+<text x="20" y="1006" font-size="12" text-anchor="start" fill="#444444">In deployment B, lesson text and generated questions are sent to the pod. Use public or sample lessons only.</text>
 </svg>

@@ -107,8 +107,8 @@
 <rect x="398.4" y="332" width="39.2" height="17" fill="#FFFFFF" opacity="0.92"/>
 <text x="418" y="343" font-size="12" text-anchor="middle" fill="#111111">words</text>
 <polyline points="860,326 860,556 402,556" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
-<rect x="594.3" y="538" width="91.4" height="17" fill="#FFFFFF" opacity="0.92"/>
-<text x="640" y="549" font-size="12" text-anchor="middle" fill="#111111">nearest chunks</text>
+<rect x="674.3" y="538" width="91.4" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="720" y="549" font-size="12" text-anchor="middle" fill="#111111">nearest chunks</text>
 <polyline points="400,430 460,430 460,468 518,468" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
 <rect x="466.0" y="417" width="35.2" height="17" fill="#FFFFFF" opacity="0.92"/>
 <text x="468" y="428" font-size="12" text-anchor="start" fill="#111111">ranks</text>
