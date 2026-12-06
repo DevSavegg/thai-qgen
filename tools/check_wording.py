@@ -29,10 +29,11 @@ only when that file is missing.
 
 The files checked are every tracked file plus every untracked file that git does not ignore
 (`git ls-files --cached --others --exclude-standard`), limited to text files (SVG figures
-included). The Thai chapters of the specification (`docs/spec/*.md`) are checked by the spec
-build's own Thai wording rules and are always skipped, as are this script, its allow-list and
-its local deny-list. The specification's figures, build script and cover template
-are English text and are checked here.
+included). The Thai chapters of the specification (`docs/spec/*.md`) and of the NLP report
+(`docs/nlp-report/NN-*.md`) are checked by the document build's own Thai wording rules and are
+always skipped, as are this script, its allow-list and its local deny-list. The documents'
+figures, manifests, build script, cover template and the NLP report's README are English text
+and are checked here.
 
 The allow-list file (tools/wording_allowlist.txt) has one entry per line; `#` starts a comment.
 An entry is `<glob>` (skip the whole file), `<glob> | <rule>` (skip one rule in the file) or
@@ -66,11 +67,12 @@ DEFAULT_ALLOWLIST = ROOT / "tools" / "wording_allowlist.txt"
 DEFAULT_DENYLIST = ROOT / "tools" / "wording_denylist.local.txt"
 """The local phrase patterns read when --denylist is not given (git-ignored)."""
 
-ALWAYS_SKIPPED = ("docs/spec/*.md", "tools/check_wording.py", "tools/wording_allowlist.txt",
-                  "tools/wording_denylist.local.txt", "frontend/node_modules/*")
-"""Paths never checked: the Thai chapters of the specification (checked by the spec build's own
-Thai rules), the gate itself, dependencies. The specification's figures, build
-script and cover template are English text and are checked."""
+ALWAYS_SKIPPED = ("docs/spec/*.md", "docs/nlp-report/[0-9][0-9]-*.md", "tools/check_wording.py",
+                  "tools/wording_allowlist.txt", "tools/wording_denylist.local.txt",
+                  "frontend/node_modules/*")
+"""Paths never checked: the Thai chapters of the specification and of the NLP report (checked by
+the document build's own Thai rules), the gate itself, dependencies. The documents' figures,
+manifests, build script and cover template are English text and are checked."""
 
 TEXT_SUFFIXES = frozenset({
     ".py", ".md", ".txt", ".toml", ".yaml", ".yml", ".json", ".sh", ".ps1", ".ts", ".tsx", ".js",

@@ -81,4 +81,4 @@ dev-mode-dirs = ["backend"]
 packages = ["backend/qgen", "backend/qgen_api"]
 
 [tool.pytest.ini_options]
-testpaths = ["backend/tests", "training/tests", "evaluation/tests", "tools"]
+testpaths = ["backend/tests", "training/tests", "evaluation/tests", "tools", "docs/spec/build"]

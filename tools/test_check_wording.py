@@ -179,6 +179,16 @@ def test_check_skips_thai_spec_chapters_but_reads_spec_figures(tmp_path):
                                              "docs/spec/figures/fig-01-01-context.svg"]
 
 
+def test_check_skips_nlp_report_chapters_but_reads_its_readme_and_figures(tmp_path):
+    bad = RULE_SAMPLES["P4"]
+    paths = ["docs/nlp-report/01-overview.md", "docs/nlp-report/README.md",
+             "docs/nlp-report/document.json", "docs/nlp-report/figures/fig-01-01-pipeline.svg"]
+    for path in paths:
+        write(tmp_path, path, bad)
+    found = cw.check(tmp_path, [], paths)
+    assert sorted(f.path for f in found) == sorted(paths[1:])
+
+
 def test_check_honours_a_whole_file_allowlist_entry(tmp_path):
     write(tmp_path, "data/lesson.json", RULE_SAMPLES["P1"])
     assert cw.check(tmp_path, [cw.AllowEntry("data/*.json", None, None)],

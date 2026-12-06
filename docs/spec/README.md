@@ -1,7 +1,14 @@
 # Thai specification
 
 The software specification of Thai-QGen, written in Thai. Each chapter and appendix is one
-Markdown file; `build/build_spec.py` joins them in order and prints a PDF with Microsoft Edge.
+Markdown file; `build/build_spec.py` joins them in the order listed in `document.json` and prints
+a PDF with Microsoft Edge.
+
+`document.json` is the document manifest: the title and version printed on the cover, the final
+PDF name, the cover file, the chapter files in print order and the chapter-name prefixes whose
+prose must not name configuration settings. The same script builds the Thai NLP report from
+[docs/nlp-report/](../nlp-report/) with `--doc docs/nlp-report`; without `--doc` it builds this
+folder.
 
 ## Build
 

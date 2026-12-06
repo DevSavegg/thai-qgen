@@ -1,8 +1,15 @@
 """
-Builds the Thai specification PDF from the Markdown chapters in docs/spec/.
+Builds a Thai PDF document from the Markdown chapters in one folder: the specification in
+docs/spec/ by default, or another document such as docs/nlp-report/ with `--doc`.
 
-The chapters are concatenated in a fixed order, converted with Python-Markdown, given a cover,
-a table of contents and lists of figures and tables, and printed to PDF by Microsoft Edge in
+Each document folder holds a manifest, `document.json`, with the document title, the version
+printed on the cover, the file name of the final PDF, the chapter files in print order, the cover
+file (relative to the folder) and the chapter-name prefixes whose prose must not name
+configuration settings. Figures are read from the folder's `figures/` subfolder. Every document
+shares this script, print.css and the draft output folder docs/spec/build/out/.
+
+The chapters are concatenated in the manifest's order, converted with Python-Markdown, given a
+cover, a table of contents and lists of figures and tables, and printed to PDF by Microsoft Edge in
 headless mode. Edge runs twice: the first pass writes a PDF with a document outline, whose page
 numbers fill the contents in the second pass. The outline titles of the final PDF are then
 replaced with the heading texts as written, because Chromium builds them from painted glyphs. SVG figures are embedded as data URIs and the
@@ -14,10 +21,12 @@ Usage (from the repository root):
     uv run --group docs python docs/spec/build/build_spec.py --draft
     uv run --group docs python docs/spec/build/build_spec.py
     uv run --group docs python docs/spec/build/build_spec.py --check
+    uv run --group docs python docs/spec/build/build_spec.py --doc docs/nlp-report --draft
 
-`--draft` writes docs/spec/build/out/Thai-QGen-spec-draft.pdf and shows unfilled
-{{metric:<report>#<key>}} placeholders as marked boxes. Without `--draft` the build refuses to
-run while any placeholder is unfilled and writes docs/spec/Thai-QGen-spec.pdf. `--check` opens
+`--draft` writes docs/spec/build/out/<pdf name>-draft.pdf (for the specification,
+Thai-QGen-spec-draft.pdf) and shows unfilled {{metric:<report>#<key>}} placeholders as marked
+boxes. Without `--draft` the build refuses to run while any placeholder is unfilled and writes
+the final PDF into the document folder (docs/spec/Thai-QGen-spec.pdf). `--check` opens
 the PDF with pypdf for fonts and page count and with PDFium for the Thai text layer and search
 counts. It prints the page count and the embedded fonts with their pages, fails on any
 font outside IBM Plex Sans Thai, IBM Plex Mono and Segoe UI Symbol (the fallback for Greek letters
@@ -31,8 +40,9 @@ and pypdf does not, so the pypdf counts are printed for information only.
 The fonts are also injected into each SVG figure, because an SVG embedded as an image cannot use
 the page's @font-face rules.
 
-The cover reads the team details from docs/spec/cover.local.yaml (git-ignored; see
-cover.example.yaml). Without it, the cover shows the system name and the document title only.
+The cover reads the team details from the cover file named in the manifest; both documents use
+docs/spec/cover.local.yaml (git-ignored; see cover.example.yaml). Without it, the cover shows the
+system name and the document title only.
 """
 
 from __future__ import annotations
@@ -55,19 +65,18 @@ from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
-SPEC_DIR = Path(__file__).resolve().parents[1]
+BUILD_DIR = Path(__file__).resolve().parent
+SPEC_DIR = BUILD_DIR.parent
 REPO_ROOT = SPEC_DIR.parents[1]
-BUILD_DIR = SPEC_DIR / "build"
 OUT_DIR = BUILD_DIR / "out"
-FIGURES_DIR = SPEC_DIR / "figures"
 PRINT_CSS = BUILD_DIR / "print.css"
-COVER_FILE = SPEC_DIR / "cover.local.yaml"
 OPENAPI_FILE = REPO_ROOT / "docs" / "api" / "openapi.yaml"
 BACKEND_DIR = REPO_ROOT / "backend"
 DEFAULT_FONTS_DIR = REPO_ROOT / "frontend" / "public" / "fonts"
-FINAL_PDF = SPEC_DIR / "Thai-QGen-spec.pdf"
-DRAFT_PDF = OUT_DIR / "Thai-QGen-spec-draft.pdf"
 TOC_FILE_NAME = "toc.json"
+# The manifest every document folder holds (see load_manifest()).
+MANIFEST_NAME = "document.json"
+MANIFEST_KEYS = ("title", "version", "pdf", "cover", "chapters", "no_config_names")
 
 EDGE_ENV = "QGEN_EDGE"
 DEFAULT_EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
@@ -76,28 +85,6 @@ EDGE_TIMEOUT_S = 240.0
 SYSTEM_NAME = "Thai-QGen"
 # Titles of the generated front sections, in print order (contents, figures, tables).
 FRONT_TITLES = ("สารบัญ", "สารบัญรูป", "สารบัญตาราง")
-DOC_TITLE = "เอกสารข้อกำหนดและการออกแบบซอฟต์แวร์ ระบบ Thai-QGen"
-DOC_VERSION = "1.0"
-
-CHAPTERS = (
-    "00-front.md",
-    "01-introduction.md",
-    "02-overview.md",
-    "03-requirements.md",
-    "04-architecture.md",
-    "05-detailed-design.md",
-    "06-data-design.md",
-    "07-interface-design.md",
-    "08-models-training.md",
-    "09-testing-evaluation.md",
-    "10-installation.md",
-    "11-limitations.md",
-    "appendix-a-glossary.md",
-    "appendix-b-traceability.md",
-    "appendix-c-endpoints.md",
-    "appendix-d-prompts.md",
-    "appendix-e-licences.md",
-)
 
 FONT_FACES = (
     # (family, weight, file, unicode-range)
@@ -153,9 +140,8 @@ LINT_PATTERNS = (
     ("แอป", "use ระบบ or web app"),
 )
 
-# Chapters whose prose stays free of configuration names; chapter 10 and the appendices
-# carry them.
-NO_CONFIG_NAMES = ("01-", "02-", "03-", "04-", "08-", "09-", "11-")
+# Configuration names that chapters listed under the manifest's no_config_names keep out of
+# their prose (in the specification, chapter 10 and the appendices carry them).
 CONFIG_NAME_RE = re.compile(r"\b(?:QGEN_[A-Z_]+|HF_TOKEN|RUNPOD_API_KEY)\b|\.env\b")
 
 
@@ -210,12 +196,137 @@ class Document:
 
 class BuildError(Exception):
     """
-    Raised when the specification cannot be built (missing tool, missing file, unfilled
+    Raised when a document cannot be built (missing tool, missing file, bad manifest, unfilled
     placeholder in a final build).
     """
 
 
+@dataclass(frozen=True)
+class Manifest:
+    """
+    One document the script can build: its folder and the settings read from the folder's
+    document.json.
+    """
+
+    root: Path
+    title: str
+    version: str
+    pdf_name: str
+    cover_file: Path
+    chapters: tuple[str, ...]
+    no_config_names: tuple[str, ...] = ()
+
+    @property
+    def figures_dir(self) -> Path:
+        """
+        Names the figures folder of the document.
+
+        @return the folder that holds the document's SVG and PNG figures
+        """
+        return self.root / "figures"
+
+    @property
+    def final_pdf(self) -> Path:
+        """
+        Names the PDF that a final build writes.
+
+        @return the final PDF path, inside the document folder
+        """
+        return self.root / self.pdf_name
+
+    @property
+    def draft_pdf(self) -> Path:
+        """
+        Names the PDF that a draft build writes.
+
+        @return the draft PDF path, in the git-ignored output folder docs/spec/build/out/
+        """
+        return OUT_DIR / f"{Path(self.pdf_name).stem}-draft.pdf"
+
+    def chapter_paths(self) -> list[Path]:
+        """
+        Lists the chapter files of the document.
+
+        @return the chapter paths in print order, whether the files exist or not
+        """
+        return [self.root / name for name in self.chapters]
+
+    def source_text(self) -> str:
+        """
+        Joins the chapters that exist, for the text-layer and placeholder checks.
+
+        @return the Markdown sources of the document, one chapter after another
+        """
+        return "\n".join(path.read_text(encoding="utf-8") for path in self.chapter_paths()
+                         if path.exists())
+
+
 # --------------------------------------------------------------------------- small inputs
+
+
+def load_manifest(doc_dir: Path) -> Manifest:
+    """
+    Reads the manifest (document.json) of a document folder. Every key is required: `title`
+    (string, printed on the cover and as the PDF title), `version` (string, printed on the cover
+    unless the cover file overrides it), `pdf` (file name of the final PDF, written into the
+    folder), `cover` (path of the cover file, relative to the folder; it need not exist),
+    `chapters` (Markdown file names in print order) and `no_config_names` (chapter-name
+    prefixes whose prose must not name configuration settings; may be empty).
+
+    @param doc_dir the document folder, such as docs/spec or docs/nlp-report
+    @return the manifest with paths resolved against the folder
+    @throws BuildError when the manifest is missing, is not valid JSON, lacks a key, has a key
+            of the wrong type, or names a chapter or PDF outside the folder
+    """
+    path = doc_dir / MANIFEST_NAME
+    if not path.exists():
+        raise BuildError(f"{MANIFEST_NAME} not found in {doc_dir}")
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise BuildError(f"{path}: not valid JSON ({exc})") from exc
+    if not isinstance(data, dict):
+        raise BuildError(f"{path}: the manifest must be a JSON object")
+    missing = [key for key in MANIFEST_KEYS if key not in data]
+    if missing:
+        raise BuildError(f"{path}: missing keys: {', '.join(missing)}")
+    for key in ("title", "version", "pdf", "cover"):
+        if not isinstance(data[key], str) or not data[key].strip():
+            raise BuildError(f"{path}: {key} must be a non-empty string")
+    for key in ("chapters", "no_config_names"):
+        if not isinstance(data[key], list) or not all(isinstance(v, str) and v for v in data[key]):
+            raise BuildError(f"{path}: {key} must be a list of non-empty strings")
+    if not data["chapters"]:
+        raise BuildError(f"{path}: chapters is empty")
+    for name in [*data["chapters"], data["pdf"]]:
+        if "/" in name or "\\" in name or name.startswith("."):
+            raise BuildError(f"{path}: {name!r} must be a plain file name inside the folder")
+    if not data["pdf"].endswith(".pdf"):
+        raise BuildError(f"{path}: pdf must end in .pdf")
+    if len(set(data["chapters"])) != len(data["chapters"]):
+        raise BuildError(f"{path}: a chapter is listed twice")
+    root = doc_dir.resolve()
+    return Manifest(root=root, title=data["title"].strip(), version=data["version"].strip(),
+                    pdf_name=data["pdf"], cover_file=(root / data["cover"]).resolve(),
+                    chapters=tuple(data["chapters"]),
+                    no_config_names=tuple(data["no_config_names"]))
+
+
+def resolve_doc_dir(value: Path) -> Path:
+    """
+    Finds the document folder named on the command line. A relative path is read against the
+    current folder first and then against the repository root, so the command works from both.
+
+    @param value the --doc argument
+    @return the folder that holds the manifest, or the path as given when neither place has one
+            (load_manifest() then reports it)
+    """
+    if value.is_absolute():
+        return value
+    for base in (Path.cwd(), REPO_ROOT):
+        if (base / value / MANIFEST_NAME).exists():
+            return base / value
+    return value
 
 
 def load_cover(path: Path) -> dict:
@@ -670,16 +781,17 @@ def _split_caption(caption: str) -> tuple[str, str]:
     return (m.group(1), m.group(2)) if m else (caption, "")
 
 
-def cover_html(cover: dict, draft: bool) -> str:
+def cover_html(cover: dict, draft: bool, manifest: Manifest) -> str:
     """
     Builds the cover page.
 
     @param cover cover details; names and the course line appear only when present
     @param draft True to mark the cover as a draft
+    @param manifest the document, for its title and version
     @return the cover page HTML
     """
     parts = ['<section class="cover">', f'<div class="system">{SYSTEM_NAME}</div>',
-             f'<div class="doc-title">{html.escape(DOC_TITLE)}</div>']
+             f'<div class="doc-title">{html.escape(manifest.title)}</div>']
     for key in ("course", "institution"):
         if cover.get(key):
             parts.append(f'<div class="line">{html.escape(str(cover[key]))}</div>')
@@ -691,8 +803,8 @@ def cover_html(cover: dict, draft: bool) -> str:
                      "<br>".join(html.escape(m) for m in members) + "</div>")
     if cover.get("date"):
         parts.append(f'<div class="line">{html.escape(str(cover["date"]))}</div>')
-    parts.append(f'<div class="version">ฉบับที่ {html.escape(str(cover.get("version") or DOC_VERSION))}'
-                 "</div>")
+    version = str(cover.get("version") or manifest.version)
+    parts.append(f'<div class="version">ฉบับที่ {html.escape(version)}</div>')
     if draft:
         parts.append('<div class="draft-mark">ฉบับร่าง: ตัวเลขในกรอบสีเหลืองยังรอผลการประเมิน</div>')
     parts.append("</section>")
@@ -740,7 +852,8 @@ def contents_html(doc: Document, pages_known: bool) -> str:
     return "\n".join(toc + figures + tables)
 
 
-def assemble(doc: Document, cover: dict, fonts_css: str, draft: bool, pages_known: bool) -> str:
+def assemble(doc: Document, cover: dict, fonts_css: str, draft: bool, pages_known: bool,
+             manifest: Manifest) -> str:
     """
     Joins the cover, front lists, body, styles and fonts into one HTML document.
 
@@ -749,34 +862,35 @@ def assemble(doc: Document, cover: dict, fonts_css: str, draft: bool, pages_know
     @param fonts_css the @font-face rules
     @param draft True for a draft build
     @param pages_known True in the second pass
+    @param manifest the document, for its title and version
     @return the complete HTML document
     """
     css = PRINT_CSS.read_text(encoding="utf-8")
     return ("<!DOCTYPE html>\n<html lang=\"th\">\n<head>\n<meta charset=\"utf-8\">\n"
-            f"<title>{html.escape(DOC_TITLE)}</title>\n<style>\n{fonts_css}\n{css}\n</style>\n"
-            "</head>\n<body>\n" + cover_html(cover, draft) + "\n" +
+            f"<title>{html.escape(manifest.title)}</title>\n<style>\n{fonts_css}\n{css}\n</style>\n"
+            "</head>\n<body>\n" + cover_html(cover, draft, manifest) + "\n" +
             contents_html(doc, pages_known) + "\n" + doc.body + "\n</body>\n</html>\n")
 
 
-def build_document(cover: dict, draft: bool, fonts_css: str = "") -> Document:
+def build_document(cover: dict, draft: bool, manifest: Manifest, fonts_css: str = "") -> Document:
     """
     Reads every chapter, resolves the directives and converts the result to HTML.
 
     @param cover cover details
     @param draft True for a draft build
+    @param manifest the document whose chapters are read
     @param fonts_css @font-face rules copied into each SVG figure
     @return the document body with its headings, captions and placeholders
     @throws BuildError when a chapter file is missing
     """
     doc = Document(body="")
     sources = []
-    for name in CHAPTERS:
-        path = SPEC_DIR / name
+    for path in manifest.chapter_paths():
         if not path.exists():
             raise BuildError(f"chapter not found: {path}")
         sources.append(expand_directives(path.read_text(encoding="utf-8"), cover, draft, doc))
     body = markdown_to_html("\n\n".join(sources))
-    doc.body = postprocess(body, doc, SPEC_DIR, fonts_css)
+    doc.body = postprocess(body, doc, manifest.root, fonts_css)
     return doc
 
 
@@ -994,17 +1108,18 @@ def _norm(text: str) -> str:
 # --------------------------------------------------------------------------- checks
 
 
-def lint_sources() -> tuple[list[str], list[str]]:
+def lint_sources(manifest: Manifest) -> tuple[list[str], list[str]]:
     """
     Checks the sources before printing: every SVG parses, every figure and table is mentioned
     in the text before it appears, captions are numbered in order per chapter, figure file
     names match their numbers, and the Thai writing patterns that a script can see are absent.
 
+    @param manifest the document whose chapters and figures are checked
     @return (errors, warnings)
     """
     errors: list[str] = []
     warnings: list[str] = []
-    for svg in sorted(FIGURES_DIR.glob("*.svg")):
+    for svg in sorted(manifest.figures_dir.glob("*.svg")):
         try:
             root = ET.parse(svg).getroot()
         except ET.ParseError as exc:
@@ -1013,8 +1128,7 @@ def lint_sources() -> tuple[list[str], list[str]]:
         tags = [child.tag.split("}")[-1] for child in list(root)[:2]]
         if tags != ["title", "desc"]:
             warnings.append(f"{svg.name}: first children should be <title> and <desc>")
-    for name in CHAPTERS:
-        path = SPEC_DIR / name
+    for name, path in zip(manifest.chapters, manifest.chapter_paths()):
         if not path.exists():
             errors.append(f"missing chapter {name}")
             continue
@@ -1023,7 +1137,7 @@ def lint_sources() -> tuple[list[str], list[str]]:
         for needle, why in LINT_PATTERNS:
             if needle in prose:
                 warnings.append(f"{name}: {why} ({needle!r})")
-        if name.startswith(NO_CONFIG_NAMES):
+        if manifest.no_config_names and name.startswith(manifest.no_config_names):
             for m in CONFIG_NAME_RE.finditer(prose):
                 warnings.append(f"{name}: configuration name in prose ({m.group(0)!r})")
         expected = {"รูปที่": 0, "ตารางที่": 0}
@@ -1110,7 +1224,7 @@ def embedded_fonts(reader) -> dict[str, set[int]]:
     return found
 
 
-def check_text_layer(pdf_path: Path, reader) -> bool:
+def check_text_layer(pdf_path: Path, reader, manifest: Manifest) -> bool:
     """
     Checks that the Thai text of the PDF can be copied and searched. Chromium writes a Thai
     cluster whose glyphs do not map one to one onto characters (sara am, which the shaper splits
@@ -1125,6 +1239,7 @@ def check_text_layer(pdf_path: Path, reader) -> bool:
 
     @param pdf_path the PDF to check
     @param reader the same PDF opened with pypdf
+    @param manifest the document whose Markdown sources the PDF is compared with
     @return True when the check fails
     """
     try:
@@ -1132,8 +1247,7 @@ def check_text_layer(pdf_path: Path, reader) -> bool:
     except ImportError:
         print("check: FAIL: pypdfium2 is missing; run with `uv run --group docs`", file=sys.stderr)
         return True
-    source = "\n".join((SPEC_DIR / name).read_text(encoding="utf-8") for name in CHAPTERS
-                       if (SPEC_DIR / name).exists())
+    source = manifest.source_text()
     document = pdfium.PdfDocument(str(pdf_path))
     try:
         pages = [document[i].get_textpage() for i in range(len(document))]
@@ -1177,7 +1291,7 @@ def check_text_layer(pdf_path: Path, reader) -> bool:
     return failed
 
 
-def check_pdf(pdf_path: Path, draft: bool) -> int:
+def check_pdf(pdf_path: Path, draft: bool, manifest: Manifest) -> int:
     """
     Checks a built PDF: page count, embedded fonts (IBM Plex only, plus Segoe UI Symbol for Greek
     letters, math signs, subscripts and the check boxes of the quoted OCR prompt), the Thai text
@@ -1186,6 +1300,7 @@ def check_pdf(pdf_path: Path, draft: bool) -> int:
 
     @param pdf_path the PDF to check
     @param draft True when checking a draft, where placeholders are expected
+    @param manifest the document the PDF was built from
     @return 0 when every check passes, 1 otherwise
     """
     try:
@@ -1211,7 +1326,7 @@ def check_pdf(pdf_path: Path, draft: bool) -> int:
               ". A figure or a character outside the IBM Plex subsets fell back to a system "
               "font.", file=sys.stderr)
         failed = True
-    failed = check_text_layer(pdf_path, reader) or failed
+    failed = check_text_layer(pdf_path, reader, manifest) or failed
     toc_file = pdf_path.with_name(pdf_path.stem + "." + TOC_FILE_NAME)
     if toc_file.exists():
         printed = json.loads(toc_file.read_text(encoding="utf-8"))
@@ -1239,11 +1354,7 @@ def check_pdf(pdf_path: Path, draft: bool) -> int:
     else:
         print(f"check: FAIL: {toc_file.name} not found next to the PDF", file=sys.stderr)
         failed = True
-    remaining = []
-    for name in CHAPTERS:
-        path = SPEC_DIR / name
-        if path.exists():
-            remaining.extend(m.group(0) for m in METRIC_RE.finditer(path.read_text(encoding="utf-8")))
+    remaining = [m.group(0) for m in METRIC_RE.finditer(manifest.source_text())]
     text = "".join((page.extract_text() or "") for page in reader.pages)
     in_pdf = len(METRIC_RE.findall(text))
     print(f"check: unfilled placeholders: {len(remaining)} in the sources, {in_pdf} in the PDF text")
@@ -1258,10 +1369,12 @@ def check_pdf(pdf_path: Path, draft: bool) -> int:
 # --------------------------------------------------------------------------- main
 
 
-def build(draft: bool, fonts_dir: Path, edge_arg: str | None, keep_html: bool) -> Path:
+def build(manifest: Manifest, draft: bool, fonts_dir: Path, edge_arg: str | None,
+          keep_html: bool) -> Path:
     """
     Builds the PDF in two passes.
 
+    @param manifest the document to build
     @param draft True for a draft build
     @param fonts_dir folder with the IBM Plex woff2 files
     @param edge_arg Edge executable from the command line, if any
@@ -1269,14 +1382,14 @@ def build(draft: bool, fonts_dir: Path, edge_arg: str | None, keep_html: bool) -
     @return the PDF path
     @throws BuildError when a tool or input is missing or a placeholder is unfilled
     """
-    errors, warnings = lint_sources()
+    errors, warnings = lint_sources(manifest)
     for w in warnings:
         print(f"warning: {w}")
     if errors:
         raise BuildError("source checks failed:\n  " + "\n  ".join(errors))
-    cover = load_cover(COVER_FILE)
+    cover = load_cover(manifest.cover_file)
     fonts_css = font_face_css(fonts_dir)
-    doc = build_document(cover, draft, fonts_css)
+    doc = build_document(cover, draft, manifest, fonts_css)
     for w in doc.warnings:
         print(f"warning: {w}")
     if doc.placeholders and not draft:
@@ -1285,16 +1398,16 @@ def build(draft: bool, fonts_dir: Path, edge_arg: str | None, keep_html: bool) -
                          "\n  " + "\n  ".join(unique))
     edge = edge_path(edge_arg)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    pdf_path = DRAFT_PDF if draft else FINAL_PDF
-    html_path = OUT_DIR / ("spec-draft.html" if draft else "spec.html")
-    pass1 = OUT_DIR / "pass1.pdf"
+    pdf_path = manifest.draft_pdf if draft else manifest.final_pdf
+    html_path = OUT_DIR / (pdf_path.stem + ".html")
+    pass1 = OUT_DIR / (pdf_path.stem + ".pass1.pdf")
     with tempfile.TemporaryDirectory(dir=OUT_DIR, ignore_cleanup_errors=True) as profile:
-        html_path.write_text(assemble(doc, cover, fonts_css, draft, pages_known=False),
+        html_path.write_text(assemble(doc, cover, fonts_css, draft, False, manifest),
                              encoding="utf-8")
         print_pdf(edge, html_path, pass1, Path(profile))
         for problem in assign_pages(doc, read_outline(pass1)):
             print(f"warning: outline: {problem}")
-        html_path.write_text(assemble(doc, cover, fonts_css, draft, pages_known=True),
+        html_path.write_text(assemble(doc, cover, fonts_css, draft, True, manifest),
                              encoding="utf-8")
         print_pdf(edge, html_path, pdf_path, Path(profile))
     pass1.unlink(missing_ok=True)
@@ -1312,7 +1425,8 @@ def build(draft: bool, fonts_dir: Path, edge_arg: str | None, keep_html: bool) -
     pages = len(PdfReader(str(pdf_path)).pages)
     figures = sum(1 for c in doc.captions if c.kind == "figure")
     tables = sum(1 for c in doc.captions if c.kind == "table")
-    print(f"built {pdf_path.relative_to(REPO_ROOT)}: {pages} pages, {len(doc.headings)} headings, "
+    shown = pdf_path.relative_to(REPO_ROOT) if pdf_path.is_relative_to(REPO_ROOT) else pdf_path
+    print(f"built {shown}: {pages} pages, {len(doc.headings)} headings, "
           f"{figures} figures, {tables} tables, {len(set(doc.placeholders))} placeholders")
     if draft and doc.placeholders:
         print("placeholders to fill (report#key):")
@@ -1328,9 +1442,13 @@ def main(argv: list[str] | None = None) -> int:
     @param argv arguments without the program name (None reads sys.argv)
     @return the process exit code: 0 success, 1 failed check, 2 build error
     """
-    parser = argparse.ArgumentParser(description="Build the Thai specification PDF.")
+    parser = argparse.ArgumentParser(
+        description="Build a Thai PDF document (the specification by default).")
+    parser.add_argument("--doc", type=Path, default=SPEC_DIR,
+                        help=f"document folder holding {MANIFEST_NAME} (default docs/spec; "
+                             "for example docs/nlp-report)")
     parser.add_argument("--draft", action="store_true",
-                        help="build docs/spec/build/out/Thai-QGen-spec-draft.pdf; placeholders stay "
+                        help="build docs/spec/build/out/<pdf name>-draft.pdf; placeholders stay "
                              "visible")
     parser.add_argument("--check", action="store_true",
                         help="check the PDF (fonts, contents pages, placeholders); with --draft, "
@@ -1346,11 +1464,12 @@ def main(argv: list[str] | None = None) -> int:
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
     try:
+        manifest = load_manifest(resolve_doc_dir(args.doc))
         if args.check and not args.draft:
-            return check_pdf(FINAL_PDF, draft=False)
-        pdf = build(args.draft, args.fonts_dir, args.edge, args.keep_html)
+            return check_pdf(manifest.final_pdf, False, manifest)
+        pdf = build(manifest, args.draft, args.fonts_dir, args.edge, args.keep_html)
         if args.check:
-            return check_pdf(pdf, draft=args.draft)
+            return check_pdf(pdf, args.draft, manifest)
         return 0
     except BuildError as exc:
         print(f"error: {exc}", file=sys.stderr)

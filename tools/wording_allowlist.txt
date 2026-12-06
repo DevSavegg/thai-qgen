@@ -47,3 +47,6 @@ docs/spec/build/build_spec.py | P4 | ("G:/", "machine path")
 
 # Data-flow diagrams label their data stores D1 to D4 (standard DFD notation, not day codes).
 docs/spec/figures/fig-*dfd*.svg | P9
+docs/nlp-report/figures/fig-*dfd*.svg | P9
+# The NLP report's pipeline figure labels its two lesson stores D1 and D2 in the same notation.
+docs/nlp-report/figures/fig-01-01-pipeline.svg | P9
