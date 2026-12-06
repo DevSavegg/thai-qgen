@@ -1,0 +1,216 @@
+{
+  "schema": 1,
+  "ollama_version": "0.40.19",
+  "hf_models_dir": "models",
+  "models": [
+    {
+      "name": "hf.co/typhoon-ai/typhoon2.5-qwen3-4b-gguf:Q4_K_M",
+      "aliases": [
+        "typhoon"
+      ],
+      "roles": [
+        "generator",
+        "checker"
+      ],
+      "required": true,
+      "warm": true,
+      "digest": "dc874a0a3c82662203b3c66505e55232696af5fe60d13b9b1cf49704312417e3",
+      "size": 2497276531,
+      "details": {
+        "family": "qwen3",
+        "parameter_size": "4.02B",
+        "quantization_level": "Q4_K_M"
+      },
+      "capabilities": [
+        "completion"
+      ],
+      "blobs": [
+        {
+          "sha256": "b365302922688f3a3c9ac8e3c00ab97a152cac0cdbf4eb5a734ecb483ae3e511",
+          "size": 2497276128
+        }
+      ],
+      "source": {
+        "kind": "ollama",
+        "pull": "hf.co/typhoon-ai/typhoon2.5-qwen3-4b-gguf:Q4_K_M"
+      }
+    },
+    {
+      "name": "qgen-typhoon-sft:latest",
+      "aliases": [
+        "qgen-typhoon-sft"
+      ],
+      "roles": [
+        "generator"
+      ],
+      "required": true,
+      "warm": true,
+      "digest": "8e6b82420d3f0cce8341b2f7c80e1aa25c670a4e5cf11d3bc234bfaf3320e38c",
+      "size": 2497279414,
+      "details": {
+        "family": "qwen3",
+        "parameter_size": "4.0B",
+        "quantization_level": "Q4_K_M"
+      },
+      "capabilities": [
+        "tools",
+        "completion"
+      ],
+      "blobs": [
+        {
+          "sha256": "08ac329b27bdede8af09dba0edcbc762ed5d9b828aa357ecbf084fbf64111b74",
+          "size": 2497278816
+        }
+      ],
+      "source": {
+        "kind": "hf",
+        "path": "models/qgen-typhoon-sft",
+        "modelfile": "modelfiles/qgen-typhoon-sft.Modelfile",
+        "files": [
+          {
+            "name": "qgen-typhoon-sft-Q4_K_M.gguf",
+            "sha256": "08ac329b27bdede8af09dba0edcbc762ed5d9b828aa357ecbf084fbf64111b74",
+            "size": 2497278816
+          },
+          {
+            "name": "Modelfile",
+            "sha256": "e08232b2c82303646894b073e80e1075d2f3df7baedde9c53657381edd0c5bef",
+            "size": 536
+          }
+        ]
+      }
+    },
+    {
+      "name": "qwen3:4b-instruct-2507-q4_K_M",
+      "aliases": [
+        "qwen"
+      ],
+      "roles": [
+        "generator"
+      ],
+      "required": true,
+      "warm": false,
+      "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "size": 2497293803,
+      "details": {
+        "family": "qwen3",
+        "parameter_size": "4.0B",
+        "quantization_level": "Q4_K_M"
+      },
+      "capabilities": [
+        "tools",
+        "thinking",
+        "completion"
+      ],
+      "blobs": [
+        {
+          "sha256": "85e4a5b7b8ef0e48af0e8658f5aaab9c2324c76c1641493f4d1e25fce54b18b9",
+          "size": 2497280480
+        }
+      ],
+      "source": {
+        "kind": "ollama",
+        "pull": "qwen3:4b-instruct-2507-q4_K_M"
+      }
+    },
+    {
+      "name": "bge-m3:latest",
+      "aliases": [
+        "bge-m3"
+      ],
+      "roles": [
+        "embedder"
+      ],
+      "required": true,
+      "warm": true,
+      "digest": "7907646426070047a77226ac3e684fbbe8410524f7b4a74d02837e43f2146bab",
+      "size": 1157672605,
+      "details": {
+        "family": "bert",
+        "parameter_size": "566.70M",
+        "quantization_level": "F16"
+      },
+      "capabilities": [
+        "embedding"
+      ],
+      "blobs": [
+        {
+          "sha256": "daec91ffb5dd0c27411bd71f29932917c49cf529a641d0168496c3a501e3062c",
+          "size": 1157671200
+        }
+      ],
+      "source": {
+        "kind": "ollama",
+        "pull": "bge-m3:latest"
+      }
+    },
+    {
+      "name": "scb10x/typhoon-ocr1.5-3b:latest",
+      "aliases": [
+        "typhoon-ocr"
+      ],
+      "roles": [
+        "ocr"
+      ],
+      "required": true,
+      "warm": false,
+      "digest": "f8b63e075c7bfdff9efe9594140ed3602f3903cf87cb8167b273379ab4ca98cd",
+      "size": 3200626194,
+      "details": {
+        "family": "qwen25vl",
+        "parameter_size": "3.8B",
+        "quantization_level": "Q4_K_M"
+      },
+      "capabilities": [
+        "completion",
+        "vision"
+      ],
+      "blobs": [
+        {
+          "sha256": "df8b6415ce11eeaa85d11f8c4288c489aa3818354d9691d71523bcdffb5f2fa8",
+          "size": 3200613728
+        }
+      ],
+      "source": {
+        "kind": "ollama",
+        "pull": "scb10x/typhoon-ocr1.5-3b:latest"
+      }
+    },
+    {
+      "name": "gemma3:4b",
+      "aliases": [
+        "gemma"
+      ],
+      "roles": [
+        "generator"
+      ],
+      "required": false,
+      "warm": false,
+      "digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+      "size": 3350272403,
+      "details": {
+        "family": "gemma3",
+        "parameter_size": "3.9B",
+        "quantization_level": "Q4_K_M"
+      },
+      "capabilities": [
+        "completion",
+        "vision"
+      ],
+      "blobs": [
+        {
+          "sha256": "f06e91e18fc74295d0c781bf91622508c75655e2c18ed869d52447ffe1e667e1",
+          "size": 2499012288
+        },
+        {
+          "sha256": "7a50f9607a47389c028f2598c1f2d3e23b61913b4ce3c4a9eaaca62de1b9e098",
+          "size": 851251104
+        }
+      ],
+      "source": {
+        "kind": "ollama",
+        "pull": "gemma3:4b"
+      }
+    }
+  ]
+}
