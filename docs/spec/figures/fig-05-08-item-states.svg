@@ -25,13 +25,12 @@
 <rect x="640" y="300" width="120" height="56" rx="14" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
 <text x="700.0" y="333.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">kept</text>
 <polyline points="320,240 380,240 380,128 448,128" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
-<rect x="386.0" y="139" width="77.2" height="33" fill="#FFFFFF" opacity="0.92"/>
+<rect x="386.0" y="139" width="61" height="33" fill="#FFFFFF" opacity="0.92"/>
 <text x="388" y="150" font-size="12" text-anchor="start" fill="#111111">[no reject</text>
 <text x="388" y="166" font-size="12" text-anchor="start" fill="#111111">check failed]</text>
 <polyline points="320,266 448,266" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
-<rect x="326.0" y="268.5" width="52" height="21" fill="#FFFFFF" opacity="0.92"/>
-<text x="328" y="285" font-size="12" text-anchor="start" fill="#111111">[only checker</text>
-<text x="328" y="306" font-size="12" text-anchor="start" fill="#111111">checks failed]</text>
+<rect x="322.0" y="270" width="122" height="18" fill="#FFFFFF" opacity="0.92"/>
+<text x="324" y="284" font-size="12" text-anchor="start" fill="#111111">[only checker failed]</text>
 <polyline points="320,292 380,292 380,408 448,408" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
 <rect x="386.0" y="339" width="130.7" height="33" fill="#FFFFFF" opacity="0.92"/>
 <text x="388" y="350" font-size="12" text-anchor="start" fill="#111111">[evidence, language or</text>

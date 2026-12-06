@@ -371,7 +371,7 @@
  },
  {
   "text": "5.3.8 การซ่อมคำถาม",
-  "page": 52,
+  "page": 53,
   "listed": false
  },
  {
@@ -401,12 +401,12 @@
  },
  {
   "text": "5.6 พฤติกรรมขณะทำงาน",
-  "page": 56,
+  "page": 57,
   "listed": true
  },
  {
   "text": "5.6.1 การสร้างชุดคำถามและการติดตามความคืบหน้า",
-  "page": 56,
+  "page": 57,
   "listed": false
  },
  {
@@ -981,22 +981,22 @@
  },
  {
   "text": "บทที่ 10 การติดตั้งและการใช้งาน",
-  "page": 115,
+  "page": 116,
   "listed": true
  },
  {
   "text": "10.1 ซอฟต์แวร์และฮาร์ดแวร์ที่ต้องมี",
-  "page": 115,
+  "page": 116,
   "listed": true
  },
  {
   "text": "ตารางที่ 10.1 ซอฟต์แวร์และฮาร์ดแวร์ที่ต้องมี",
-  "page": 115,
+  "page": 116,
   "listed": true
  },
  {
   "text": "10.2 การติดตั้ง",
-  "page": 115,
+  "page": 116,
   "listed": true
  },
  {
@@ -1006,67 +1006,67 @@
  },
  {
   "text": "10.3 การเริ่ม server",
-  "page": 117,
+  "page": 118,
   "listed": true
  },
  {
   "text": "10.4 ตัวแปรสภาพแวดล้อม",
-  "page": 117,
+  "page": 118,
   "listed": true
  },
  {
   "text": "ตารางที่ 10.3 ตัวแปรสภาพแวดล้อม",
-  "page": 117,
+  "page": 118,
   "listed": true
  },
  {
   "text": "10.5 การเปิดให้ tester ใช้งานจากภายนอก",
-  "page": 120,
+  "page": 121,
   "listed": true
  },
  {
   "text": "10.6 การติดตั้งแบบใช้ GPU pod",
-  "page": 120,
+  "page": 121,
   "listed": true
  },
  {
   "text": "10.7 การทดสอบและการสร้างเอกสาร",
-  "page": 121,
+  "page": 123,
   "listed": true
  },
  {
   "text": "ตารางที่ 10.4 คำสั่งทดสอบและสร้างเอกสาร",
-  "page": 121,
+  "page": 123,
   "listed": true
  },
  {
   "text": "10.8 การแก้ปัญหาที่พบบ่อย",
-  "page": 122,
+  "page": 124,
   "listed": true
  },
  {
   "text": "ตารางที่ 10.5 การแก้ปัญหาที่พบบ่อย",
-  "page": 122,
+  "page": 124,
   "listed": true
  },
  {
   "text": "บทที่ 11 ข้อจำกัดและงานในอนาคต",
-  "page": 124,
+  "page": 125,
   "listed": true
  },
  {
   "text": "11.1 ข้อจำกัดของระบบ",
-  "page": 124,
+  "page": 125,
   "listed": true
  },
  {
   "text": "ตารางที่ 11.1 ข้อจำกัดของระบบ",
-  "page": 124,
+  "page": 125,
   "listed": true
  },
  {
   "text": "11.2 ข้อจำกัดของการประเมิน",
-  "page": 125,
+  "page": 126,
   "listed": true
  },
  {
@@ -1086,92 +1086,92 @@
  },
  {
   "text": "ภาคผนวก ก อภิธานศัพท์",
-  "page": 129,
+  "page": 130,
   "listed": true
  },
  {
   "text": "ตารางที่ ก.1 คำศัพท์ภาษาไทย",
-  "page": 129,
+  "page": 130,
   "listed": true
  },
  {
   "text": "ตารางที่ ก.2 คำศัพท์ภาษาอังกฤษและคำย่อ",
-  "page": 131,
+  "page": 132,
   "listed": true
  },
  {
   "text": "ภาคผนวก ข การสืบย้อนความต้องการ",
-  "page": 135,
+  "page": 136,
   "listed": true
  },
  {
   "text": "ตารางที่ ข.1 การสืบย้อนความต้องการเชิงหน้าที่",
-  "page": 135,
+  "page": 136,
   "listed": true
  },
  {
   "text": "ตารางที่ ข.2 การสืบย้อนความต้องการด้านส่วนต่อประสานภายนอก",
-  "page": 138,
-  "listed": true
- },
- {
-  "text": "ตารางที่ ข.3 การสืบย้อนความต้องการที่ไม่ใช่เชิงหน้าที่",
   "page": 139,
   "listed": true
  },
  {
-  "text": "ตารางที่ ข.4 การสืบย้อนความต้องการด้านข้อมูล",
+  "text": "ตารางที่ ข.3 การสืบย้อนความต้องการที่ไม่ใช่เชิงหน้าที่",
   "page": 140,
   "listed": true
  },
  {
-  "text": "ภาคผนวก ค รายการ endpoint",
+  "text": "ตารางที่ ข.4 การสืบย้อนความต้องการด้านข้อมูล",
   "page": 141,
+  "listed": true
+ },
+ {
+  "text": "ภาคผนวก ค รายการ endpoint",
+  "page": 142,
   "listed": true
  },
  {
   "text": "ตารางที่ ค.1 endpoint กลุ่มระบบ (system)",
-  "page": 141,
+  "page": 142,
   "listed": true
  },
  {
   "text": "ตารางที่ ค.2 endpoint กลุ่มการยืนยันตัวตน (auth)",
-  "page": 141,
+  "page": 142,
   "listed": true
  },
  {
   "text": "ตารางที่ ค.3 endpoint กลุ่มบัญชีของผู้ใช้ (account)",
-  "page": 142,
+  "page": 143,
   "listed": true
  },
  {
   "text": "ตารางที่ ค.4 endpoint กลุ่มการดูแลระบบ (admin)",
-  "page": 142,
+  "page": 144,
   "listed": true
  },
  {
   "text": "ตารางที่ ค.5 endpoint กลุ่มข้อมูลประกอบหน้าจอ (meta)",
-  "page": 144,
-  "listed": true
- },
- {
-  "text": "ตารางที่ ค.6 endpoint กลุ่มบทเรียน (lessons)",
-  "page": 144,
-  "listed": true
- },
- {
-  "text": "ตารางที่ ค.7 endpoint กลุ่มชุดคำถามและ job (jobs)",
   "page": 145,
   "listed": true
  },
  {
-  "text": "ตารางที่ ค.8 endpoint กลุ่มลิงก์ฝึกทำ (practice)",
+  "text": "ตารางที่ ค.6 endpoint กลุ่มบทเรียน (lessons)",
+  "page": 145,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ ค.7 endpoint กลุ่มชุดคำถามและ job (jobs)",
   "page": 146,
   "listed": true
  },
  {
-  "text": "ตารางที่ ค.9 endpoint กลุ่มคำถามแต่ละข้อ (items)",
+  "text": "ตารางที่ ค.8 endpoint กลุ่มลิงก์ฝึกทำ (practice)",
   "page": 147,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ ค.9 endpoint กลุ่มคำถามแต่ละข้อ (items)",
+  "page": 148,
   "listed": true
  },
  {
@@ -1180,63 +1180,63 @@
   "listed": true
  },
  {
-  "text": "ตารางที่ ค.11 endpoint กลุ่มtask ของ worker (tasks)",
-  "page": 148,
+  "text": "ตารางที่ ค.11 endpoint กลุ่ม task ของ worker (tasks)",
+  "page": 149,
   "listed": true
  },
  {
   "text": "ภาคผนวก ง prompt ของระบบ",
-  "page": 149,
+  "page": 150,
   "listed": true
  },
  {
   "text": "ง.1 prompt ของ generator",
-  "page": 149,
+  "page": 150,
   "listed": true
  },
  {
   "text": "ง.2 prompt ของ checker",
-  "page": 153,
+  "page": 154,
   "listed": true
  },
  {
   "text": "ง.3 prompt ของการตรวจชุดคำถามแบบสถานการณ์",
-  "page": 156,
+  "page": 157,
   "listed": true
  },
  {
   "text": "ง.4 prompt ของ OCR",
-  "page": 158,
+  "page": 159,
   "listed": true
  },
  {
   "text": "ภาคผนวก จ สัญญาอนุญาต",
-  "page": 159,
+  "page": 161,
   "listed": true
  },
  {
   "text": "ตารางที่ จ.1 สัญญาอนุญาตของชุดข้อมูล",
-  "page": 159,
+  "page": 161,
   "listed": true
  },
  {
   "text": "ตารางที่ จ.2 สัญญาอนุญาตของ model",
-  "page": 160,
+  "page": 162,
   "listed": true
  },
  {
   "text": "ตารางที่ จ.3 สัญญาอนุญาตของฟอนต์",
-  "page": 161,
+  "page": 163,
   "listed": true
  },
  {
   "text": "ตารางที่ จ.4 สัญญาอนุญาตของไลบรารี Python",
-  "page": 161,
+  "page": 163,
   "listed": true
  },
  {
   "text": "ตารางที่ จ.5 สัญญาอนุญาตของไลบรารี frontend และซอฟต์แวร์ภายนอก",
-  "page": 162,
+  "page": 164,
   "listed": true
  }
 ]

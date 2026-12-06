@@ -6,7 +6,7 @@
 
 ข้อกำหนดของ API อยู่ในไฟล์ `docs/api/openapi.yaml` ซึ่งเขียนตามมาตรฐาน OpenAPI 3.1.0 และประกอบด้วย 41 path, 58 operation และ 99 schema ไฟล์นี้เป็นแหล่งข้อมูลหลักของ API สำหรับทั้งฝั่ง server และฝั่ง web app กล่าวคือ web app สร้างชนิดข้อมูลของ TypeScript จากไฟล์นี้ และการทดสอบอัตโนมัติของ backend ตรวจว่าคำตอบที่ server ส่งจริงตรงกับ schema ในไฟล์ API ทำงานตามข้อตกลงดังนี้
 
-- ระบบยืนยันตัวตนด้วย cookie ชื่อ `qgen_session` ซึ่งกำหนดค่า HttpOnly และ SameSite=Lax และมีอายุ 30 วันนับจากการใช้งานล่าสุด ค่า HttpOnly ทำให้ JavaScript ในหน้าเว็บอ่าน token ไม่ได้
+- ระบบยืนยันตัวตนด้วย cookie ชื่อ `qgen_session` ซึ่งมีอายุ 30 วันนับจากการใช้งานล่าสุด และกำหนดค่า HttpOnly กับ SameSite=Lax ค่า HttpOnly ทำให้ JavaScript ในหน้าเว็บอ่าน token ไม่ได้
 - คำขอทุกคำขอที่เปลี่ยนแปลงข้อมูลต้องมาจากเว็บไซต์เดียวกัน ระบบตอบ 403 พร้อมรหัส `cross_site` เมื่อ header `Sec-Fetch-Site` มีค่า `cross-site` หรือเมื่อ host ใน header `Origin` ต่างจาก `Host`
 - คำขอที่มี JSON body ต้องส่ง header `Content-Type: application/json` มิฉะนั้นระบบตอบ 415 ข้อกำหนดนี้บังคับให้ script จากเว็บไซต์อื่นต้องผ่าน CORS preflight (คำขอตรวจสิทธิ์ที่ browser ส่งก่อนคำขอข้ามเว็บไซต์) ซึ่งระบบไม่ตอบรับ
 - ทุก path ที่ขึ้นต้นด้วย `/api/` ต้องมี session ยกเว้น `/api/auth/*`, `/api/practice/*` และ `/api/health` ส่วน path ที่สงวนไว้สำหรับ owner ตอบ 403 พร้อมรหัส `owner_only` เมื่อ tester เรียกใช้

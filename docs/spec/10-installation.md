@@ -21,6 +21,18 @@
 
 ## 10.2 การติดตั้ง
 
+ตารางที่ 10.2 แสดง model ที่ต้องดาวน์โหลดในขั้นตอนที่ 2 ของการติดตั้ง
+
+*ตารางที่ 10.2 model ที่ต้องดาวน์โหลด*
+
+| หน้าที่ | คำสั่ง | ขนาดโดยประมาณ | จำเป็น |
+|---|---|---|---|
+| generator และ checker | `ollama pull hf.co/typhoon-ai/typhoon2.5-qwen3-4b-gguf:Q4_K_M` | 2.5 GB | ใช่ |
+| embedding | `ollama pull bge-m3` | 1.2 GB | ใช่ |
+| OCR | `ollama pull scb10x/typhoon-ocr1.5-3b` | 3.2 GB | เฉพาะเมื่ออ่าน PDF ที่เป็นภาพ |
+| baseline | `ollama pull qwen3:4b-instruct-2507-q4_K_M` | 2.5 GB | ไม่ |
+| model ที่ fine-tune แล้ว | สร้างจากไฟล์ GGUF ด้วยชุดเครื่องมือ fine-tune ในโฟลเดอร์ `training/runpod` | 2.5 GB | ไม่ |
+
 ขั้นตอนการติดตั้งมีดังนี้
 
 1. clone repository แล้วติดตั้งสภาพแวดล้อม Python ด้วย uv เมื่อดำเนินการสำเร็จจะมีโฟลเดอร์ `.venv` ซึ่งเก็บสภาพแวดล้อม Python ของระบบ
@@ -42,21 +54,11 @@
    cd ..
    ```
 
-4. เริ่ม server แล้วเปิดลิงก์ตั้งค่าที่ server แสดงทาง console ในรูปแบบ `http://127.0.0.1:8000/setup?code=...` เพื่อสร้างบัญชี owner ลิงก์นี้ใช้ได้เพียงครั้งเดียว
+4. เริ่ม server แล้วเปิดลิงก์ตั้งค่าที่ server แสดงทาง console เพื่อสร้างบัญชี owner ลิงก์นี้ใช้ได้เพียงครั้งเดียวและมีรูปแบบ `http://127.0.0.1:8000/setup?code=...`
 
    ```
    uv run qgen serve
    ```
-
-*ตารางที่ 10.2 model ที่ต้องดาวน์โหลด*
-
-| หน้าที่ | คำสั่ง | ขนาดโดยประมาณ | จำเป็น |
-|---|---|---|---|
-| generator และ checker | `ollama pull hf.co/typhoon-ai/typhoon2.5-qwen3-4b-gguf:Q4_K_M` | 2.5 GB | ใช่ |
-| embedding | `ollama pull bge-m3` | 1.2 GB | ใช่ |
-| OCR | `ollama pull scb10x/typhoon-ocr1.5-3b` | 3.2 GB | เฉพาะเมื่ออ่าน PDF ที่เป็นภาพ |
-| baseline | `ollama pull qwen3:4b-instruct-2507-q4_K_M` | 2.5 GB | ไม่ |
-| model ที่ fine-tune แล้ว | สร้างจากไฟล์ GGUF ด้วยชุดเครื่องมือ fine-tune ในโฟลเดอร์ `training/runpod` | 2.5 GB | ไม่ |
 
 ในระหว่างการพัฒนา ผู้พัฒนาสามารถเริ่ม server ด้วย `uv run qgen serve` แล้วรัน `npm run dev` ในโฟลเดอร์ `frontend` จากอีก terminal หนึ่ง Vite ซึ่งเป็นเครื่องมือ build และ server สำหรับการพัฒนา web app จะเปิด web app ที่ `http://localhost:5173` และส่งต่อคำขอที่ขึ้นต้นด้วย `/api` ไปยัง server
 

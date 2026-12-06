@@ -44,9 +44,15 @@ prompt 3 รายการถัดไปใช้กับการตรว�
 
 ชุดคำถามแบบสถานการณ์มีการตรวจเพิ่มเติมอีก 3 รายการซึ่งใช้ checker ได้แก่ `GROUNDED_PROMPT` ซึ่งตรวจว่าสิ่งที่สถานการณ์บรรยายสอดคล้องกับบทเรียน โดยอนุญาตให้สถานการณ์สมมติชื่อบุคคล สถานที่ และตัวเลขขึ้นเองได้ `USES_SCENARIO_PROMPT` ซึ่งให้ checker ตอบคำถามจากบทเรียนโดยไม่เห็นสถานการณ์ เพื่อตรวจว่าคำถามต้องอาศัยสถานการณ์ในการตอบ และ `LEAK_PROMPT` ซึ่งตรวจว่าสถานการณ์ไม่ได้เปิดเผยคำตอบของคำถามไว้โดยตรง
 
+`qgen.scenario_checks.GROUNDED_PROMPT`
+
 <!-- prompt: qgen.scenario_checks.GROUNDED_PROMPT -->
 
+`qgen.scenario_checks.USES_SCENARIO_PROMPT`
+
 <!-- prompt: qgen.scenario_checks.USES_SCENARIO_PROMPT -->
+
+`qgen.scenario_checks.LEAK_PROMPT`
 
 <!-- prompt: qgen.scenario_checks.LEAK_PROMPT -->
 

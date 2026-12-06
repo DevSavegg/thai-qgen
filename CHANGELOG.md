@@ -47,7 +47,10 @@ All notable changes to this project are documented in this file. The format foll
   `docs/spec/document.json`). The NLP report keeps the IBM Plex layout.
 - `docs/spec/build/build_spec.py` keeps a paragraph with the table, list, figure or code block it
   introduces, gives long code break points after its separators, reads a fenced code block under
-  a list item, and its `--check` fails when the body text does not print at its size.
+  a list item, and its `--check` fails when the body text does not print at its size. It also
+  segments the Thai text with PyThaiNLP so that a line breaks only between words, keeps a
+  reference with its number and a number with its unit on one line, and gives the endpoint
+  tables of the API appendix fixed column widths.
 - With a remote model server (`QGEN_OLLAMA_URL` names another machine), a new question set starts
   on the fine-tuned preset. With a local server it starts on Typhoon with the full prompt, as
   before.
