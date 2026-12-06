@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="960" height="470" viewBox="0 0 960 470" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>
+<title>States of a job</title>
+<desc>UML state machine of a question set job: queued, running, done and failed, with the events, guards and actions that move a job between them.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker></defs>
+<rect x="0" y="0" width="960" height="470" fill="#FFFFFF"/>
+<text x="20" y="28" font-size="16" text-anchor="start" fill="#1F4E79" font-weight="600">States of a job</text>
+<text x="20" y="46" font-size="12" text-anchor="start" fill="#444444">[UML state machine]</text>
+<circle cx="220" cy="84" r="8" fill="#333333"/>
+<rect x="120" y="160" width="200" height="84" rx="14" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="220.0" y="180" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">queued</text>
+<line x1="120" y1="188" x2="320" y2="188" stroke="#1F4E79" stroke-width="1"/>
+<text x="220.0" y="205" font-size="12" text-anchor="middle" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>waits for the worker</text>
+<text x="220.0" y="220" font-size="12" text-anchor="middle" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>survives a restart</text>
+<rect x="440" y="160" width="200" height="84" rx="14" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="540.0" y="180" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">running</text>
+<line x1="440" y1="188" x2="640" y2="188" stroke="#1F4E79" stroke-width="1"/>
+<text x="540.0" y="205" font-size="12" text-anchor="middle" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>do / run the pipeline</text>
+<text x="540.0" y="220" font-size="12" text-anchor="middle" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>progress / write stage</text>
+<rect x="750" y="70" width="190" height="84" rx="14" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="845.0" y="90" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">done</text>
+<line x1="750" y1="98" x2="940" y2="98" stroke="#1F4E79" stroke-width="1"/>
+<text x="845.0" y="115" font-size="12" text-anchor="middle" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>items editable, exports</text>
+<text x="845.0" y="130" font-size="12" text-anchor="middle" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>edit, reroll: stays done</text>
+<rect x="750" y="300" width="190" height="84" rx="14" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="845.0" y="320" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">failed</text>
+<line x1="750" y1="328" x2="940" y2="328" stroke="#1F4E79" stroke-width="1"/>
+<text x="845.0" y="345" font-size="12" text-anchor="middle" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>message shown</text>
+<text x="845.0" y="360" font-size="12" text-anchor="middle" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>on the set page</text>
+<polyline points="220,92 220,158" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="226.0" y="101" width="159.2" height="33" fill="#FFFFFF" opacity="0.92"/>
+<text x="228" y="112" font-size="12" text-anchor="start" fill="#111111">POST /api/jobs [limits ok]</text>
+<text x="228" y="128" font-size="12" text-anchor="start" fill="#111111">/ insert job row</text>
+<polyline points="320,202 438,202" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="322.6" y="183" width="112.7" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="379" y="194" font-size="12" text-anchor="middle" fill="#111111">worker claims job</text>
+<polyline points="640,180 700,180 700,112 748,112" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="577.4" y="101" width="118.6" height="33" fill="#FFFFFF" opacity="0.92"/>
+<text x="694" y="112" font-size="12" text-anchor="end" fill="#111111">pipeline returns /</text>
+<text x="694" y="128" font-size="12" text-anchor="end" fill="#111111">store items, result</text>
+<polyline points="640,222 700,222 700,330 748,330" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="704.0" y="251" width="116.3" height="33" fill="#FFFFFF" opacity="0.92"/>
+<text x="706" y="262" font-size="12" text-anchor="start" fill="#111111">unexpected error /</text>
+<text x="706" y="278" font-size="12" text-anchor="start" fill="#111111">store message</text>
+<polyline points="560,244 560,360 748,360" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="566.0" y="289" width="103.8" height="33" fill="#FFFFFF" opacity="0.92"/>
+<text x="568" y="300" font-size="12" text-anchor="start" fill="#111111">server restart /</text>
+<text x="568" y="316" font-size="12" text-anchor="start" fill="#111111">&quot;Interrupted&quot;</text>
+<polyline points="220,244 220,420 845,420 845,386" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="307.5" y="402" width="225.0" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="420" y="413" font-size="12" text-anchor="middle" fill="#111111">owner disables the tester / message</text>
+<text x="20" y="455" font-size="12" text-anchor="start" fill="#444444">A bad request found when the job starts also ends in failed. Queued jobs survive a restart; running ones become failed.</text>
+</svg>

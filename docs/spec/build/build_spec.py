@@ -1,0 +1,1361 @@
+"""
+Builds the Thai specification PDF from the Markdown chapters in docs/spec/.
+
+The chapters are concatenated in a fixed order, converted with Python-Markdown, given a cover,
+a table of contents and lists of figures and tables, and printed to PDF by Microsoft Edge in
+headless mode. Edge runs twice: the first pass writes a PDF with a document outline, whose page
+numbers fill the contents in the second pass. The outline titles of the final PDF are then
+replaced with the heading texts as written, because Chromium builds them from painted glyphs. SVG figures are embedded as data URIs and the
+IBM Plex fonts as base64 @font-face rules, because Chromium does not load fonts from file://
+URLs when it prints a local page.
+
+Usage (from the repository root):
+
+    uv run --group docs python docs/spec/build/build_spec.py --draft
+    uv run --group docs python docs/spec/build/build_spec.py
+    uv run --group docs python docs/spec/build/build_spec.py --check
+
+`--draft` writes docs/spec/build/out/Thai-QGen-spec-draft.pdf and shows unfilled
+{{metric:<report>#<key>}} placeholders as marked boxes. Without `--draft` the build refuses to
+run while any placeholder is unfilled and writes docs/spec/Thai-QGen-spec.pdf. `--check` opens
+the PDF with pypdf for fonts and page count and with PDFium for the Thai text layer and search
+counts. It prints the page count and the embedded fonts with their pages, fails on any
+font outside IBM Plex Sans Thai, IBM Plex Mono and Segoe UI Symbol (the fallback for Greek letters
+and a few symbols), compares the contents titles and page numbers with the PDF outline, and fails
+on any unfilled placeholder (with `--draft`, placeholders are reported but do not fail the check).
+It then reads the text layer with PDFium: it fails on U+FFFD, on Thai tone-mark and sara am counts
+below 95% of the Markdown sources, and on PDFium search hits for common Thai words below 95% of
+their source occurrences. Chromium writes Thai clusters as ActualText spans, which PDFium reads
+and pypdf does not, so the pypdf counts are printed for information only.
+
+The fonts are also injected into each SVG figure, because an SVG embedded as an image cannot use
+the page's @font-face rules.
+
+The cover reads the team details from docs/spec/cover.local.yaml (git-ignored; see
+cover.example.yaml). Without it, the cover shows the system name and the document title only.
+"""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import base64
+import html
+import importlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import xml.etree.ElementTree as ET
+from collections import Counter
+from dataclasses import dataclass, field
+from pathlib import Path
+
+SPEC_DIR = Path(__file__).resolve().parents[1]
+REPO_ROOT = SPEC_DIR.parents[1]
+BUILD_DIR = SPEC_DIR / "build"
+OUT_DIR = BUILD_DIR / "out"
+FIGURES_DIR = SPEC_DIR / "figures"
+PRINT_CSS = BUILD_DIR / "print.css"
+COVER_FILE = SPEC_DIR / "cover.local.yaml"
+OPENAPI_FILE = REPO_ROOT / "docs" / "api" / "openapi.yaml"
+BACKEND_DIR = REPO_ROOT / "backend"
+DEFAULT_FONTS_DIR = REPO_ROOT / "frontend" / "public" / "fonts"
+FINAL_PDF = SPEC_DIR / "Thai-QGen-spec.pdf"
+DRAFT_PDF = OUT_DIR / "Thai-QGen-spec-draft.pdf"
+TOC_FILE_NAME = "toc.json"
+
+EDGE_ENV = "QGEN_EDGE"
+DEFAULT_EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+EDGE_TIMEOUT_S = 240.0
+
+SYSTEM_NAME = "Thai-QGen"
+# Titles of the generated front sections, in print order (contents, figures, tables).
+FRONT_TITLES = ("สารบัญ", "สารบัญรูป", "สารบัญตาราง")
+DOC_TITLE = "เอกสารข้อกำหนดและการออกแบบซอฟต์แวร์ ระบบ Thai-QGen"
+DOC_VERSION = "1.0"
+
+CHAPTERS = (
+    "00-front.md",
+    "01-introduction.md",
+    "02-overview.md",
+    "03-requirements.md",
+    "04-architecture.md",
+    "05-detailed-design.md",
+    "06-data-design.md",
+    "07-interface-design.md",
+    "08-models-training.md",
+    "09-testing-evaluation.md",
+    "10-installation.md",
+    "11-limitations.md",
+    "appendix-a-glossary.md",
+    "appendix-b-traceability.md",
+    "appendix-c-endpoints.md",
+    "appendix-d-prompts.md",
+    "appendix-e-licences.md",
+)
+
+FONT_FACES = (
+    # (family, weight, file, unicode-range)
+    ("IBM Plex Sans Thai", 400, "plex-sans-thai-400-thai.woff2", "thai"),
+    ("IBM Plex Sans Thai", 400, "plex-sans-thai-400-latin.woff2", "latin"),
+    ("IBM Plex Sans Thai", 600, "plex-sans-thai-600-thai.woff2", "thai"),
+    ("IBM Plex Sans Thai", 600, "plex-sans-thai-600-latin.woff2", "latin"),
+    ("IBM Plex Mono", 400, "plex-mono-400-latin.woff2", "latin"),
+)
+UNICODE_RANGES = {
+    "thai": "U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC",
+    "latin": ("U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, "
+              "U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, "
+              "U+FEFF, U+FFFD"),
+}
+REQUIRED_FONT = "IBMPlexSansThai"
+# Fonts the PDF may embed. Segoe UI Symbol draws the characters IBM Plex does not have: Greek
+# letters, math signs and subscripts in the formulas, and the check boxes of the quoted OCR
+# prompt (appendix D).
+ALLOWED_FONTS = ("IBMPlexSansThai", "IBMPlexMono", "SegoeUISymbol")
+# Characters and words the text-layer check counts in the PDF and in the sources.
+THAI_MARKS = (("่", "mai ek"), ("้", "mai tho"), ("็", "mai taikhu"),
+              ("ำ", "sara am"))
+SEARCH_WORDS = ("คำถาม", "ที่", "เป็น")
+
+METRIC_RE = re.compile(r"\{\{metric:([A-Za-z0-9_.\-]+)#([A-Za-z0-9_.:\-]+)\}\}")
+COVER_FIELD_RE = re.compile(r"\{\{cover:([a-z_]+)\}\}")
+PROMPT_RE = re.compile(r"<!--\s*prompt:\s*([A-Za-z0-9_.]+)\s*-->")
+ENDPOINTS_RE = re.compile(r"<!--\s*endpoints\s*-->")
+FIG_CAPTION_RE = re.compile(r"^รูปที่ ([0-9]+|[ก-ฮ])\.([0-9]+) ")
+TABLE_CAPTION_RE = re.compile(r"^ตารางที่ ([0-9]+|[ก-ฮ])\.([0-9]+) ")
+FIG_FILE_RE = re.compile(r"fig-(\d{2})-(\d{2})-[a-z0-9-]+\.svg$")
+# A table cell that holds only a requirement ID (FR-ACC-01, NFR-02, IR-05).
+REQ_ID_CELL_RE = re.compile(r"<td>((?:FR-[A-Z]+|NFR|IR)-\d+)</td>")
+
+# Thai writing rules that a script can check (listed in docs/spec/README.md, "Source rules the build checks").
+LINT_PATTERNS = (
+    ("—", "em dash"),
+    ("ผู้เขียน", "singular author"),
+    ("ไม่ใช่แค่", "'not only X but Y' framing"),
+    ("ไม่ได้แค่", "'not only X but Y' framing"),
+    ("ฯลฯ", "ฯลฯ instead of a real list"),
+    ("ครับ", "spoken particle"),
+    ("ค่ะ", "spoken particle"),
+    ("โมเดล", "Thai transliteration of model"),
+    ("แบบจำลอง", "Thai translation of model"),
+    ("ไปป์ไลน์", "Thai transliteration of pipeline"),
+    ("C:\\Users", "machine path"),
+    ("G:/", "machine path"),
+    ("ชนิดของคำถาม", "use the term ประเภทคำถาม"),
+    ("รูปแบบคำถาม", "use the term รูปแบบตัวคำถาม"),
+    ("การค้นแบบ hybrid", "use the term การค้นคืนแบบ hybrid"),
+    ("แอป", "use ระบบ or web app"),
+)
+
+# Chapters whose prose stays free of configuration names; chapter 10 and the appendices
+# carry them.
+NO_CONFIG_NAMES = ("01-", "02-", "03-", "04-", "08-", "09-", "11-")
+CONFIG_NAME_RE = re.compile(r"\b(?:QGEN_[A-Z_]+|HF_TOKEN|RUNPOD_API_KEY)\b|\.env\b")
+
+
+@dataclass
+class Heading:
+    """
+    One heading of the assembled document.
+    """
+
+    level: int
+    text: str
+    anchor: str
+    in_contents: bool = True
+    page: int | None = None
+
+
+@dataclass
+class Caption:
+    """
+    One figure or table caption.
+    """
+
+    kind: str  # "figure" or "table"
+    number: str
+    text: str
+    anchor: str
+    page: int | None = None
+
+
+@dataclass
+class Document:
+    """
+    The assembled body HTML and the outline items found while assembling it.
+    """
+
+    body: str
+    headings: list[Heading] = field(default_factory=list)
+    captions: list[Caption] = field(default_factory=list)
+    placeholders: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+
+    def ordered_items(self) -> list[Heading | Caption]:
+        """
+        Lists the headings and captions together in body order.
+
+        @return headings and captions in the order they appear in the body, which is the order
+                of the PDF outline
+        """
+        items: list[Heading | Caption] = [*self.headings, *self.captions]
+        return sorted(items, key=lambda item: self.body.find(f'id="{item.anchor}"'))
+
+
+class BuildError(Exception):
+    """
+    Raised when the specification cannot be built (missing tool, missing file, unfilled
+    placeholder in a final build).
+    """
+
+
+# --------------------------------------------------------------------------- small inputs
+
+
+def load_cover(path: Path) -> dict:
+    """
+    Reads the cover details from a small YAML file. Only `key: value` lines and lists of
+    `- item` lines under a key are understood, which is all the cover needs.
+
+    @param path the cover file (usually docs/spec/cover.local.yaml)
+    @return a dict of strings and lists of strings; empty when the file does not exist
+    """
+    if not path.exists():
+        return {}
+    data: dict = {}
+    current: str | None = None
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.split(" #", 1)[0].rstrip()
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        item = re.match(r"^\s+-\s+(.*)$", line)
+        if item and current:
+            if not isinstance(data.get(current), list):
+                data[current] = []
+            data[current].append(_unquote(item.group(1)))
+            continue
+        pair = re.match(r"^([A-Za-z_][A-Za-z0-9_]*):\s*(.*)$", line)
+        if pair:
+            current = pair.group(1)
+            value = pair.group(2).strip()
+            data[current] = _unquote(value) if value else []
+    return data
+
+
+def _unquote(value: str) -> str:
+    """
+    Removes one pair of matching quotes around a cover value.
+
+    @param value a scalar from the cover file, possibly quoted
+    @return the value without surrounding quotes
+    """
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        return value[1:-1]
+    return value
+
+
+def font_face_css(fonts_dir: Path) -> str:
+    """
+    Builds @font-face rules with the font files embedded as base64 data URIs.
+
+    @param fonts_dir the folder that holds the IBM Plex woff2 files
+    @return CSS text
+    @throws BuildError when a font file is missing
+    """
+    rules = []
+    for family, weight, name, subset in FONT_FACES:
+        path = fonts_dir / name
+        if not path.exists():
+            raise BuildError(f"font file not found: {path}. Pass --fonts-dir with the folder that "
+                             "holds the IBM Plex woff2 files.")
+        data = base64.b64encode(path.read_bytes()).decode("ascii")
+        rules.append(
+            "@font-face {\n"
+            f'  font-family: "{family}"; font-style: normal; font-weight: {weight};\n'
+            f'  src: url("data:font/woff2;base64,{data}") format("woff2");\n'
+            f"  unicode-range: {UNICODE_RANGES[subset]};\n"
+            "}\n")
+    return "".join(rules)
+
+
+# --------------------------------------------------------------------------- directives
+
+
+def prompt_text(qualified: str) -> str | None:
+    """
+    Finds the text of a prompt constant in the backend package. The module is imported when
+    its dependencies are installed (a build inside the uv project); otherwise the constant is
+    read from the module source, which works for plain strings and concatenations of them.
+
+    @param qualified a dotted name such as qgen.prompts.SHORT_SYSTEM_PROMPT
+    @return the prompt text, or None when it cannot be found
+    """
+    module_name, _, attr = qualified.rpartition(".")
+    if str(BACKEND_DIR) not in sys.path:
+        sys.path.insert(0, str(BACKEND_DIR))
+    try:
+        module = importlib.import_module(module_name)
+    except Exception:  # noqa: BLE001 - any import failure falls back to reading the source
+        module = None
+    value = getattr(module, attr, None) if module is not None else None
+    if isinstance(value, str):
+        return value
+    source = BACKEND_DIR / Path(*module_name.split(".")).with_suffix(".py")
+    if not source.exists():
+        return None
+    return _constant_from_source(source.read_text(encoding="utf-8"), attr)
+
+
+def _constant_from_source(source: str, name: str) -> str | None:
+    """
+    Evaluates a module-level string constant from source code without importing the module.
+
+    @param source the module source
+    @param name the constant name
+    @return the string value, or None if the constant is not a string expression this
+            function can evaluate (string literals, names of other such constants, and +)
+    """
+    tree = ast.parse(source)
+    values: dict[str, str] = {}
+
+    def evaluate(node: ast.AST) -> str | None:
+        """
+        Folds a string expression from a module body into its constant value.
+
+        @param node an expression node from the module body
+        @return the string the expression builds, or None when it is not a supported string
+                expression
+        """
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            return node.value
+        if isinstance(node, ast.Name):
+            return values.get(node.id)
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+            left, right = evaluate(node.left), evaluate(node.right)
+            return None if left is None or right is None else left + right
+        return None
+
+    for node in tree.body:
+        target = None
+        if isinstance(node, ast.Assign) and len(node.targets) == 1:
+            target = node.targets[0]
+        elif isinstance(node, ast.AnnAssign):
+            target = node.target
+        if isinstance(target, ast.Name) and node.value is not None:
+            value = evaluate(node.value)
+            if value is not None:
+                values[target.id] = value
+    return values.get(name)
+
+
+def read_operations(yaml_text: str) -> list[dict]:
+    """
+    Lists the operations of the OpenAPI contract with a line-based reader. The contract file
+    keeps a fixed layout (paths at two spaces, methods at four, fields at six, response codes
+    at eight), so no YAML library is needed.
+
+    @param yaml_text the text of docs/api/openapi.yaml
+    @return one dict per operation: path, method, tag, operation_id, summary, public, codes
+    """
+    operations: list[dict] = []
+    in_paths = False
+    in_responses = False
+    path = None
+    current: dict | None = None
+    for line in yaml_text.splitlines():
+        if line.startswith("paths:"):
+            in_paths = True
+            continue
+        if in_paths and line and not line.startswith((" ", "#")):
+            in_paths = False
+        if not in_paths:
+            continue
+        m = re.match(r"^  (/\S+):\s*$", line)
+        if m:
+            path, current, in_responses = m.group(1), None, False
+            continue
+        m = re.match(r"^    (get|post|put|patch|delete|head|options):\s*$", line)
+        if m and path:
+            current = {"path": path, "method": m.group(1).upper(), "tag": "", "operation_id": "",
+                       "summary": "", "public": False, "codes": []}
+            operations.append(current)
+            in_responses = False
+            continue
+        if current is None:
+            continue
+        m = re.match(r"^      (tags|operationId|summary|security|responses):\s*(.*)$", line)
+        if m:
+            key, value = m.group(1), m.group(2).strip()
+            in_responses = key == "responses"
+            if key == "tags":
+                current["tag"] = value.strip("[]").split(",")[0].strip()
+            elif key == "operationId":
+                current["operation_id"] = value
+            elif key == "summary":
+                current["summary"] = _unquote(value)
+            elif key == "security":
+                current["public"] = value == "[]"
+            continue
+        if re.match(r"^      \S", line):
+            in_responses = False
+        m = re.match(r'^        "?(\d{3})"?:', line)
+        if m and in_responses:
+            current["codes"].append(m.group(1))
+    return operations
+
+
+TAG_TITLES = {
+    "system": "ระบบ (system)",
+    "auth": "การยืนยันตัวตน (auth)",
+    "account": "บัญชีของผู้ใช้ (account)",
+    "admin": "การดูแลระบบ (admin)",
+    "meta": "ข้อมูลประกอบหน้าจอ (meta)",
+    "lessons": "บทเรียน (lessons)",
+    "jobs": "ชุดคำถามและ job (jobs)",
+    "items": "คำถามแต่ละข้อ (items)",
+    "scenarios": "สถานการณ์ (scenarios)",
+    "tasks": "task ของ worker (tasks)",
+    "practice": "ลิงก์ฝึกทำ (practice)",
+}
+
+
+def endpoints_markdown(yaml_text: str, appendix_letter: str = "ค") -> str:
+    """
+    Writes the endpoint tables of appendix C from the OpenAPI contract, one table per tag.
+
+    @param yaml_text the text of docs/api/openapi.yaml
+    @param appendix_letter the Thai letter used to number the tables
+    @return Markdown text with one captioned table per tag
+    """
+    operations = read_operations(yaml_text)
+    by_tag: dict[str, list[dict]] = {}
+    for op in operations:
+        by_tag.setdefault(op["tag"] or "other", []).append(op)
+    parts = [(f"สัญญา API ฉบับนี้มี path ทั้งหมด {len({op['path'] for op in operations})} รายการ "
+              f"และ operation ทั้งหมด {len(operations)} รายการ ตารางด้านล่างสร้างจากไฟล์ "
+              "`docs/api/openapi.yaml` ทุกครั้งที่สร้างเอกสาร\n")]
+    for number, (tag, ops) in enumerate(by_tag.items(), start=1):
+        title = TAG_TITLES.get(tag, tag)
+        parts.append(f"*ตารางที่ {appendix_letter}.{number} endpoint กลุ่ม{title}*\n")
+        parts.append("| Method | Path | operationId | สิทธิ์ | Status | คำอธิบาย (จากสัญญา) |")
+        parts.append("|---|---|---|---|---|---|")
+        for op in ops:
+            access = "สาธารณะ" if op["public"] else ("owner" if tag == "admin" else "ผู้ใช้ที่เข้าระบบ")
+            codes = ", ".join(op["codes"])
+            summary = op["summary"].replace("|", "\\|")
+            parts.append(f"| {op['method']} | `{op['path']}` | `{op['operation_id']}` | {access} "
+                         f"| {codes} | {summary} |")
+        parts.append("")
+    return "\n".join(parts)
+
+
+def expand_directives(text: str, cover: dict, draft: bool, doc: Document) -> str:
+    """
+    Replaces the build directives in one chapter: prompt texts, the endpoint tables, cover
+    fields and metric placeholders.
+
+    @param text Markdown source of one chapter
+    @param cover cover details from cover.local.yaml
+    @param draft True for a draft build (placeholders stay visible)
+    @param doc collects placeholders and warnings
+    @return Markdown with every directive resolved
+    @throws BuildError when the endpoint table is requested but the contract file is missing
+    """
+    def prompt(match: re.Match) -> str:
+        """
+        Replaces a prompt directive with the text of the named prompt constant.
+
+        @param match a prompt directive naming a module-level constant in backend/
+        @return a fenced code block with the prompt text, or a note when it is not found
+        """
+        name = match.group(1)
+        value = prompt_text(name)
+        if value is None:
+            doc.warnings.append(f"prompt {name} not found in backend/")
+            return f"\n*(ไม่พบข้อความของ `{name}` ใน backend ขณะสร้างเอกสาร)*\n"
+        fence = "````" if "```" in value else "```"
+        return f"\n{fence}text\n{value.rstrip()}\n{fence}\n"
+
+    text = PROMPT_RE.sub(prompt, text)
+    if ENDPOINTS_RE.search(text):
+        if not OPENAPI_FILE.exists():
+            raise BuildError(f"contract file not found: {OPENAPI_FILE}")
+        tables = endpoints_markdown(OPENAPI_FILE.read_text(encoding="utf-8"))
+        text = ENDPOINTS_RE.sub(lambda _m: tables, text)
+    text = COVER_FIELD_RE.sub(lambda m: str(cover.get(m.group(1)) or "-"), text)
+
+    def metric(match: re.Match) -> str:
+        """
+        Replaces a metric placeholder with a visible marker and records it as unfilled.
+
+        @param match a {{metric:<report>#<key>}} placeholder
+        @return a marked HTML box showing the report and key (draft builds)
+        """
+        doc.placeholders.append(match.group(0))
+        label = html.escape(f"{match.group(1)}#{match.group(2)}")
+        return f'<span class="ph">{label}</span>'
+
+    if draft:
+        text = METRIC_RE.sub(metric, text)
+    else:
+        found = METRIC_RE.findall(text)
+        doc.placeholders.extend(f"{{{{metric:{r}#{k}}}}}" for r, k in found)
+    return text
+
+
+# --------------------------------------------------------------------------- HTML assembly
+
+
+def markdown_to_html(text: str) -> str:
+    """
+    Converts Markdown to HTML with the extensions the chapters use.
+
+    @param text Markdown source
+    @return HTML fragment
+    @throws BuildError when Python-Markdown is not installed
+    """
+    try:
+        import markdown
+    except ImportError as exc:
+        raise BuildError("Python-Markdown is missing; run with `uv run --group docs`") from exc
+    return markdown.markdown(text, extensions=["tables", "attr_list", "fenced_code"],
+                             output_format="html")
+
+
+def svg_data_uri(path: Path, fonts_css: str = "") -> str:
+    """
+    Encodes an SVG file for embedding in the HTML. A figure printed as an image cannot use the
+    page's @font-face rules, so the rules are copied into a <style> element at the start of the
+    SVG; the figure then draws with IBM Plex like the text around it.
+
+    @param path an SVG file
+    @param fonts_css @font-face rules to place inside the SVG (empty to embed the file as is)
+    @return the file as a base64 data URI
+    """
+    raw_svg = path.read_bytes()
+    if fonts_css:
+        text = raw_svg.decode("utf-8")
+        opening = re.search(r"<svg [^>]*>", text)
+        if opening:
+            text = (text[:opening.end()] + f"\n<style>\n{fonts_css}"
+                    "svg { font-synthesis-weight: none; }\n</style>" +
+                    text[opening.end():])
+        raw_svg = text.encode("utf-8")
+    data = base64.b64encode(raw_svg).decode("ascii")
+    return f"data:image/svg+xml;base64,{data}"
+
+
+def strip_tags(fragment: str) -> str:
+    """
+    Returns the plain text of an HTML fragment.
+
+    @param fragment an HTML fragment
+    @return its text content with collapsed whitespace
+    """
+    text = re.sub(r"<[^>]+>", "", fragment)
+    return re.sub(r"\s+", " ", html.unescape(text)).strip()
+
+
+def postprocess(body: str, doc: Document, root: Path, fonts_css: str = "") -> str:
+    """
+    Turns the converted Markdown into the printed layout: numbered chapter titles, heading
+    anchors, figures with h6 captions and embedded SVGs, and table captions.
+
+    @param body HTML converted from all chapters
+    @param doc receives the headings and captions in document order
+    @param root folder that relative image paths are resolved against (docs/spec)
+    @param fonts_css @font-face rules copied into each SVG figure
+    @return the HTML body
+    """
+    counter = {"h": 0}
+
+    def figure(match: re.Match) -> str:
+        """
+        Turns an image paragraph and its caption into a numbered figure element.
+
+        @param match an image paragraph followed by its italic "รูปที่" caption paragraph
+        @return a figure element with the embedded image and an h6 caption
+        """
+        attrs, caption = match.group(1), match.group(2)
+        src = re.search(r'src="([^"]+)"', attrs).group(1)
+        alt = re.search(r'alt="([^"]*)"', attrs)
+        caption_text = strip_tags(caption)
+        number = FIG_CAPTION_RE.match(caption_text)
+        anchor = f"fig-{len([c for c in doc.captions if c.kind == 'figure']) + 1}"
+        path = (root / src).resolve()
+        if path.suffix.lower() == ".svg" and path.exists():
+            uri = svg_data_uri(path, fonts_css)
+        elif path.exists():
+            mime = "image/png" if path.suffix.lower() == ".png" else "image/jpeg"
+            uri = f"data:{mime};base64,{base64.b64encode(path.read_bytes()).decode('ascii')}"
+        else:
+            doc.warnings.append(f"image not found: {src}")
+            uri = ""
+        label = f"{number.group(1)}.{number.group(2)}" if number else "?"
+        if not number:
+            doc.warnings.append(f"figure caption without a number: {caption_text[:60]}")
+        doc.captions.append(Caption("figure", label, caption_text, anchor))
+        no, rest = _split_caption(caption_text)
+        alt_text = html.escape(alt.group(1)) if alt else html.escape(caption_text)
+        return (f'<figure class="fig"><img src="{uri}" alt="{alt_text}">'
+                f'<h6 class="cap" id="{anchor}"><span class="cap-no">{html.escape(no)}</span> '
+                f"{html.escape(rest)}</h6></figure>")
+
+    body = re.sub(r"<p>\s*<img([^>]*)/?>\s*</p>\s*<p>\s*<em>(รูปที่ .*?)</em>\s*</p>", figure,
+                  body, flags=re.DOTALL)
+
+    def table_caption(match: re.Match) -> str:
+        """
+        Turns a table caption paragraph into an anchored heading for the outline.
+
+        @param match an italic "ตารางที่" caption paragraph
+        @return the caption as an anchored h6 element
+        """
+        caption_text = strip_tags(match.group(1))
+        number = TABLE_CAPTION_RE.match(caption_text)
+        anchor = f"tab-{len([c for c in doc.captions if c.kind == 'table']) + 1}"
+        label = f"{number.group(1)}.{number.group(2)}" if number else "?"
+        doc.captions.append(Caption("table", label, caption_text, anchor))
+        no, rest = _split_caption(caption_text)
+        return (f'<h6 class="cap tcap" id="{anchor}"><span class="cap-no">{html.escape(no)}'
+                f"</span> {html.escape(rest)}</h6>")
+
+    body = re.sub(r"<p>\s*<em>(ตารางที่ .*?)</em>\s*</p>", table_caption, body, flags=re.DOTALL)
+
+    def heading(match: re.Match) -> str:
+        """
+        Adds an anchor to a chapter or section heading.
+
+        @param match an h1, h2 or h3 element produced by Markdown
+        @return the heading with an anchor; chapter and appendix titles get the number on its
+                own line
+        """
+        level, inner = int(match.group(1)), match.group(2)
+        text = strip_tags(inner)
+        counter["h"] += 1
+        anchor = f"h-{counter['h']:03d}"
+        doc.headings.append(Heading(level, text, anchor))
+        if level == 1:
+            chapter = re.match(r"^(บทที่ [0-9]+|ภาคผนวก [ก-ฮ])\s+(.*)$", text)
+            if chapter:
+                # Inline spans split by <br>: block-level spans make Chromium repeat the
+                # chapter number in the PDF outline title. The <br> drops the space between
+                # number and title in Chromium's outline; rewrite_outline() puts it back.
+                return (f'<h1 id="{anchor}"><span class="chap-no">{html.escape(chapter.group(1))}'
+                        f'</span><br> <span class="chap-title">{html.escape(chapter.group(2))}'
+                        "</span></h1>")
+        return f'<h{level} id="{anchor}">{inner}</h{level}>'
+
+    body = re.sub(r"<h([1-3])>(.*?)</h\1>", heading, body, flags=re.DOTALL)
+    # Chromium breaks a requirement ID at its hyphens in a narrow column; print.css keeps it whole.
+    body = REQ_ID_CELL_RE.sub(r'<td class="req-id">\1</td>', body)
+    return body
+
+
+def _split_caption(caption: str) -> tuple[str, str]:
+    """
+    Splits a caption into its numbered label and its title.
+
+    @param caption a caption such as "รูปที่ 4.1 แผนภาพ container"
+    @return the label ("รูปที่ 4.1") and the rest of the caption
+    """
+    m = re.match(r"^((?:รูปที่|ตารางที่) \S+)\s+(.*)$", caption)
+    return (m.group(1), m.group(2)) if m else (caption, "")
+
+
+def cover_html(cover: dict, draft: bool) -> str:
+    """
+    Builds the cover page.
+
+    @param cover cover details; names and the course line appear only when present
+    @param draft True to mark the cover as a draft
+    @return the cover page HTML
+    """
+    parts = ['<section class="cover">', f'<div class="system">{SYSTEM_NAME}</div>',
+             f'<div class="doc-title">{html.escape(DOC_TITLE)}</div>']
+    for key in ("course", "institution"):
+        if cover.get(key):
+            parts.append(f'<div class="line">{html.escape(str(cover[key]))}</div>')
+    if cover.get("team"):
+        parts.append(f'<div class="line">{html.escape(str(cover["team"]))}</div>')
+    members = cover.get("members") or []
+    if isinstance(members, list) and members:
+        parts.append('<div class="members">' +
+                     "<br>".join(html.escape(m) for m in members) + "</div>")
+    if cover.get("date"):
+        parts.append(f'<div class="line">{html.escape(str(cover["date"]))}</div>')
+    parts.append(f'<div class="version">ฉบับที่ {html.escape(str(cover.get("version") or DOC_VERSION))}'
+                 "</div>")
+    if draft:
+        parts.append('<div class="draft-mark">ฉบับร่าง: ตัวเลขในกรอบสีเหลืองยังรอผลการประเมิน</div>')
+    parts.append("</section>")
+    return "\n".join(parts)
+
+
+def contents_html(doc: Document, pages_known: bool) -> str:
+    """
+    Writes the contents and the lists of figures and tables. Before the first print the page
+    numbers are not known, so a fixed-width "000" stands in for every number; the entries keep
+    the same width, so pages do not move between the two passes.
+
+    @param doc headings and captions of the body
+    @param pages_known True when the headings and captions carry page numbers
+    @return HTML of the three front sections
+    """
+    def entry(css: str, anchor: str, text: str, page: int | None) -> str:
+        """
+        Builds one line of the table of contents or of a list of figures or tables.
+
+        @param css class of the list item (l1, l2 or cap-entry)
+        @param anchor id of the heading or caption the entry links to
+        @param text the entry text
+        @param page the printed page, or None before the first pass
+        @return one list item with dot leaders and the page number
+        """
+        number = str(page) if pages_known and page is not None else "000"
+        return (f'<li class="{css}"><a href="#{anchor}"><span class="t">{html.escape(text)}</span>'
+                f'<span class="dots"></span><span class="pg">{number}</span></a></li>')
+
+    toc = [f'<h1 id="contents" class="front">{FRONT_TITLES[0]}</h1>', '<ul class="toc">']
+    for h in doc.headings:
+        if not h.in_contents or h.level > 2:
+            continue
+        toc.append(entry("l1" if h.level == 1 else "l2", h.anchor, h.text, h.page))
+    toc.append("</ul>")
+    figures = [f'<h1 id="list-of-figures" class="front">{FRONT_TITLES[1]}</h1>',
+               '<ul class="toc">']
+    tables = [f'<h1 id="list-of-tables" class="front">{FRONT_TITLES[2]}</h1>', '<ul class="toc">']
+    for c in doc.captions:
+        target = figures if c.kind == "figure" else tables
+        target.append(entry("cap-entry", c.anchor, c.text, c.page))
+    figures.append("</ul>")
+    tables.append("</ul>")
+    return "\n".join(toc + figures + tables)
+
+
+def assemble(doc: Document, cover: dict, fonts_css: str, draft: bool, pages_known: bool) -> str:
+    """
+    Joins the cover, front lists, body, styles and fonts into one HTML document.
+
+    @param doc the converted body with its headings and captions
+    @param cover cover details
+    @param fonts_css the @font-face rules
+    @param draft True for a draft build
+    @param pages_known True in the second pass
+    @return the complete HTML document
+    """
+    css = PRINT_CSS.read_text(encoding="utf-8")
+    return ("<!DOCTYPE html>\n<html lang=\"th\">\n<head>\n<meta charset=\"utf-8\">\n"
+            f"<title>{html.escape(DOC_TITLE)}</title>\n<style>\n{fonts_css}\n{css}\n</style>\n"
+            "</head>\n<body>\n" + cover_html(cover, draft) + "\n" +
+            contents_html(doc, pages_known) + "\n" + doc.body + "\n</body>\n</html>\n")
+
+
+def build_document(cover: dict, draft: bool, fonts_css: str = "") -> Document:
+    """
+    Reads every chapter, resolves the directives and converts the result to HTML.
+
+    @param cover cover details
+    @param draft True for a draft build
+    @param fonts_css @font-face rules copied into each SVG figure
+    @return the document body with its headings, captions and placeholders
+    @throws BuildError when a chapter file is missing
+    """
+    doc = Document(body="")
+    sources = []
+    for name in CHAPTERS:
+        path = SPEC_DIR / name
+        if not path.exists():
+            raise BuildError(f"chapter not found: {path}")
+        sources.append(expand_directives(path.read_text(encoding="utf-8"), cover, draft, doc))
+    body = markdown_to_html("\n\n".join(sources))
+    doc.body = postprocess(body, doc, SPEC_DIR, fonts_css)
+    return doc
+
+
+# --------------------------------------------------------------------------- printing
+
+
+def edge_path(cli_value: str | None) -> str:
+    """
+    Finds the Microsoft Edge executable used to print the PDF.
+
+    @param cli_value the --edge argument, if given
+    @return the Microsoft Edge executable to print with
+    @throws BuildError when no executable is found
+    """
+    for candidate in (cli_value, os.environ.get(EDGE_ENV), DEFAULT_EDGE, shutil.which("msedge")):
+        if candidate and Path(candidate).exists():
+            return candidate
+    raise BuildError(f"Microsoft Edge not found; set {EDGE_ENV} or pass --edge")
+
+
+def print_pdf(edge: str, html_path: Path, pdf_path: Path, profile: Path) -> None:
+    """
+    Prints a local HTML file to PDF with headless Edge and waits until the file is complete.
+    Edge may return before the PDF is written, so the function waits for the file size to
+    settle.
+
+    @param edge Edge executable
+    @param html_path the HTML file to print
+    @param pdf_path where the PDF goes
+    @param profile a throwaway user-data folder, so the user's Edge profile is never touched
+    @throws BuildError when Edge produces no PDF within EDGE_TIMEOUT_S
+    """
+    if pdf_path.exists():
+        pdf_path.unlink()
+    command = [edge, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
+               "--no-first-run", "--disable-extensions", f"--user-data-dir={profile}",
+               "--generate-pdf-document-outline", f"--print-to-pdf={pdf_path}",
+               html_path.resolve().as_uri()]
+    subprocess.run(command, check=False, capture_output=True, timeout=EDGE_TIMEOUT_S)
+    deadline = time.monotonic() + EDGE_TIMEOUT_S
+    last_size = -1
+    while time.monotonic() < deadline:
+        if pdf_path.exists():
+            size = pdf_path.stat().st_size
+            if size > 0 and size == last_size:
+                return
+            last_size = size
+        time.sleep(1.0)
+    raise BuildError(f"Edge did not write {pdf_path}")
+
+
+def read_outline(pdf_path: Path) -> list[tuple[int, str, int]]:
+    """
+    Reads the outline (bookmarks) of a printed PDF.
+
+    @param pdf_path a PDF printed by Edge with a document outline
+    @return (depth, title, 1-based page) for every outline entry, in document order
+    @throws BuildError when pypdf is not installed
+    """
+    try:
+        from pypdf import PdfReader
+    except ImportError as exc:
+        raise BuildError("pypdf is missing; run with `uv run --group docs`") from exc
+    reader = PdfReader(str(pdf_path))
+    entries: list[tuple[int, str, int]] = []
+
+    def walk(items, depth: int) -> None:
+        """
+        Appends the outline items to `entries`; pypdf gives the children of an item as a
+        list right after it.
+
+        @param items one level of pypdf's outline
+        @param depth nesting depth of that level (0 for chapters)
+        """
+        for item in items:
+            if isinstance(item, list):
+                walk(item, depth + 1)
+            else:
+                page = reader.get_destination_page_number(item) + 1
+                entries.append((depth, re.sub(r"\s+", " ", str(item.title)).strip(), page))
+
+    walk(reader.outline, 0)
+    return entries
+
+
+def body_outline(outline: list[tuple[int, str, int]]) -> list[tuple[int, str, int]]:
+    """
+    Drops the outline entries of the generated front sections.
+
+    @param outline every outline entry of a printed PDF
+    @return the entries after the generated front sections (contents, lists of figures and
+            tables), which is the body in document order
+    """
+    skip = 0
+    while skip < len(outline) and _norm(outline[skip][1]).startswith("สารบัญ"):
+        skip += 1
+    return outline[skip:]
+
+
+def assign_pages(doc: Document, outline: list[tuple[int, str, int]]) -> list[str]:
+    """
+    Copies outline page numbers to the headings and captions. Chromium lists every h1-h3 and
+    h6 element in document order, so entries are paired by position. Chromium sometimes repeats
+    the text of an element that was moved to the next page in its outline title, so a pair is
+    accepted when the title holds the same characters once or twice.
+
+    @param doc headings and captions without pages
+    @param outline entries read from the first-pass PDF
+    @return texts whose outline entry did not match
+    """
+    items = doc.ordered_items()
+    entries = body_outline(outline)
+    problems = []
+    if len(entries) != len(items):
+        problems.append(f"outline has {len(entries)} body entries, the document has {len(items)}")
+    for item, (_depth, title, page) in zip(items, entries):
+        if same_title(item.text, title):
+            item.page = page
+        else:
+            problems.append(f"{item.text!r} paired with outline entry {title!r}")
+            item.page = page
+    return problems
+
+
+def rewrite_outline(pdf_path: Path, doc: Document) -> list[str]:
+    """
+    Replaces the outline titles that Chromium printed with the heading and caption texts as
+    written in the sources. Chromium builds each title from the glyphs it painted, so a heading
+    that is laid out twice (for example one pushed to the next page) gets its text twice, and a
+    chapter title split by <br> loses the space after the chapter number. Entries are paired
+    by position, as in assign_pages(); the file is left unchanged when any pair does not hold
+    the same characters.
+
+    @param pdf_path a printed PDF with a document outline
+    @param doc headings and captions of the body, in document order
+    @return problems found while pairing; empty when every title was rewritten
+    @throws BuildError when pypdf is not installed
+    """
+    try:
+        from pypdf import PdfWriter
+        from pypdf.generic import NameObject, TextStringObject
+    except ImportError as exc:
+        raise BuildError("pypdf is missing; run with `uv run --group docs`") from exc
+    writer = PdfWriter(clone_from=str(pdf_path))
+    nodes: list = []
+
+    def collect(node) -> None:
+        """
+        Appends one outline level and its children to `nodes` in document order.
+
+        @param node the first item of an outline level (an indirect reference), or None
+        """
+        while node is not None:
+            item = node.get_object()
+            nodes.append(item)
+            if "/First" in item:
+                collect(item["/First"])
+            node = item.get("/Next")
+
+    root = writer.root_object.get("/Outlines")
+    if root is not None:
+        collect(root.get_object().get("/First"))
+    expected = [*FRONT_TITLES, *(item.text for item in doc.ordered_items())]
+    if len(nodes) != len(expected):
+        return [f"outline has {len(nodes)} entries, the document has {len(expected)}"]
+    problems = []
+    for node, text in zip(nodes, expected):
+        title = re.sub(r"\s+", " ", str(node.get("/Title", ""))).strip()
+        if not same_title(text, title):
+            problems.append(f"{text!r} paired with outline entry {title!r}")
+    if problems:
+        return problems
+    for node, text in zip(nodes, expected):
+        node[NameObject("/Title")] = TextStringObject(text)
+    tmp = pdf_path.with_name(pdf_path.stem + ".outline.tmp.pdf")
+    with tmp.open("wb") as fh:
+        writer.write(fh)
+    tmp.replace(pdf_path)
+    return []
+
+
+def exact_title(text: str, title: str) -> bool:
+    """
+    Compares a heading with a finished outline title, ignoring whitespace runs.
+
+    @param text a heading or caption as written
+    @param title an outline title of the finished PDF
+    @return True when both are the same text once whitespace runs are collapsed
+    """
+    return " ".join(text.split()) == " ".join(title.split())
+
+
+def same_title(text: str, title: str) -> bool:
+    """
+    Compares a heading with the outline title Chromium printed for it.
+
+    @param text a heading or caption as written
+    @param title the outline title Chromium printed for it
+    @return True when the title holds the same characters, once or repeated twice
+    """
+    a, b = Counter(_norm(text)), Counter(_norm(title))
+    return b == a or b == a + a
+
+
+def _norm(text: str) -> str:
+    """
+    Removes all whitespace from a title so titles can be matched.
+
+    @param text a heading or outline title
+    @return the title with whitespace removed, for matching
+    """
+    return re.sub(r"\s+", "", text)
+
+
+# --------------------------------------------------------------------------- checks
+
+
+def lint_sources() -> tuple[list[str], list[str]]:
+    """
+    Checks the sources before printing: every SVG parses, every figure and table is mentioned
+    in the text before it appears, captions are numbered in order per chapter, figure file
+    names match their numbers, and the Thai writing patterns that a script can see are absent.
+
+    @return (errors, warnings)
+    """
+    errors: list[str] = []
+    warnings: list[str] = []
+    for svg in sorted(FIGURES_DIR.glob("*.svg")):
+        try:
+            root = ET.parse(svg).getroot()
+        except ET.ParseError as exc:
+            errors.append(f"{svg.name}: does not parse ({exc})")
+            continue
+        tags = [child.tag.split("}")[-1] for child in list(root)[:2]]
+        if tags != ["title", "desc"]:
+            warnings.append(f"{svg.name}: first children should be <title> and <desc>")
+    for name in CHAPTERS:
+        path = SPEC_DIR / name
+        if not path.exists():
+            errors.append(f"missing chapter {name}")
+            continue
+        text = path.read_text(encoding="utf-8")
+        prose = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
+        for needle, why in LINT_PATTERNS:
+            if needle in prose:
+                warnings.append(f"{name}: {why} ({needle!r})")
+        if name.startswith(NO_CONFIG_NAMES):
+            for m in CONFIG_NAME_RE.finditer(prose):
+                warnings.append(f"{name}: configuration name in prose ({m.group(0)!r})")
+        expected = {"รูปที่": 0, "ตารางที่": 0}
+        for m in re.finditer(r"^\*((รูปที่|ตารางที่) ([0-9]+|[ก-ฮ])\.([0-9]+)) [^*]+\*\s*$", text,
+                             flags=re.MULTILINE):
+            label, kind, _chapter, number = m.group(1), m.group(2), m.group(3), int(m.group(4))
+            expected[kind] += 1
+            if number != expected[kind]:
+                errors.append(f"{name}: {label} is out of order (expected {kind} "
+                              f"{_chapter}.{expected[kind]})")
+            before = text[:m.start()]
+            if kind == "รูปที่":
+                image = before.rstrip().splitlines()[-1] if before.strip() else ""
+                before = before[: before.rfind(image)] if image else before
+                file_match = FIG_FILE_RE.search(image)
+                if (file_match and _chapter.isdigit()
+                        and (int(file_match.group(1)), int(file_match.group(2)))
+                        != (int(_chapter), number)):
+                    errors.append(f"{name}: {label} uses {file_match.group(0)}")
+            else:
+                before = before.rstrip()
+            mentions = re.findall(re.escape(label) + r"(?![0-9])", before)
+            if not mentions:
+                errors.append(f"{name}: {label} is not mentioned in the text before it appears")
+    return errors, warnings
+
+
+def _page_list(pages: set[int]) -> str:
+    """
+    Formats page numbers as short ranges.
+
+    @param pages 1-based page numbers
+    @return text such as "1-40, 44"
+    """
+    ordered = sorted(pages)
+    runs: list[str] = []
+    start = prev = ordered[0]
+    for page in ordered[1:] + [None]:
+        if page is not None and page == prev + 1:
+            prev = page
+            continue
+        runs.append(str(start) if start == prev else f"{start}-{prev}")
+        if page is not None:
+            start = prev = page
+    return ", ".join(runs)
+
+
+def embedded_fonts(reader) -> dict[str, set[int]]:
+    """
+    Lists the fonts of a PDF with the pages that use them, including the fonts inside form
+    XObjects, which is where Chromium puts the text of an SVG figure.
+
+    @param reader a pypdf PdfReader
+    @return font name without the subset prefix (Type 3 fonts as "Type3") to 1-based pages
+    """
+    found: dict[str, set[int]] = {}
+
+    def walk(resources, page_no: int, seen: set[int]) -> None:
+        """
+        Adds the fonts of one resource dictionary and of the XObjects it holds.
+
+        @param resources a PDF resource dictionary, or None
+        @param page_no the page being read
+        @param seen ids of XObjects already read on this page
+        """
+        if not resources:
+            return
+        for font in (resources.get("/Font") or {}).values():
+            font = font.get_object()
+            if str(font.get("/Subtype", "")) == "/Type3":
+                name = "Type3"
+            else:
+                name = str(font.get("/BaseFont", "")).split("+", 1)[-1].lstrip("/")
+            found.setdefault(name, set()).add(page_no)
+        for xobject in (resources.get("/XObject") or {}).values():
+            xobject = xobject.get_object()
+            if id(xobject) in seen:
+                continue
+            seen.add(id(xobject))
+            walk(xobject.get("/Resources"), page_no, seen)
+
+    for page_no, page in enumerate(reader.pages, 1):
+        walk(page.get("/Resources"), page_no, set())
+    return found
+
+
+def check_text_layer(pdf_path: Path, reader) -> bool:
+    """
+    Checks that the Thai text of the PDF can be copied and searched. Chromium writes a Thai
+    cluster whose glyphs do not map one to one onto characters (sara am, which the shaper splits
+    into two glyphs, and the vowel and tone mark pairs that IBM Plex draws as one glyph) as an
+    ActualText span. Readers that use ActualText, which include PDFium (the engine of the Edge
+    and Chrome viewers), Acrobat and PyMuPDF, get the text back exactly; readers that ignore it,
+    such as pypdf, lose the tone marks and split sara am. The check therefore reads the text
+    with pypdfium2 and compares it with the Markdown sources: no replacement characters, at
+    least 95 per cent of the source's tone marks and sara am, and a search hit for at least
+    95 per cent of the source's occurrences of a few common words. The pypdf counts are printed
+    for comparison only.
+
+    @param pdf_path the PDF to check
+    @param reader the same PDF opened with pypdf
+    @return True when the check fails
+    """
+    try:
+        import pypdfium2 as pdfium
+    except ImportError:
+        print("check: FAIL: pypdfium2 is missing; run with `uv run --group docs`", file=sys.stderr)
+        return True
+    source = "\n".join((SPEC_DIR / name).read_text(encoding="utf-8") for name in CHAPTERS
+                       if (SPEC_DIR / name).exists())
+    document = pdfium.PdfDocument(str(pdf_path))
+    try:
+        pages = [document[i].get_textpage() for i in range(len(document))]
+        text = "".join(page.get_text_range() for page in pages)
+        hits = {}
+        for word in SEARCH_WORDS:
+            count = 0
+            for page in pages:
+                searcher = page.search(word)
+                while searcher.get_next():
+                    count += 1
+            hits[word] = count
+    finally:
+        document.close()
+    failed = False
+    bad = text.count("�")
+    if bad:
+        print(f"check: FAIL: the text layer has {bad} replacement characters", file=sys.stderr)
+        failed = True
+    marks = []
+    for char, label in THAI_MARKS:
+        in_pdf, in_source = text.count(char), source.count(char)
+        marks.append(f"{label} {in_pdf}/{in_source}")
+        if in_pdf < 0.95 * in_source:
+            print(f"check: FAIL: the text layer has {in_pdf} {label}, the sources {in_source}",
+                  file=sys.stderr)
+            failed = True
+    print("check: text layer (PDFium) against the sources: " + ", ".join(marks))
+    pypdf_text = "".join((page.extract_text() or "") for page in reader.pages)
+    found = []
+    for word in SEARCH_WORDS:
+        in_source = source.count(word)
+        found.append(f"{word} {hits[word]}/{in_source} (pypdf {pypdf_text.count(word)})")
+        if hits[word] < 0.95 * in_source:
+            print(f"check: FAIL: searching the PDF for {word} finds {hits[word]}, the sources "
+                  f"have {in_source}", file=sys.stderr)
+            failed = True
+    print("check: search hits (PDFium) against the sources: " + "; ".join(found))
+    print(f"check: sara am followed by an extracted space: {text.count(chr(0x0E33) + ' ')} of "
+          f"{text.count(chr(0x0E33))} (PDFium adds the space when it copies plain text)")
+    return failed
+
+
+def check_pdf(pdf_path: Path, draft: bool) -> int:
+    """
+    Checks a built PDF: page count, embedded fonts (IBM Plex only, plus Segoe UI Symbol for Greek
+    letters, math signs, subscripts and the check boxes of the quoted OCR prompt), the Thai text
+    layer read with PDFium, contents page numbers against the PDF outline,
+    and unfilled placeholders.
+
+    @param pdf_path the PDF to check
+    @param draft True when checking a draft, where placeholders are expected
+    @return 0 when every check passes, 1 otherwise
+    """
+    try:
+        from pypdf import PdfReader
+    except ImportError:
+        print("check: pypdf is missing; run with `uv run --group docs`", file=sys.stderr)
+        return 1
+    if not pdf_path.exists():
+        print(f"check: {pdf_path} does not exist; build it first", file=sys.stderr)
+        return 1
+    failed = False
+    reader = PdfReader(str(pdf_path))
+    print(f"check: {pdf_path.name}: {len(reader.pages)} pages")
+    fonts = embedded_fonts(reader)
+    print("check: fonts: " + ", ".join(f"{name} (pages {_page_list(pages)})"
+                                       for name, pages in sorted(fonts.items())))
+    if not any(f.startswith(REQUIRED_FONT) for f in fonts):
+        print(f"check: FAIL: {REQUIRED_FONT} is not embedded", file=sys.stderr)
+        failed = True
+    stray = sorted(f for f in fonts if not f.startswith(ALLOWED_FONTS))
+    if stray:
+        print("check: FAIL: fonts other than IBM Plex are embedded: " + ", ".join(stray) +
+              ". A figure or a character outside the IBM Plex subsets fell back to a system "
+              "font.", file=sys.stderr)
+        failed = True
+    failed = check_text_layer(pdf_path, reader) or failed
+    toc_file = pdf_path.with_name(pdf_path.stem + "." + TOC_FILE_NAME)
+    if toc_file.exists():
+        printed = json.loads(toc_file.read_text(encoding="utf-8"))
+        outline = read_outline(pdf_path)
+        entries = body_outline(outline)
+        mismatches = 0
+        front = [title for _depth, title, _page in outline[:len(outline) - len(entries)]]
+        if front != list(FRONT_TITLES):
+            mismatches += 1
+            print(f"check: front outline titles are {front}, expected {list(FRONT_TITLES)}",
+                  file=sys.stderr)
+        if len(entries) != len(printed):
+            mismatches += 1
+            print(f"check: the outline has {len(entries)} body entries, the contents data has "
+                  f"{len(printed)}", file=sys.stderr)
+        for entry, (_depth, title, page) in zip(printed, entries):
+            if not exact_title(entry["text"], title) or page != entry["page"]:
+                mismatches += 1
+                print(f"check: printed page {entry['page']} for {entry['text']!r}, the outline "
+                      f"has page {page} for {title!r}", file=sys.stderr)
+        listed = sum(1 for e in printed if e["listed"])
+        print(f"check: contents and list entries: {listed}, outline entries compared: "
+              f"{min(len(entries), len(printed))}, mismatches: {mismatches}")
+        failed = failed or mismatches > 0
+    else:
+        print(f"check: FAIL: {toc_file.name} not found next to the PDF", file=sys.stderr)
+        failed = True
+    remaining = []
+    for name in CHAPTERS:
+        path = SPEC_DIR / name
+        if path.exists():
+            remaining.extend(m.group(0) for m in METRIC_RE.finditer(path.read_text(encoding="utf-8")))
+    text = "".join((page.extract_text() or "") for page in reader.pages)
+    in_pdf = len(METRIC_RE.findall(text))
+    print(f"check: unfilled placeholders: {len(remaining)} in the sources, {in_pdf} in the PDF text")
+    if remaining and not draft:
+        print("check: FAIL: fill every {{metric:...}} placeholder before the final build",
+              file=sys.stderr)
+        failed = True
+    print("check: " + ("FAILED" if failed else "OK"))
+    return 1 if failed else 0
+
+
+# --------------------------------------------------------------------------- main
+
+
+def build(draft: bool, fonts_dir: Path, edge_arg: str | None, keep_html: bool) -> Path:
+    """
+    Builds the PDF in two passes.
+
+    @param draft True for a draft build
+    @param fonts_dir folder with the IBM Plex woff2 files
+    @param edge_arg Edge executable from the command line, if any
+    @param keep_html True to keep the printed HTML in docs/spec/build/out/
+    @return the PDF path
+    @throws BuildError when a tool or input is missing or a placeholder is unfilled
+    """
+    errors, warnings = lint_sources()
+    for w in warnings:
+        print(f"warning: {w}")
+    if errors:
+        raise BuildError("source checks failed:\n  " + "\n  ".join(errors))
+    cover = load_cover(COVER_FILE)
+    fonts_css = font_face_css(fonts_dir)
+    doc = build_document(cover, draft, fonts_css)
+    for w in doc.warnings:
+        print(f"warning: {w}")
+    if doc.placeholders and not draft:
+        unique = sorted(set(doc.placeholders))
+        raise BuildError(f"{len(unique)} placeholders are unfilled; build with --draft or fill:"
+                         "\n  " + "\n  ".join(unique))
+    edge = edge_path(edge_arg)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    pdf_path = DRAFT_PDF if draft else FINAL_PDF
+    html_path = OUT_DIR / ("spec-draft.html" if draft else "spec.html")
+    pass1 = OUT_DIR / "pass1.pdf"
+    with tempfile.TemporaryDirectory(dir=OUT_DIR, ignore_cleanup_errors=True) as profile:
+        html_path.write_text(assemble(doc, cover, fonts_css, draft, pages_known=False),
+                             encoding="utf-8")
+        print_pdf(edge, html_path, pass1, Path(profile))
+        for problem in assign_pages(doc, read_outline(pass1)):
+            print(f"warning: outline: {problem}")
+        html_path.write_text(assemble(doc, cover, fonts_css, draft, pages_known=True),
+                             encoding="utf-8")
+        print_pdf(edge, html_path, pdf_path, Path(profile))
+    pass1.unlink(missing_ok=True)
+    for problem in rewrite_outline(pdf_path, doc):
+        print(f"warning: outline titles not rewritten: {problem}")
+    printed = []
+    for item in doc.ordered_items():
+        listed = isinstance(item, Caption) or (item.in_contents and item.level <= 2)
+        printed.append({"text": item.text, "page": item.page, "listed": listed})
+    toc_file = pdf_path.with_name(pdf_path.stem + "." + TOC_FILE_NAME)
+    toc_file.write_text(json.dumps(printed, ensure_ascii=False, indent=1), encoding="utf-8")
+    if not keep_html:
+        html_path.unlink(missing_ok=True)
+    from pypdf import PdfReader
+    pages = len(PdfReader(str(pdf_path)).pages)
+    figures = sum(1 for c in doc.captions if c.kind == "figure")
+    tables = sum(1 for c in doc.captions if c.kind == "table")
+    print(f"built {pdf_path.relative_to(REPO_ROOT)}: {pages} pages, {len(doc.headings)} headings, "
+          f"{figures} figures, {tables} tables, {len(set(doc.placeholders))} placeholders")
+    if draft and doc.placeholders:
+        print("placeholders to fill (report#key):")
+        for p in sorted(set(doc.placeholders)):
+            print(f"  {p}")
+    return pdf_path
+
+
+def main(argv: list[str] | None = None) -> int:
+    """
+    Command-line entry point.
+
+    @param argv arguments without the program name (None reads sys.argv)
+    @return the process exit code: 0 success, 1 failed check, 2 build error
+    """
+    parser = argparse.ArgumentParser(description="Build the Thai specification PDF.")
+    parser.add_argument("--draft", action="store_true",
+                        help="build docs/spec/build/out/Thai-QGen-spec-draft.pdf; placeholders stay "
+                             "visible")
+    parser.add_argument("--check", action="store_true",
+                        help="check the PDF (fonts, contents pages, placeholders); with --draft, "
+                             "builds the draft first")
+    parser.add_argument("--fonts-dir", type=Path, default=DEFAULT_FONTS_DIR,
+                        help="folder with the IBM Plex woff2 files (default frontend/public/fonts)")
+    parser.add_argument("--edge", help=f"Microsoft Edge executable (default ${EDGE_ENV} or the "
+                                       "standard install path)")
+    parser.add_argument("--keep-html", action="store_true",
+                        help="keep the printed HTML in docs/spec/build/out/")
+    args = parser.parse_args(argv)
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+    try:
+        if args.check and not args.draft:
+            return check_pdf(FINAL_PDF, draft=False)
+        pdf = build(args.draft, args.fonts_dir, args.edge, args.keep_html)
+        if args.check:
+            return check_pdf(pdf, draft=args.draft)
+        return 0
+    except BuildError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

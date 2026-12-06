@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="960" height="468" viewBox="0 0 960 468" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>
+<title>Pass rate after one repair round, by setup and language</title>
+<desc>Horizontal bar chart of the share of 120 planned questions per language that passed every reject check after one repair round, for five generator setups measured with the Gemma 3 4B checker. Thai bars are dark, English bars are light; each bar is labelled with the percentage and the count out of 120.</desc>
+<rect x="0" y="0" width="960" height="468" fill="#FFFFFF"/>
+<text x="24" y="32" font-size="16" font-weight="600" fill="#111111">Pass rate after one repair round (Gemma 3 4B checker, 120 questions per language and setup)</text>
+<rect x="320" y="50" width="16" height="12" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="342" y="61" font-size="12" fill="#333333">Thai</text>
+<rect x="400" y="50" width="16" height="12" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="422" y="61" font-size="12" fill="#333333">English</text>
+<line x1="320.0" y1="84" x2="320.0" y2="412" stroke="#CCCCCC" stroke-width="1"/>
+<text x="320.0" y="430" font-size="12" text-anchor="middle" fill="#333333">0%</text>
+<line x1="460.0" y1="84" x2="460.0" y2="412" stroke="#CCCCCC" stroke-width="1"/>
+<text x="460.0" y="430" font-size="12" text-anchor="middle" fill="#333333">25%</text>
+<line x1="600.0" y1="84" x2="600.0" y2="412" stroke="#CCCCCC" stroke-width="1"/>
+<text x="600.0" y="430" font-size="12" text-anchor="middle" fill="#333333">50%</text>
+<line x1="740.0" y1="84" x2="740.0" y2="412" stroke="#CCCCCC" stroke-width="1"/>
+<text x="740.0" y="430" font-size="12" text-anchor="middle" fill="#333333">75%</text>
+<line x1="880.0" y1="84" x2="880.0" y2="412" stroke="#CCCCCC" stroke-width="1"/>
+<text x="880.0" y="430" font-size="12" text-anchor="middle" fill="#333333">100%</text>
+<line x1="320" y1="84" x2="320" y2="412" stroke="#333333" stroke-width="1.5"/>
+<text x="308" y="108" font-size="14" font-weight="600" text-anchor="end" fill="#111111">Typhoon 2.5 Qwen3 4B, full prompt</text>
+<text x="308" y="124" font-size="12" text-anchor="end" fill="#444444">(default)</text>
+<rect x="320" y="92" width="324.8" height="20" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="650.8" y="107" font-size="12" fill="#111111">58% (70/120)</text>
+<rect x="320" y="114" width="436.8" height="20" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="762.8" y="129" font-size="12" fill="#111111">78% (94/120)</text>
+<text x="308" y="178" font-size="14" font-weight="600" text-anchor="end" fill="#111111">Base model, short prompt</text>
+<rect x="320" y="156" width="291.2" height="20" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="617.2" y="171" font-size="12" fill="#111111">52% (63/120)</text>
+<rect x="320" y="178" width="403.2" height="20" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="729.2" y="193" font-size="12" fill="#111111">72% (86/120)</text>
+<text x="308" y="242" font-size="14" font-weight="600" text-anchor="end" fill="#111111">Fine-tuned model v1, short prompt</text>
+<rect x="320" y="220" width="442.4" height="20" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="768.4" y="235" font-size="12" fill="#111111">79% (95/120)</text>
+<rect x="320" y="242" width="442.4" height="20" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="768.4" y="257" font-size="12" fill="#111111">79% (95/120)</text>
+<text x="308" y="306" font-size="14" font-weight="600" text-anchor="end" fill="#111111">Fine-tuned model v2, short prompt</text>
+<rect x="320" y="284" width="403.2" height="20" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="729.2" y="299" font-size="12" fill="#111111">72% (87/120)</text>
+<rect x="320" y="306" width="464.8" height="20" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="790.8" y="321" font-size="12" fill="#111111">83% (100/120)</text>
+<text x="308" y="364" font-size="14" font-weight="600" text-anchor="end" fill="#111111">Qwen3 4B, full prompt</text>
+<text x="308" y="380" font-size="12" text-anchor="end" fill="#444444">(baseline)</text>
+<rect x="320" y="348" width="408.8" height="20" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="734.8" y="363" font-size="12" fill="#111111">73% (88/120)</text>
+<rect x="320" y="370" width="470.4" height="20" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="796.4" y="385" font-size="12" fill="#111111">84% (101/120)</text>
+<text x="600" y="452" font-size="12" text-anchor="middle" fill="#444444">Share of planned questions that passed every reject check</text>
+</svg>

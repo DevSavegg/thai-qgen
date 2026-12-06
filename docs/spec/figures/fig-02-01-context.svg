@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="960" height="600" viewBox="0 0 960 600" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>
+<title>Thai-QGen system context</title>
+<desc>C4 system context diagram: owner, tester and student use Thai-QGen through a browser; Thai-QGen calls Ollama, which runs on the same workstation by default or on a rented GPU pod reached over HTTPS; an optional HTTPS tunnel forwards outside requests.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker></defs>
+<rect x="0" y="0" width="960" height="600" fill="#FFFFFF"/>
+<text x="20" y="28" font-size="16" text-anchor="start" fill="#1F4E79" font-weight="600">Thai-QGen system context</text>
+<text x="20" y="46" font-size="12" text-anchor="start" fill="#444444">[System context diagram]</text>
+<circle cx="150.0" cy="80" r="15" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="50" y="92" width="200" height="96" rx="6" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="150.0" y="121.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">Owner</text>
+<text x="150.0" y="137.0" font-size="12" text-anchor="middle" fill="#444444">[Person]</text>
+<text x="150.0" y="155.0" font-size="12" text-anchor="middle" fill="#111111">Runs the installation,</text>
+<text x="150.0" y="170.0" font-size="12" text-anchor="middle" fill="#111111">invites testers, sets limits</text>
+<circle cx="390.0" cy="80" r="15" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="290" y="92" width="200" height="96" rx="6" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="390.0" y="121.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">Tester</text>
+<text x="390.0" y="137.0" font-size="12" text-anchor="middle" fill="#444444">[Person]</text>
+<text x="390.0" y="155.0" font-size="12" text-anchor="middle" fill="#111111">Builds question sets</text>
+<text x="390.0" y="170.0" font-size="12" text-anchor="middle" fill="#111111">from own lessons</text>
+<circle cx="630.0" cy="80" r="15" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="530" y="92" width="200" height="96" rx="6" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="630.0" y="121.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">Student</text>
+<text x="630.0" y="137.0" font-size="12" text-anchor="middle" fill="#444444">[Person]</text>
+<text x="630.0" y="155.0" font-size="12" text-anchor="middle" fill="#111111">Answers a shared practice</text>
+<text x="630.0" y="170.0" font-size="12" text-anchor="middle" fill="#111111">set without an account</text>
+<rect x="30" y="248" width="720" height="332" rx="6" fill="none" stroke="#6B6B6B" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="40" y="571" font-size="12" text-anchor="start" fill="#444444" font-weight="600">Reference workstation [Windows 11, RTX 4060 8 GB]</text>
+<rect x="50" y="290" width="680" height="104" rx="6" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.5"/>
+<text x="390.0" y="323.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">Thai-QGen</text>
+<text x="390.0" y="339.0" font-size="12" text-anchor="middle" fill="#444444">[Software system]</text>
+<text x="390.0" y="357.0" font-size="12" text-anchor="middle" fill="#111111">Turns lessons into checked multiple-choice question sets,</text>
+<text x="390.0" y="372.0" font-size="12" text-anchor="middle" fill="#111111">shows the evidence sentence for every answer</text>
+<polyline points="150,188 150,288" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="156.0" y="211" width="126.0" height="33" fill="#FFFFFF" opacity="0.92"/>
+<text x="158" y="222" font-size="12" text-anchor="start" fill="#111111">Builds sets, manages</text>
+<text x="158" y="238" font-size="12" text-anchor="start" fill="#111111">users [HTTPS]</text>
+<polyline points="390,188 390,288" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="396.0" y="211" width="129.5" height="33" fill="#FFFFFF" opacity="0.92"/>
+<text x="398" y="222" font-size="12" text-anchor="start" fill="#111111">Builds, reviews and</text>
+<text x="398" y="238" font-size="12" text-anchor="start" fill="#111111">exports sets [HTTPS]</text>
+<polyline points="630,188 630,288" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="636.0" y="211" width="102.4" height="33" fill="#FFFFFF" opacity="0.92"/>
+<text x="638" y="222" font-size="12" text-anchor="start" fill="#111111">Opens a practice</text>
+<text x="638" y="238" font-size="12" text-anchor="start" fill="#111111">link [HTTPS]</text>
+<rect x="230" y="446" width="320" height="104" rx="6" fill="#EEEEEE" stroke="#6B6B6B" stroke-width="1.5"/>
+<text x="390.0" y="479.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">Ollama</text>
+<text x="390.0" y="495.0" font-size="12" text-anchor="middle" fill="#444444">[External system: model runtime]</text>
+<text x="390.0" y="513.0" font-size="12" text-anchor="middle" fill="#111111">Runs generator, checker, embedding</text>
+<text x="390.0" y="528.0" font-size="12" text-anchor="middle" fill="#111111">and OCR models, on the host or a GPU pod</text>
+<polyline points="390,394 390,444" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="396.0" y="409" width="352.0" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="398" y="420" font-size="12" text-anchor="start" fill="#111111">Chat and embed requests [HTTP, or HTTPS to a GPU pod]</text>
+<rect x="780" y="290" width="160" height="104" rx="6" fill="#EEEEEE" stroke="#6B6B6B" stroke-width="1.5"/>
+<text x="860.0" y="323.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">HTTPS tunnel</text>
+<text x="860.0" y="339.0" font-size="12" text-anchor="middle" fill="#444444">[External, optional]</text>
+<text x="860.0" y="357.0" font-size="12" text-anchor="middle" fill="#111111">e.g. ngrok; forwards</text>
+<text x="860.0" y="372.0" font-size="12" text-anchor="middle" fill="#111111">outside requests</text>
+<polyline points="780,342 732,342" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="743.1" y="325" width="33.8" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="760" y="336" font-size="12" text-anchor="middle" fill="#111111">HTTP</text>
+<rect x="780" y="446" width="160" height="116" rx="4" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1"/>
+<text x="790" y="464" font-size="12" text-anchor="start" fill="#111111" font-weight="600">Key</text>
+<rect x="790" y="476" width="26" height="14" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="824" y="487" font-size="12" text-anchor="start" fill="#111111">Person</text>
+<rect x="790" y="498" width="26" height="14" rx="3" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="824" y="509" font-size="12" text-anchor="start" fill="#111111">System in scope</text>
+<rect x="790" y="520" width="26" height="14" rx="3" fill="#EEEEEE" stroke="#6B6B6B" stroke-width="1.2"/>
+<text x="824" y="531" font-size="12" text-anchor="start" fill="#111111">External system</text>
+<rect x="790" y="542" width="26" height="14" rx="3" fill="none" stroke="#6B6B6B" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="824" y="553" font-size="12" text-anchor="start" fill="#111111">Machine boundary</text>
+</svg>

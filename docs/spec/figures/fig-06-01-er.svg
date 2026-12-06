@@ -1,0 +1,313 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="960" height="1180" viewBox="0 0 960 1180" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>
+<title>Entity relationship diagram of the two SQLite databases</title>
+<desc>Crow's foot ER diagram. library.sqlite, one file per space, holds lessons, chunks, lesson_extraction, jobs, items, scenarios, item_history and meta. accounts.sqlite, one file per server, holds users, invites, sessions, resets, usage, shares, login_events, login_locks and meta. shares.job_id points to jobs.id in another file, so it has no foreign key.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker></defs>
+<rect x="0" y="0" width="960" height="1180" fill="#FFFFFF"/>
+<text x="10" y="28" font-size="16" text-anchor="start" fill="#1F4E79" font-weight="600">Entity relationship diagram of the two SQLite databases</text>
+<text x="10" y="46" font-size="12" text-anchor="start" fill="#444444">[ER diagram, crow's foot notation; key columns only]</text>
+<rect x="10" y="60" width="920" height="565" rx="6" fill="none" stroke="#6B6B6B" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="15" y="78" font-size="12" text-anchor="start" fill="#444444" font-weight="600">library.sqlite: one file per space (the owner and each tester)</text>
+<rect x="20" y="95" width="190" height="86" rx="4" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<path d="M20,121 L20,99 Q20,95 24,95 L206,95 Q210,95 210,99 L210,121 z" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="115" y="113" font-size="13" text-anchor="middle" fill="#111111" font-weight="600" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>lesson_extraction</text>
+<text x="28" y="136" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">PK FK</text>
+<text x="64" y="136" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>lesson_id</text>
+<text x="64" y="154" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>data (JSON)</text>
+<text x="64" y="172" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>created_at</text>
+<rect x="20" y="250" width="190" height="140" rx="4" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<path d="M20,276 L20,254 Q20,250 24,250 L206,250 Q210,250 210,254 L210,276 z" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="115" y="268" font-size="13" text-anchor="middle" fill="#111111" font-weight="600" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>lessons</text>
+<text x="28" y="291" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">PK</text>
+<text x="64" y="291" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>id</text>
+<text x="64" y="309" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>title, lang, source</text>
+<text x="28" y="327" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">UK</text>
+<text x="64" y="327" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>sha256</text>
+<text x="64" y="345" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>text</text>
+<text x="64" y="363" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>chunk_max_tokens</text>
+<text x="64" y="381" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>chunk_min_tokens</text>
+<rect x="20" y="460" width="190" height="140" rx="4" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<path d="M20,486 L20,464 Q20,460 24,460 L206,460 Q210,460 210,464 L210,486 z" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="115" y="478" font-size="13" text-anchor="middle" fill="#111111" font-weight="600" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>chunks</text>
+<text x="28" y="501" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">PK</text>
+<text x="64" y="501" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>id</text>
+<text x="28" y="519" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">FK</text>
+<text x="64" y="519" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>lesson_id</text>
+<text x="64" y="537" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>chunk_index</text>
+<text x="64" y="555" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>start_char, end_char</text>
+<text x="64" y="573" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>heading, n_tokens</text>
+<text x="64" y="591" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>text, words</text>
+<rect x="255" y="95" width="190" height="140" rx="4" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<path d="M255,121 L255,99 Q255,95 259,95 L441,95 Q445,95 445,99 L445,121 z" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="350" y="113" font-size="13" text-anchor="middle" fill="#111111" font-weight="600" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>scenarios</text>
+<text x="263" y="136" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">PK</text>
+<text x="299" y="136" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>id</text>
+<text x="263" y="154" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">FK</text>
+<text x="299" y="154" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>job_id</text>
+<text x="263" y="172" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">FK</text>
+<text x="299" y="172" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>lesson_id</text>
+<text x="299" y="190" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>position, title</text>
+<text x="299" y="208" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>text, checks, status</text>
+<text x="299" y="226" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>edited, deleted</text>
+<rect x="255" y="390" width="190" height="68" rx="4" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<path d="M255,416 L255,394 Q255,390 259,390 L441,390 Q445,390 445,394 L445,416 z" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="350" y="408" font-size="13" text-anchor="middle" fill="#111111" font-weight="600" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>meta</text>
+<text x="263" y="431" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">PK</text>
+<text x="299" y="431" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>key</text>
+<text x="299" y="449" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>value</text>
+<rect x="490" y="280" width="190" height="212" rx="4" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<path d="M490,306 L490,284 Q490,280 494,280 L676,280 Q680,280 680,284 L680,306 z" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="585" y="298" font-size="13" text-anchor="middle" fill="#111111" font-weight="600" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>items</text>
+<text x="498" y="321" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">PK</text>
+<text x="534" y="321" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>id</text>
+<text x="498" y="339" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">FK</text>
+<text x="534" y="339" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>job_id</text>
+<text x="498" y="357" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">FK</text>
+<text x="534" y="357" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>lesson_id</text>
+<text x="498" y="375" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">FK</text>
+<text x="534" y="375" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>chunk_id</text>
+<text x="498" y="393" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">FK</text>
+<text x="534" y="393" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>scenario_id</text>
+<text x="534" y="411" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>position</text>
+<text x="534" y="429" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>item, original</text>
+<text x="534" y="447" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>checks, passed</text>
+<text x="534" y="465" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>edited, deleted</text>
+<text x="534" y="483" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>evidence_start/end</text>
+<rect x="725" y="95" width="190" height="122" rx="4" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<path d="M725,121 L725,99 Q725,95 729,95 L911,95 Q915,95 915,99 L915,121 z" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="820" y="113" font-size="13" text-anchor="middle" fill="#111111" font-weight="600" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>jobs</text>
+<text x="733" y="136" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">PK</text>
+<text x="769" y="136" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>id</text>
+<text x="769" y="154" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>kind, status</text>
+<text x="769" y="172" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>progress, message</text>
+<text x="769" y="190" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>request (JSON)</text>
+<text x="769" y="208" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>result (JSON)</text>
+<rect x="725" y="420" width="190" height="122" rx="4" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<path d="M725,446 L725,424 Q725,420 729,420 L911,420 Q915,420 915,424 L915,446 z" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="820" y="438" font-size="13" text-anchor="middle" fill="#111111" font-weight="600" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>item_history</text>
+<text x="733" y="461" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">PK</text>
+<text x="769" y="461" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>id</text>
+<text x="733" y="479" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">FK</text>
+<text x="769" y="479" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>item_id</text>
+<text x="733" y="497" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">FK</text>
+<text x="769" y="497" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>job_id</text>
+<text x="769" y="515" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>kind, data</text>
+<text x="769" y="533" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>created_at</text>
+<polyline points="115,250 115,181" fill="none" stroke="#333333" stroke-width="1.5"/>
+<line x1="121" y1="243" x2="109" y2="243" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="121" y1="238" x2="109" y2="238" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="109" y1="188" x2="121" y2="188" stroke="#333333" stroke-width="1.4" fill="none"/>
+<circle cx="115" cy="197" r="4" fill="#FFFFFF" stroke="#333333" stroke-width="1.4"/>
+<polyline points="115,390 115,460" fill="none" stroke="#333333" stroke-width="1.5"/>
+<line x1="109" y1="397" x2="121" y2="397" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="109" y1="402" x2="121" y2="402" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="108" y1="460" x2="115" y2="448" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="115" y1="460" x2="115" y2="448" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="122" y1="460" x2="115" y2="448" stroke="#333333" stroke-width="1.4" fill="none"/>
+<circle cx="115" cy="443" r="4" fill="#FFFFFF" stroke="#333333" stroke-width="1.4"/>
+<polyline points="210,330 490,330" fill="none" stroke="#333333" stroke-width="1.5"/>
+<line x1="215.2" y1="336" x2="215.2" y2="324" stroke="#333333" stroke-width="1.4" fill="none"/>
+<circle cx="222" cy="330" r="4" fill="#FFFFFF" stroke="#333333" stroke-width="1.4"/>
+<line x1="490" y1="337" x2="481" y2="330" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="490" y1="330" x2="481" y2="330" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="490" y1="323" x2="481" y2="330" stroke="#333333" stroke-width="1.4" fill="none"/>
+<circle cx="477.2" cy="330" r="4" fill="#FFFFFF" stroke="#333333" stroke-width="1.4"/>
+<polyline points="210,280 350,280 350,235" fill="none" stroke="#333333" stroke-width="1.5"/>
+<line x1="215.2" y1="286" x2="215.2" y2="274" stroke="#333333" stroke-width="1.4" fill="none"/>
+<circle cx="222" cy="280" r="4" fill="#FFFFFF" stroke="#333333" stroke-width="1.4"/>
+<line x1="357" y1="235" x2="350" y2="247" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="350" y1="235" x2="350" y2="247" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="343" y1="235" x2="350" y2="247" stroke="#333333" stroke-width="1.4" fill="none"/>
+<circle cx="350" cy="252" r="4" fill="#FFFFFF" stroke="#333333" stroke-width="1.4"/>
+<polyline points="445,150 550,150 550,280" fill="none" stroke="#333333" stroke-width="1.5"/>
+<line x1="450.2" y1="156" x2="450.2" y2="144" stroke="#333333" stroke-width="1.4" fill="none"/>
+<circle cx="457" cy="150" r="4" fill="#FFFFFF" stroke="#333333" stroke-width="1.4"/>
+<line x1="543" y1="280" x2="550" y2="268" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="550" y1="280" x2="550" y2="268" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="557" y1="280" x2="550" y2="268" stroke="#333333" stroke-width="1.4" fill="none"/>
+<circle cx="550" cy="263" r="4" fill="#FFFFFF" stroke="#333333" stroke-width="1.4"/>
+<polyline points="725,120 445,120" fill="none" stroke="#333333" stroke-width="1.5"/>
+<line x1="719.8" y1="114" x2="719.8" y2="126" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="716" y1="114" x2="716" y2="126" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="445" y1="113" x2="454" y2="120" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="445" y1="120" x2="454" y2="120" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="445" y1="127" x2="454" y2="120" stroke="#333333" stroke-width="1.4" fill="none"/>
+<circle cx="457.8" cy="120" r="4" fill="#FFFFFF" stroke="#333333" stroke-width="1.4"/>
+<polyline points="725,180 640,180 640,280" fill="none" stroke="#333333" stroke-width="1.5"/>
+<line x1="719.8" y1="174" x2="719.8" y2="186" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="716" y1="174" x2="716" y2="186" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="633" y1="280" x2="640" y2="268" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="640" y1="280" x2="640" y2="268" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="647" y1="280" x2="640" y2="268" stroke="#333333" stroke-width="1.4" fill="none"/>
+<circle cx="640" cy="263" r="4" fill="#FFFFFF" stroke="#333333" stroke-width="1.4"/>
+<polyline points="210,530 610,530 610,492" fill="none" stroke="#333333" stroke-width="1.5"/>
+<line x1="215.2" y1="536" x2="215.2" y2="524" stroke="#333333" stroke-width="1.4" fill="none"/>
+<circle cx="222" cy="530" r="4" fill="#FFFFFF" stroke="#333333" stroke-width="1.4"/>
+<line x1="617" y1="492" x2="610" y2="504" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="610" y1="492" x2="610" y2="504" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="603" y1="492" x2="610" y2="504" stroke="#333333" stroke-width="1.4" fill="none"/>
+<circle cx="610" cy="509" r="4" fill="#FFFFFF" stroke="#333333" stroke-width="1.4"/>
+<polyline points="680,470 725,470" fill="none" stroke="#333333" stroke-width="1.5"/>
+<line x1="685.2" y1="476" x2="685.2" y2="464" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="689" y1="476" x2="689" y2="464" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="725" y1="477" x2="716" y2="470" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="725" y1="470" x2="716" y2="470" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="725" y1="463" x2="716" y2="470" stroke="#333333" stroke-width="1.4" fill="none"/>
+<circle cx="712.2" cy="470" r="4" fill="#FFFFFF" stroke="#333333" stroke-width="1.4"/>
+<polyline points="820,217 820,420" fill="none" stroke="#333333" stroke-width="1.5"/>
+<line x1="814" y1="224" x2="826" y2="224" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="814" y1="229" x2="826" y2="229" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="813" y1="420" x2="820" y2="408" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="820" y1="420" x2="820" y2="408" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="827" y1="420" x2="820" y2="408" stroke="#333333" stroke-width="1.4" fill="none"/>
+<circle cx="820" cy="403" r="4" fill="#FFFFFF" stroke="#333333" stroke-width="1.4"/>
+<rect x="10" y="655" width="920" height="445" rx="6" fill="none" stroke="#6B6B6B" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="15" y="673" font-size="12" text-anchor="start" fill="#444444" font-weight="600">accounts.sqlite: one file per server</text>
+<rect x="20" y="715" width="190" height="140" rx="4" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<path d="M20,741 L20,719 Q20,715 24,715 L206,715 Q210,715 210,719 L210,741 z" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="115" y="733" font-size="13" text-anchor="middle" fill="#111111" font-weight="600" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>invites</text>
+<text x="28" y="756" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">PK</text>
+<text x="64" y="756" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>id</text>
+<text x="28" y="774" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">UK</text>
+<text x="64" y="774" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>code_hash</text>
+<text x="64" y="792" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>code, note</text>
+<text x="64" y="810" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>expires_at</text>
+<text x="64" y="828" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>used_at, revoked_at</text>
+<text x="28" y="846" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">FK</text>
+<text x="64" y="846" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>used_by</text>
+<rect x="255" y="715" width="190" height="158" rx="4" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<path d="M255,741 L255,719 Q255,715 259,715 L441,715 Q445,715 445,719 L445,741 z" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="350" y="733" font-size="13" text-anchor="middle" fill="#111111" font-weight="600" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>users</text>
+<text x="263" y="756" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">PK</text>
+<text x="299" y="756" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>id</text>
+<text x="263" y="774" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">UK</text>
+<text x="299" y="774" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>username</text>
+<text x="299" y="792" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>password_hash</text>
+<text x="299" y="810" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>role</text>
+<text x="299" y="828" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>last_seen_at</text>
+<text x="299" y="846" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>disabled_at</text>
+<text x="263" y="864" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">FK</text>
+<text x="299" y="864" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>invite_id</text>
+<rect x="490" y="715" width="190" height="122" rx="4" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<path d="M490,741 L490,719 Q490,715 494,715 L676,715 Q680,715 680,719 L680,741 z" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="585" y="733" font-size="13" text-anchor="middle" fill="#111111" font-weight="600" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>sessions</text>
+<text x="498" y="756" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">PK</text>
+<text x="534" y="756" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>id</text>
+<text x="498" y="774" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">UK</text>
+<text x="534" y="774" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>token_hash</text>
+<text x="498" y="792" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">FK</text>
+<text x="534" y="792" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>user_id</text>
+<text x="534" y="810" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>seen_at</text>
+<text x="534" y="828" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>expires_at</text>
+<rect x="725" y="715" width="190" height="104" rx="4" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<path d="M725,741 L725,719 Q725,715 729,715 L911,715 Q915,715 915,719 L915,741 z" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="820" y="733" font-size="13" text-anchor="middle" fill="#111111" font-weight="600" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>usage</text>
+<text x="733" y="756" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">PK</text>
+<text x="769" y="756" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>id</text>
+<text x="733" y="774" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">FK</text>
+<text x="769" y="774" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>user_id</text>
+<text x="769" y="792" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>kind, amount, ref</text>
+<text x="769" y="810" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>created_at</text>
+<rect x="490" y="880" width="190" height="140" rx="4" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<path d="M490,906 L490,884 Q490,880 494,880 L676,880 Q680,880 680,884 L680,906 z" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="585" y="898" font-size="13" text-anchor="middle" fill="#111111" font-weight="600" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>resets</text>
+<text x="498" y="921" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">PK</text>
+<text x="534" y="921" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>id</text>
+<text x="498" y="939" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">FK</text>
+<text x="534" y="939" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>user_id</text>
+<text x="498" y="957" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">UK</text>
+<text x="534" y="957" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>code_hash</text>
+<text x="534" y="975" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>code</text>
+<text x="534" y="993" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>expires_at</text>
+<text x="534" y="1011" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>used_at, revoked_at</text>
+<rect x="725" y="880" width="190" height="140" rx="4" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<path d="M725,906 L725,884 Q725,880 729,880 L911,880 Q915,880 915,884 L915,906 z" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="820" y="898" font-size="13" text-anchor="middle" fill="#111111" font-weight="600" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>shares</text>
+<text x="733" y="921" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">PK</text>
+<text x="769" y="921" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>id</text>
+<text x="733" y="939" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">UK</text>
+<text x="769" y="939" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>token_hash</text>
+<text x="769" y="957" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>token</text>
+<text x="733" y="975" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">FK</text>
+<text x="769" y="975" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>user_id</text>
+<text x="769" y="993" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>job_id</text>
+<text x="769" y="1011" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>revoked_at</text>
+<rect x="20" y="885" width="190" height="104" rx="4" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<path d="M20,911 L20,889 Q20,885 24,885 L206,885 Q210,885 210,889 L210,911 z" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="115" y="903" font-size="13" text-anchor="middle" fill="#111111" font-weight="600" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>login_events</text>
+<text x="28" y="926" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">PK</text>
+<text x="64" y="926" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>id</text>
+<text x="64" y="944" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>username, user_id</text>
+<text x="64" y="962" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>client, outcome</text>
+<text x="64" y="980" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>created_at</text>
+<rect x="255" y="900" width="190" height="86" rx="4" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<path d="M255,926 L255,904 Q255,900 259,900 L441,900 Q445,900 445,904 L445,926 z" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="350" y="918" font-size="13" text-anchor="middle" fill="#111111" font-weight="600" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>login_locks</text>
+<text x="263" y="941" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">PK</text>
+<text x="299" y="941" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>scope</text>
+<text x="263" y="959" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">PK</text>
+<text x="299" y="959" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>key</text>
+<text x="299" y="977" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>locked_until</text>
+<rect x="255" y="1010" width="190" height="68" rx="4" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<path d="M255,1036 L255,1014 Q255,1010 259,1010 L441,1010 Q445,1010 445,1014 L445,1036 z" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="350" y="1028" font-size="13" text-anchor="middle" fill="#111111" font-weight="600" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>meta</text>
+<text x="263" y="1051" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">PK</text>
+<text x="299" y="1051" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>key</text>
+<text x="299" y="1069" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>value</text>
+<polyline points="210,780 255,780" fill="none" stroke="#333333" stroke-width="1.5"/>
+<line x1="215.2" y1="786" x2="215.2" y2="774" stroke="#333333" stroke-width="1.4" fill="none"/>
+<circle cx="222" cy="780" r="4" fill="#FFFFFF" stroke="#333333" stroke-width="1.4"/>
+<line x1="249.8" y1="774" x2="249.8" y2="786" stroke="#333333" stroke-width="1.4" fill="none"/>
+<circle cx="243" cy="780" r="4" fill="#FFFFFF" stroke="#333333" stroke-width="1.4"/>
+<polyline points="445,760 490,760" fill="none" stroke="#333333" stroke-width="1.5"/>
+<line x1="450.2" y1="766" x2="450.2" y2="754" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="454" y1="766" x2="454" y2="754" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="490" y1="767" x2="481" y2="760" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="490" y1="760" x2="481" y2="760" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="490" y1="753" x2="481" y2="760" stroke="#333333" stroke-width="1.4" fill="none"/>
+<circle cx="477.2" cy="760" r="4" fill="#FFFFFF" stroke="#333333" stroke-width="1.4"/>
+<polyline points="405,715 405,690 820,690 820,715" fill="none" stroke="#333333" stroke-width="1.5"/>
+<line x1="411" y1="708" x2="399" y2="708" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="411" y1="703" x2="399" y2="703" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="813" y1="715" x2="820" y2="703" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="820" y1="715" x2="820" y2="703" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="827" y1="715" x2="820" y2="703" stroke="#333333" stroke-width="1.4" fill="none"/>
+<circle cx="820" cy="698" r="4" fill="#FFFFFF" stroke="#333333" stroke-width="1.4"/>
+<polyline points="445,830 475,830 475,920 490,920" fill="none" stroke="#333333" stroke-width="1.5"/>
+<line x1="450.2" y1="836" x2="450.2" y2="824" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="454" y1="836" x2="454" y2="824" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="490" y1="927" x2="481" y2="920" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="490" y1="920" x2="481" y2="920" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="490" y1="913" x2="481" y2="920" stroke="#333333" stroke-width="1.4" fill="none"/>
+<circle cx="477.2" cy="920" r="4" fill="#FFFFFF" stroke="#333333" stroke-width="1.4"/>
+<polyline points="445,852 463.8,852 463.8,1070 820,1070 820,1020" fill="none" stroke="#333333" stroke-width="1.5"/>
+<line x1="450.2" y1="858" x2="450.2" y2="846" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="454" y1="858" x2="454" y2="846" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="827" y1="1020" x2="820" y2="1032" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="820" y1="1020" x2="820" y2="1032" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="813" y1="1020" x2="820" y2="1032" stroke="#333333" stroke-width="1.4" fill="none"/>
+<circle cx="820" cy="1037" r="4" fill="#FFFFFF" stroke="#333333" stroke-width="1.4"/>
+<polyline points="915,960 946.5,960 946.5,150 916.5,150" fill="none" stroke="#333333" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<rect x="701" y="634" width="239" height="16" fill="#FFFFFF" opacity="0.92"/>
+<text x="937.5" y="645" font-size="12" text-anchor="end" fill="#111111">shares.job_id refers to jobs.id (no FK)</text>
+<rect x="10" y="1112" width="920" height="46" rx="4" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1"/>
+<text x="16" y="1139" font-size="12" text-anchor="start" fill="#111111" font-weight="600">Key</text>
+<text x="52" y="1139" font-size="12" text-anchor="start" fill="#111111">PK primary key</text>
+<text x="152" y="1139" font-size="12" text-anchor="start" fill="#111111">FK foreign key</text>
+<text x="241.5" y="1139" font-size="12" text-anchor="start" fill="#111111">UK unique</text>
+<polyline points="345,1135 379,1135" fill="none" stroke="#333333" stroke-width="1.5"/>
+<line x1="372" y1="1129" x2="372" y2="1141" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="367" y1="1129" x2="367" y2="1141" stroke="#333333" stroke-width="1.4" fill="none"/>
+<text x="387" y="1139" font-size="12" text-anchor="start" fill="#111111">exactly one</text>
+<polyline points="482.5,1135 514,1135" fill="none" stroke="#333333" stroke-width="1.5"/>
+<line x1="507" y1="1129" x2="507" y2="1141" stroke="#333333" stroke-width="1.4" fill="none"/>
+<circle cx="498" cy="1135" r="4" fill="#FFFFFF" stroke="#333333" stroke-width="1.4"/>
+<text x="522" y="1139" font-size="12" text-anchor="start" fill="#111111">zero or one</text>
+<polyline points="630,1135 664,1135" fill="none" stroke="#333333" stroke-width="1.5"/>
+<line x1="664" y1="1142" x2="652" y2="1135" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="664" y1="1135" x2="652" y2="1135" stroke="#333333" stroke-width="1.4" fill="none"/>
+<line x1="664" y1="1128" x2="652" y2="1135" stroke="#333333" stroke-width="1.4" fill="none"/>
+<circle cx="647" cy="1135" r="4" fill="#FFFFFF" stroke="#333333" stroke-width="1.4"/>
+<text x="672" y="1139" font-size="12" text-anchor="start" fill="#111111">zero or more</text>
+<polyline points="775,1135 809,1135" fill="none" stroke="#333333" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<text x="817" y="1139" font-size="12" text-anchor="start" fill="#111111">reference, no FK</text>
+</svg>

@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="960" height="860" viewBox="0 0 960 860" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>
+<title>Create a question set and stream its progress</title>
+<desc>UML sequence diagram: the web app posts a job, the API stores it as queued and answers 201; the web app opens the SSE stream; the worker claims the job and runs the pipeline, which calls Ollama; progress written to the job row reaches the browser as SSE events until the job is done.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker></defs>
+<rect x="0" y="0" width="960" height="860" fill="#FFFFFF"/>
+<text x="20" y="28" font-size="16" text-anchor="start" fill="#1F4E79" font-weight="600">Create a question set and stream its progress</text>
+<text x="20" y="46" font-size="12" text-anchor="start" fill="#444444">[UML sequence diagram]</text>
+<rect x="16.0" y="60" width="118" height="44" rx="4" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="75" y="80" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Web app</text>
+<text x="75" y="96" font-size="12" text-anchor="middle" fill="#444444">React SPA</text>
+<line x1="75" y1="104" x2="75" y2="840" stroke="#6B6B6B" stroke-width="1.2" stroke-dasharray="5 4"/>
+<rect x="153.0" y="60" width="124" height="44" rx="4" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="215" y="80" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Jobs router</text>
+<text x="215" y="96" font-size="12" text-anchor="middle" fill="#444444">routes/jobs.py</text>
+<line x1="215" y1="104" x2="215" y2="840" stroke="#6B6B6B" stroke-width="1.2" stroke-dasharray="5 4"/>
+<rect x="293.0" y="60" width="124" height="44" rx="4" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="355" y="80" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Event stream</text>
+<text x="355" y="96" font-size="12" text-anchor="middle" fill="#444444">events.py</text>
+<line x1="355" y1="104" x2="355" y2="840" stroke="#6B6B6B" stroke-width="1.2" stroke-dasharray="5 4"/>
+<rect x="436.0" y="60" width="118" height="44" rx="4" fill="#F3F6F9" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="495" y="80" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Library DB</text>
+<text x="495" y="96" font-size="12" text-anchor="middle" fill="#444444">SQLite</text>
+<line x1="495" y1="104" x2="495" y2="840" stroke="#6B6B6B" stroke-width="1.2" stroke-dasharray="5 4"/>
+<rect x="576.0" y="60" width="118" height="44" rx="4" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="635" y="80" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Worker</text>
+<text x="635" y="96" font-size="12" text-anchor="middle" fill="#444444">worker.py</text>
+<line x1="635" y1="104" x2="635" y2="840" stroke="#6B6B6B" stroke-width="1.2" stroke-dasharray="5 4"/>
+<rect x="716.0" y="60" width="118" height="44" rx="4" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="775" y="80" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Pipeline</text>
+<text x="775" y="96" font-size="12" text-anchor="middle" fill="#444444">qgen.run_job</text>
+<line x1="775" y1="104" x2="775" y2="840" stroke="#6B6B6B" stroke-width="1.2" stroke-dasharray="5 4"/>
+<rect x="848.0" y="60" width="104" height="44" rx="4" fill="#EEEEEE" stroke="#6B6B6B" stroke-width="1.5"/>
+<text x="900" y="80" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Ollama</text>
+<text x="900" y="96" font-size="12" text-anchor="middle" fill="#444444">HTTP API</text>
+<line x1="900" y1="104" x2="900" y2="840" stroke="#6B6B6B" stroke-width="1.2" stroke-dasharray="5 4"/>
+<polyline points="75,140 215,140" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="7.6" y="121" width="274.7" height="14" fill="#FFFFFF" opacity="0.9"/>
+<text x="145.0" y="133" font-size="12" text-anchor="middle" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>POST /api/jobs {lesson_id, n_items, ...}</text>
+<polyline points="215,162 245,162 245,176 217,176" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="247" y="158" width="201.5" height="15" fill="#FFFFFF" opacity="0.9"/>
+<text x="251" y="170" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>validate; check tester limits</text>
+<polyline points="215,204 495,204" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="287.6" y="185" width="135" height="14" fill="#FFFFFF" opacity="0.9"/>
+<text x="355.0" y="197" font-size="12" text-anchor="middle" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>insert job (queued)</text>
+<polyline points="215,234 635,234" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="400.8" y="215" width="48.5" height="14" fill="#FFFFFF" opacity="0.9"/>
+<text x="425.0" y="227" font-size="12" text-anchor="middle" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>wake()</text>
+<polyline points="215,264 75,264" fill="none" stroke="#333333" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<rect x="17.7" y="245" width="254.8" height="14" fill="#FFFFFF" opacity="0.9"/>
+<text x="145.0" y="257" font-size="12" text-anchor="middle" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>201 Created, Location: /api/jobs/{id}</text>
+<polyline points="75,298 355,298" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="127.6" y="279" width="174.9" height="14" fill="#FFFFFF" opacity="0.9"/>
+<text x="215.0" y="291" font-size="12" text-anchor="middle" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>GET /api/jobs/{id}/events</text>
+<polyline points="355,328 75,328" fill="none" stroke="#333333" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<rect x="87.7" y="309" width="254.8" height="14" fill="#FFFFFF" opacity="0.9"/>
+<text x="215.0" y="321" font-size="12" text-anchor="middle" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>retry: 3000; data: JobStatus (queued)</text>
+<polyline points="635,362 495,362" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="451" y="343" width="228.1" height="14" fill="#FFFFFF" opacity="0.9"/>
+<text x="565.0" y="355" font-size="12" text-anchor="middle" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>claim oldest queued job (running)</text>
+<polyline points="635,392 775,392" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="604.2" y="373" width="201.5" height="14" fill="#FFFFFF" opacity="0.9"/>
+<text x="705.0" y="385" font-size="12" text-anchor="middle" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>run_job(request, on_progress)</text>
+<polyline points="775,454 900,454" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="756.8" y="435" width="161.6" height="14" fill="#FFFFFF" opacity="0.9"/>
+<text x="837.5" y="447" font-size="12" text-anchor="middle" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>/api/chat or /api/embed</text>
+<polyline points="900,484 775,484" fill="none" stroke="#333333" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<rect x="800" y="465" width="75.1" height="14" fill="#FFFFFF" opacity="0.9"/>
+<text x="837.5" y="477" font-size="12" text-anchor="middle" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>JSON reply</text>
+<polyline points="775,514 635,514" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="607.6" y="495" width="194.9" height="14" fill="#FFFFFF" opacity="0.9"/>
+<text x="705.0" y="507" font-size="12" text-anchor="middle" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>on_progress(stage, fraction)</text>
+<polyline points="635,544 495,544" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="480.9" y="525" width="168.3" height="14" fill="#FFFFFF" opacity="0.9"/>
+<text x="565.0" y="537" font-size="12" text-anchor="middle" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>update progress, message</text>
+<polyline points="355,574 495,574" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="340.9" y="555" width="168.3" height="14" fill="#FFFFFF" opacity="0.9"/>
+<text x="425.0" y="567" font-size="12" text-anchor="middle" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>read job row (every 1 s)</text>
+<polyline points="355,604 75,604" fill="none" stroke="#333333" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<rect x="104.3" y="585" width="221.5" height="14" fill="#FFFFFF" opacity="0.9"/>
+<text x="215.0" y="597" font-size="12" text-anchor="middle" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>data: JobStatus (only on change)</text>
+<rect x="20" y="420" width="925" height="202" rx="0" fill="none" stroke="#6B6B6B" stroke-width="1.2"/>
+<path d="M20,420 L68,420 L68,432 L60,440 L20,440 z" fill="#F3F6F9" stroke="#6B6B6B" stroke-width="1.2"/>
+<text x="26" y="434" font-size="12" text-anchor="start" fill="#111111" font-weight="600">loop</text>
+<text x="76" y="434" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>[each stage: retrieve, plan, generate, check, repair]</text>
+<polyline points="775,650 635,650" fill="none" stroke="#333333" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<rect x="670.7" y="631" width="68.4" height="14" fill="#FFFFFF" opacity="0.9"/>
+<text x="705.0" y="643" font-size="12" text-anchor="middle" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>JobResult</text>
+<polyline points="635,680 495,680" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="454.3" y="661" width="221.5" height="14" fill="#FFFFFF" opacity="0.9"/>
+<text x="565.0" y="673" font-size="12" text-anchor="middle" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>store items, result; status done</text>
+<polyline points="355,710 75,710" fill="none" stroke="#333333" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<rect x="94.2" y="691" width="241.5" height="14" fill="#FFFFFF" opacity="0.9"/>
+<text x="215.0" y="703" font-size="12" text-anchor="middle" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>data: JobStatus (done); stream ends</text>
+<polyline points="75,732 105,732 105,746 77,746" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="107" y="728" width="121.7" height="15" fill="#FFFFFF" opacity="0.9"/>
+<text x="111" y="740" font-size="12" text-anchor="start" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>close EventSource</text>
+<polyline points="75,774 215,774" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="64.2" y="755" width="161.6" height="14" fill="#FFFFFF" opacity="0.9"/>
+<text x="145.0" y="767" font-size="12" text-anchor="middle" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>GET /api/jobs/{id}/view</text>
+<polyline points="215,804 75,804" fill="none" stroke="#333333" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<rect x="17.7" y="785" width="254.8" height="14" fill="#FFFFFF" opacity="0.9"/>
+<text x="145.0" y="797" font-size="12" text-anchor="middle" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>200 set view: items, checks, evidence</text>
+<text x="20" y="852" font-size="12" text-anchor="start" fill="#444444">Solid arrow: call or request. Dashed arrow: reply or event. A 15 s comment line keeps the stream open when nothing changes.</text>
+</svg>

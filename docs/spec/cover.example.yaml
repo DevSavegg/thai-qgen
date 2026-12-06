@@ -1,0 +1,11 @@
+# Cover details for the Thai specification PDF.
+# Copy this file to cover.local.yaml (git-ignored) and fill in the values.
+# Without cover.local.yaml the cover shows the system name and document title only.
+# Every key is optional; empty keys are left off the cover.
+course: ""        # course line, for example the course name
+institution: ""   # faculty and university
+team: ""          # team name
+members:          # one line per member
+  - ""
+date: ""          # submission date as it should be printed
+version: ""       # overrides the document version printed on the cover

@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="960" height="860" viewBox="0 0 960 860" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>
+<title>Components of the API server</title>
+<desc>C4 component diagram of the qgen_api package: middleware, routers, schemas, problem handlers, views, accounts, spaces and limits, practice, event stream, exports, worker and the qgen pipeline, with the data stores and Ollama outside.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker></defs>
+<rect x="0" y="0" width="960" height="860" fill="#FFFFFF"/>
+<text x="20" y="28" font-size="16" text-anchor="start" fill="#1F4E79" font-weight="600">Components of the API server</text>
+<text x="20" y="46" font-size="12" text-anchor="start" fill="#444444">[Component diagram]</text>
+<rect x="270" y="58" width="300" height="62" rx="6" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="420.0" y="87.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">Web app</text>
+<text x="420.0" y="103.0" font-size="12" text-anchor="middle" fill="#444444">[Container: React SPA]</text>
+<rect x="20" y="140" width="800" height="570" rx="6" fill="none" stroke="#6B6B6B" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="30" y="701" font-size="12" text-anchor="start" fill="#444444" font-weight="600">API server [Container: Python, FastAPI]</text>
+<rect x="36" y="160" width="160" height="76" rx="6" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="116.0" y="178.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Problem handlers</text>
+<text x="116.0" y="194.5" font-size="12" text-anchor="middle" fill="#444444">[Component: problems.py]</text>
+<text x="116.0" y="212.5" font-size="12" text-anchor="middle" fill="#111111">Errors become</text>
+<text x="116.0" y="227.5" font-size="12" text-anchor="middle" fill="#111111">problem details</text>
+<rect x="250" y="160" width="310" height="76" rx="6" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="405.0" y="178.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Middleware</text>
+<text x="405.0" y="194.5" font-size="12" text-anchor="middle" fill="#444444">[Component: server.py]</text>
+<text x="405.0" y="212.5" font-size="12" text-anchor="middle" fill="#111111">Security headers, same-site rule,</text>
+<text x="405.0" y="227.5" font-size="12" text-anchor="middle" fill="#111111">JSON content type, session gate</text>
+<rect x="624" y="160" width="180" height="76" rx="6" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="714.0" y="178.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">SPA host</text>
+<text x="714.0" y="194.5" font-size="12" text-anchor="middle" fill="#444444">[Component: spa.py]</text>
+<text x="714.0" y="212.5" font-size="12" text-anchor="middle" fill="#111111">Web app files and</text>
+<text x="714.0" y="227.5" font-size="12" text-anchor="middle" fill="#111111">index.html fallback</text>
+<rect x="36" y="280" width="160" height="76" rx="6" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="116.0" y="298.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Request schemas</text>
+<text x="116.0" y="314.5" font-size="12" text-anchor="middle" fill="#444444">[Component: schemas.py]</text>
+<text x="116.0" y="332.5" font-size="12" text-anchor="middle" fill="#111111">Pydantic models;</text>
+<text x="116.0" y="347.5" font-size="12" text-anchor="middle" fill="#111111">no unknown fields</text>
+<rect x="250" y="280" width="310" height="76" rx="6" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.5"/>
+<text x="405.0" y="298.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Routers</text>
+<text x="405.0" y="314.5" font-size="12" text-anchor="middle" fill="#444444">[Component: routes/*.py]</text>
+<text x="405.0" y="332.5" font-size="12" text-anchor="middle" fill="#111111">11 APIRouters, one per tag;</text>
+<text x="405.0" y="347.5" font-size="12" text-anchor="middle" fill="#111111">presets.py builds job requests</text>
+<rect x="624" y="280" width="180" height="76" rx="6" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="714.0" y="298.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Practice</text>
+<text x="714.0" y="314.5" font-size="12" text-anchor="middle" fill="#444444">[Component: practice.py]</text>
+<text x="714.0" y="332.5" font-size="12" text-anchor="middle" fill="#111111">Share links, question data,</text>
+<text x="714.0" y="347.5" font-size="12" text-anchor="middle" fill="#111111">30 opens per 600 s</text>
+<rect x="36" y="440" width="180" height="76" rx="6" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="126.0" y="458.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Views</text>
+<text x="126.0" y="474.5" font-size="12" text-anchor="middle" fill="#444444" textLength="172" lengthAdjust="spacingAndGlyphs">[Component: views.py, jobview.py]</text>
+<text x="126.0" y="492.5" font-size="12" text-anchor="middle" fill="#111111">JSON for lessons, sets,</text>
+<text x="126.0" y="507.5" font-size="12" text-anchor="middle" fill="#111111">items, inspector</text>
+<rect x="232" y="440" width="180" height="76" rx="6" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="322.0" y="458.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Accounts</text>
+<text x="322.0" y="474.5" font-size="12" text-anchor="middle" fill="#444444" textLength="172" lengthAdjust="spacingAndGlyphs">[Component: accounts.py, access.py]</text>
+<text x="322.0" y="492.5" font-size="12" text-anchor="middle" fill="#111111">Users, sessions, invites,</text>
+<text x="322.0" y="507.5" font-size="12" text-anchor="middle" fill="#111111">resets, lockout</text>
+<rect x="428" y="440" width="180" height="76" rx="6" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="518.0" y="458.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Spaces and limits</text>
+<text x="518.0" y="474.5" font-size="12" text-anchor="middle" fill="#444444">[Component: spaces.py, limits.py]</text>
+<text x="518.0" y="492.5" font-size="12" text-anchor="middle" fill="#111111">Per-user library and</text>
+<text x="518.0" y="507.5" font-size="12" text-anchor="middle" fill="#111111">worker facade; limits</text>
+<rect x="624" y="440" width="180" height="76" rx="6" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="714.0" y="458.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Event stream</text>
+<text x="714.0" y="474.5" font-size="12" text-anchor="middle" fill="#444444">[Component: events.py]</text>
+<text x="714.0" y="492.5" font-size="12" text-anchor="middle" fill="#111111">SSE: job status on change,</text>
+<text x="714.0" y="507.5" font-size="12" text-anchor="middle" fill="#111111">reads the job row each 1 s</text>
+<rect x="36" y="590" width="180" height="76" rx="6" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="126.0" y="608.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Exports</text>
+<text x="126.0" y="624.5" font-size="12" text-anchor="middle" fill="#444444" textLength="172" lengthAdjust="spacingAndGlyphs">[Component: exports.py and 2 more]</text>
+<text x="126.0" y="642.5" font-size="12" text-anchor="middle" fill="#111111">DOCX, CSV, JSON, Moodle,</text>
+<text x="126.0" y="657.5" font-size="12" text-anchor="middle" fill="#111111">GIFT, Kahoot, Wayground</text>
+<rect x="428" y="590" width="180" height="76" rx="6" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="518.0" y="608.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Worker</text>
+<text x="518.0" y="624.5" font-size="12" text-anchor="middle" fill="#444444">[Component: worker.py]</text>
+<text x="518.0" y="642.5" font-size="12" text-anchor="middle" fill="#111111">One thread: jobs, tasks,</text>
+<text x="518.0" y="657.5" font-size="12" text-anchor="middle" fill="#111111">rerolls, restart recovery</text>
+<rect x="650" y="590" width="154" height="76" rx="6" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="727.0" y="616.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">qgen pipeline</text>
+<text x="727.0" y="632.0" font-size="12" text-anchor="middle" fill="#444444">[Package: qgen]</text>
+<text x="727.0" y="650.0" font-size="12" text-anchor="middle" fill="#111111">Extract to cite</text>
+<polyline points="420,120 420,158" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="426.0" y="132" width="116.6" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="428" y="143" font-size="12" text-anchor="start" fill="#111111">JSON, SSE [HTTPS]</text>
+<polyline points="420,236 420,278" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="426.0" y="251" width="97.6" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="428" y="262" font-size="12" text-anchor="start" fill="#111111">checked request</text>
+<polyline points="560,198 622,198" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="559.1" y="180" width="63.8" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="591" y="191" font-size="12" text-anchor="middle" fill="#111111">other GET</text>
+<polyline points="250,318 198,318" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="203.3" y="300" width="41.4" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="224" y="311" font-size="12" text-anchor="middle" fill="#111111">parses</text>
+<polyline points="270,280 170,238" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="158.0" y="251" width="82.5" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="160" y="262" font-size="12" text-anchor="start" fill="#111111">raises errors</text>
+<polyline points="560,318 622,318" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="570.3" y="300" width="41.4" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="591" y="311" font-size="12" text-anchor="middle" fill="#111111">shares</text>
+<polyline points="270,356 150,438" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="148.0" y="381" width="77.4" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="150" y="392" font-size="12" text-anchor="start" fill="#111111">shapes JSON</text>
+<polyline points="370,356 322,438" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="328.0" y="389" width="92.3" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="330" y="400" font-size="12" text-anchor="start" fill="#111111">users, sessions</text>
+<polyline points="470,356 518,438" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="498.0" y="379" width="38.8" height="33" fill="#FFFFFF" opacity="0.92"/>
+<text x="500" y="390" font-size="12" text-anchor="start" fill="#111111">space,</text>
+<text x="500" y="406" font-size="12" text-anchor="start" fill="#111111">limits</text>
+<polyline points="570,356 690,438" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="638.0" y="371" width="82.8" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="640" y="382" font-size="12" text-anchor="start" fill="#111111">opens stream</text>
+<polyline points="126,516 126,588" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="132.0" y="545" width="55.2" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="134" y="556" font-size="12" text-anchor="start" fill="#111111">set view</text>
+<polyline points="518,516 518,588" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="524.0" y="545" width="76.6" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="526" y="556" font-size="12" text-anchor="start" fill="#111111">queues work</text>
+<polyline points="608,628 648,628" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="613.5" y="610" width="29.0" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="628" y="621" font-size="12" text-anchor="middle" fill="#111111">runs</text>
+<rect x="840" y="590" width="105" height="76" rx="6" fill="#EEEEEE" stroke="#6B6B6B" stroke-width="1.5"/>
+<text x="892.5" y="616.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Ollama</text>
+<text x="892.5" y="632.0" font-size="12" text-anchor="middle" fill="#444444">[External]</text>
+<text x="892.5" y="650.0" font-size="12" text-anchor="middle" fill="#111111">models</text>
+<polyline points="804,640 838,640" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="805.1" y="622" width="33.8" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="822" y="633" font-size="12" text-anchor="middle" fill="#111111">HTTP</text>
+<path d="M232,748 L232,812 A90.0,8 0 0 0 412,812 L412,748 A90.0,8 0 0 0 232,748 z" fill="#F3F6F9" stroke="#1F4E79" stroke-width="1.5"/>
+<ellipse cx="322.0" cy="748" rx="90.0" ry="8" fill="#F3F6F9" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="322.0" y="782.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">Accounts DB</text>
+<text x="322.0" y="798.0" font-size="12" text-anchor="middle" fill="#444444">[SQLite]</text>
+<path d="M428,748 L428,812 A90.0,8 0 0 0 608,812 L608,748 A90.0,8 0 0 0 428,748 z" fill="#F3F6F9" stroke="#1F4E79" stroke-width="1.5"/>
+<ellipse cx="518.0" cy="748" rx="90.0" ry="8" fill="#F3F6F9" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="518.0" y="782.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">Library DB</text>
+<text x="518.0" y="798.0" font-size="12" text-anchor="middle" fill="#444444">[SQLite, per user]</text>
+<path d="M650,748 L650,812 A77.0,8 0 0 0 804,812 L804,748 A77.0,8 0 0 0 650,748 z" fill="#F3F6F9" stroke="#1F4E79" stroke-width="1.5"/>
+<ellipse cx="727.0" cy="748" rx="77.0" ry="8" fill="#F3F6F9" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="727.0" y="782.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">Vector index</text>
+<text x="727.0" y="798.0" font-size="12" text-anchor="middle" fill="#444444">[Qdrant local]</text>
+<polyline points="322,516 322,738" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="328.0" y="689" width="33.5" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="330" y="700" font-size="12" text-anchor="start" fill="#111111">[SQL]</text>
+<polyline points="518,666 518,738" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="524.0" y="693" width="33.5" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="526" y="704" font-size="12" text-anchor="start" fill="#111111">[SQL]</text>
+<polyline points="727,666 727,738" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="733.0" y="693" width="87.0" height="33" fill="#FFFFFF" opacity="0.92"/>
+<text x="735" y="704" font-size="12" text-anchor="start" fill="#111111">vectors</text>
+<text x="735" y="720" font-size="12" text-anchor="start" fill="#111111">[qdrant-client]</text>
+<rect x="36" y="726" width="180" height="116" rx="4" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1"/>
+<text x="46" y="744" font-size="12" text-anchor="start" fill="#111111" font-weight="600">Key</text>
+<rect x="46" y="756" width="26" height="14" rx="3" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="80" y="767" font-size="12" text-anchor="start" fill="#111111">Entry for API calls</text>
+<rect x="46" y="778" width="26" height="14" rx="3" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="80" y="789" font-size="12" text-anchor="start" fill="#111111">Component</text>
+<rect x="46" y="800" width="26" height="14" rx="3" fill="#F3F6F9" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="80" y="811" font-size="12" text-anchor="start" fill="#111111">Data store</text>
+<rect x="46" y="822" width="26" height="14" rx="3" fill="#EEEEEE" stroke="#6B6B6B" stroke-width="1.2"/>
+<text x="80" y="833" font-size="12" text-anchor="start" fill="#111111">Outside the container</text>
+</svg>

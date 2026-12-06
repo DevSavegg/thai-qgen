@@ -1,0 +1,2898 @@
+openapi: 3.1.0
+info:
+  title: Thai-QGen API
+  version: 1.0.0
+  summary: JSON API of Thai-QGen, the Thai/English lesson-to-question-set generator.
+  description: |
+    Contract between the React frontend and the FastAPI backend (`backend/qgen_api`).
+
+    Conventions
+    - Same origin. FastAPI serves the built single-page app and this API from one origin. In development
+      Vite proxies `/api` to FastAPI with `changeOrigin: false`, so the `Host` header stays equal to the
+      browser's `Origin`.
+    - Session. An HttpOnly cookie `qgen_session` (SameSite=Lax, Path=/, Max-Age 30 days, Secure on HTTPS,
+      sliding expiry refreshed at most once a minute). Only its SHA-256 is stored. There is no bearer token
+      and no CSRF token.
+    - Cross-site protection (same rules as the server-rendered app). Every method other than GET, HEAD and
+      OPTIONS is refused with 403 `cross_site` when `Sec-Fetch-Site: cross-site`, or when an `Origin` header is
+      present and its host differs from the `Host` header. JSON bodies must be sent as `application/json`
+      (415 otherwise), which forces a CORS preflight for any cross-site script; uploads use
+      `multipart/form-data`. No CORS headers are ever sent.
+    - Access. Every path under `/api` needs a session (401 `not_signed_in`) except `/api/auth/*`,
+      `/api/practice/*` and `/api/health`. Owner-only paths answer 403 `owner_only` to testers.
+    - Spaces. Lesson, job, item, scenario and task ids belong to one person's space. Another person's id is a
+      plain 404, never a 403.
+    - Errors. RFC 9457 problem details (`application/problem+json`). `detail` is a user-facing English
+      sentence that the frontend shows verbatim; `code` is the machine-readable kind; `field` names the
+      request field at fault when there is one.
+    - Lists. Every collection response is an object whose `items` member is the array, optionally with
+      sibling members that describe the collection. Lists are short and not paginated.
+    - Timestamps. ISO 8601 in UTC with milliseconds (`2026-12-05T08:30:00.123+00:00`); they sort as text.
+      The frontend formats them.
+    - Wording. Sentences that come from server logic (validation and limit messages, `stage_text`,
+      `busy_text`, `setup_name`, `types_label`, `how_read`, `key_spread`, verdicts, tags) are produced by
+      the backend. Static domain labels (check names, presets, question types, export formats, the nine
+      stages) come from `GET /api/meta` and `GET /api/how-it-works`, so there is one source for each.
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: /
+    description: Same origin as the web app.
+tags:
+  - name: system
+  - name: auth
+    description: Session, owner setup, invite sign-up, password reset. Public.
+  - name: account
+  - name: admin
+    description: Owner only.
+  - name: meta
+  - name: lessons
+  - name: jobs
+    description: A job is one question set, from the moment it is queued until it is done or failed.
+  - name: items
+    description: Stored questions. Ids are unique within a space, so no job id is needed in the path.
+  - name: scenarios
+  - name: tasks
+    description: In-memory worker tasks (read a PDF, index a lesson, rewrite or re-check one question or scenario). Lost on restart.
+  - name: practice
+    description: Public practice links.
+security:
+  - session: []
+
+paths:
+  /api/health:
+    get:
+      tags: [system]
+      operationId: getHealth
+      summary: Reports that the server is up.
+      security: []
+      responses:
+        "200":
+          description: The server answers.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+
+  # ------------------------------------------------------------------ auth
+  /api/auth/session:
+    get:
+      tags: [auth]
+      operationId: getSession
+      summary: Returns who is signed in on this browser, and the sign-in rules.
+      security: []
+      responses:
+        "200":
+          description: Session state. Signed-out browsers get `signed_in` false, not 401.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SessionState" }
+    post:
+      tags: [auth]
+      operationId: signIn
+      summary: Signs in with a username and password.
+      description: |
+        Every refusal (unknown name, wrong password, disabled account, lock after 5 failures within
+        15 minutes per name and per client) answers 400 `wrong_login` with the same sentence
+        "Wrong username or password." On success this browser's previous session ends and a new cookie is set.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SignIn" }
+      responses:
+        "201":
+          description: Signed in. `Set-Cookie` carries the new session.
+          headers:
+            Set-Cookie: { $ref: "#/components/headers/SetSessionCookie" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SignedIn" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+    delete:
+      tags: [auth]
+      operationId: signOut
+      summary: Signs this browser out.
+      description: Idempotent. Answers 204 with a cleared cookie whether or not a session existed.
+      security: []
+      responses:
+        "204":
+          description: Signed out.
+          headers:
+            Set-Cookie: { $ref: "#/components/headers/ClearSessionCookie" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /api/auth/setup:
+    get:
+      tags: [auth]
+      operationId: checkSetupCode
+      summary: Checks a one-time owner setup code.
+      description: The code is printed in the server log while no owner exists. Any unusable code answers 404 `invalid_link`.
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/Code"
+      responses:
+        "200":
+          description: The code works.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CodeCheck" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    post:
+      tags: [auth]
+      operationId: createOwner
+      summary: Creates the owner account and signs it in.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewAccount" }
+      responses:
+        "201":
+          description: Owner created and signed in.
+          headers:
+            Set-Cookie: { $ref: "#/components/headers/SetSessionCookie" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SignedIn" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+
+  /api/auth/signup:
+    get:
+      tags: [auth]
+      operationId: checkInviteCode
+      summary: Checks an invite code.
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/Code"
+      responses:
+        "200":
+          description: The invite works.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CodeCheck" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    post:
+      tags: [auth]
+      operationId: signUp
+      summary: Creates a tester account from an invite and signs it in.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewAccount" }
+      responses:
+        "201":
+          description: Tester created and signed in. The invite is used up.
+          headers:
+            Set-Cookie: { $ref: "#/components/headers/SetSessionCookie" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SignedIn" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+
+  /api/auth/reset:
+    get:
+      tags: [auth]
+      operationId: checkResetCode
+      summary: Checks a password-reset code and names its account.
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/Code"
+      responses:
+        "200":
+          description: The reset code works.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResetCodeCheck" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    post:
+      tags: [auth]
+      operationId: resetPassword
+      summary: Sets a new password from a reset code, ends every session of that account and signs this browser in.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PasswordReset" }
+      responses:
+        "200":
+          description: Password set and signed in.
+          headers:
+            Set-Cookie: { $ref: "#/components/headers/SetSessionCookie" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SignedIn" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+
+  # ------------------------------------------------------------------ account
+  /api/account:
+    get:
+      tags: [account]
+      operationId: getAccount
+      summary: Returns the signed-in account and how many browsers are signed in to it.
+      responses:
+        "200":
+          description: The account.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Account" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /api/account/password:
+    put:
+      tags: [account]
+      operationId: changePassword
+      summary: Changes the password and signs out every other browser.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PasswordChange" }
+      responses:
+        "204": { description: 'Changed. This browser stays signed in.' }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+
+  # ------------------------------------------------------------------ admin
+  /api/admin/users:
+    get:
+      tags: [admin]
+      operationId: listUsers
+      summary: Lists every account, owner first, with today's usage and lock state.
+      responses:
+        "200":
+          description: People.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminUserList" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /api/admin/users/{user_id}:
+    patch:
+      tags: [admin]
+      operationId: updateUser
+      summary: Disables or enables a tester.
+      description: 'Disabling signs the tester out at once and fails their queued jobs and tasks with "Stopped: the owner disabled this account."; running work finishes. The owner cannot be disabled (400).'
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UserPatch" }
+      responses:
+        "200":
+          description: The updated row.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminUser" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+
+  /api/admin/users/{user_id}/password-resets:
+    post:
+      tags: [admin]
+      operationId: createPasswordReset
+      summary: Makes a one-time reset link for a tester (works for 24 hours; the old password works until it is used).
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      responses:
+        "201":
+          description: The reset link. Nothing is emailed; the owner passes it on.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PendingReset" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/admin/users/{user_id}/lock:
+    delete:
+      tags: [admin]
+      operationId: unlockUser
+      summary: Clears the sign-in lock of an account (by name and by its last clients).
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      responses:
+        "200":
+          description: The updated row.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminUser" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/admin/password-resets:
+    get:
+      tags: [admin]
+      operationId: listPasswordResets
+      summary: Lists reset links that still work.
+      responses:
+        "200":
+          description: Waiting reset links.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PendingResetList" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /api/admin/invites:
+    get:
+      tags: [admin]
+      operationId: listInvites
+      summary: Lists invites, newest first.
+      responses:
+        "200":
+          description: Invites.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/InviteList" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+    post:
+      tags: [admin]
+      operationId: createInvite
+      summary: Makes an invite link that creates one tester account.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InviteCreate" }
+      responses:
+        "201":
+          description: The invite, with its link.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Invite" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+
+  /api/admin/invites/{invite_id}:
+    delete:
+      tags: [admin]
+      operationId: revokeInvite
+      summary: Revokes an unused invite. Used, expired or revoked invites are returned unchanged.
+      parameters:
+        - $ref: "#/components/parameters/InviteId"
+      responses:
+        "200":
+          description: The invite after the change.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Invite" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/admin/limits:
+    get:
+      tags: [admin]
+      operationId: listLimits
+      summary: Lists the tester limits read from the environment at start-up.
+      responses:
+        "200":
+          description: Limits table.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LimitList" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  # ------------------------------------------------------------------ meta
+  /api/meta:
+    get:
+      tags: [meta]
+      operationId: getMeta
+      summary: Returns composer choices, defaults, limits and display labels.
+      description: Static for the life of the process. The frontend caches it for the session.
+      responses:
+        "200":
+          description: Meta.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Meta" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /api/how-it-works:
+    get:
+      tags: [meta]
+      operationId: getHowItWorks
+      summary: Returns the nine pipeline stages and the where-to-tune hints for every check.
+      responses:
+        "200":
+          description: Static engineering content.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HowItWorks" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  # ------------------------------------------------------------------ lessons
+  /api/lessons:
+    get:
+      tags: [lessons]
+      operationId: listLessons
+      summary: Lists lessons newest first, PDFs still being read, sample languages and the upload limit.
+      responses:
+        "200":
+          description: Lessons.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LessonList" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    post:
+      tags: [lessons]
+      operationId: uploadLessons
+      summary: Adds one or more lesson files.
+      description: |
+        Each file gets its own outcome. A file over the size limit, an unsupported file, or a PDF over a
+        tester's OCR allowance is `skipped` with an `error` sentence; that is not an HTTP error. PDFs whose
+        pages need OCR come back `extracting` with an `extract_task` to watch. 400 only when no file was sent
+        or `ocr` is unknown.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [files]
+              properties:
+                files:
+                  type: array
+                  items: { type: string, format: binary }
+                ocr:
+                  $ref: "#/components/schemas/OcrMode"
+            encoding:
+              files: { contentType: application/octet-stream }
+      responses:
+        "200":
+          description: One outcome per file, in upload order.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UploadResult" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+
+  /api/lessons/samples:
+    post:
+      tags: [lessons]
+      operationId: addSampleLesson
+      summary: Adds the bundled sample lesson (photosynthesis) in Thai or English.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SampleRequest" }
+      responses:
+        "201":
+          description: The sample was added.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SampleResult" }
+        "200":
+          description: The sample was already in the library.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SampleResult" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+
+  /api/lessons/{lesson_id}:
+    get:
+      tags: [lessons]
+      operationId: getLesson
+      summary: Returns one lesson with its sections, how each PDF page was read and the sets made from it.
+      parameters:
+        - $ref: "#/components/parameters/LessonId"
+      responses:
+        "200":
+          description: The lesson.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LessonDetail" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [lessons]
+      operationId: deleteLesson
+      summary: Deletes a lesson, its sections and its vectors. Finished sets keep their questions without the link to the lesson.
+      parameters:
+        - $ref: "#/components/parameters/LessonId"
+      responses:
+        "204": { description: 'Deleted.' }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  # ------------------------------------------------------------------ jobs
+  /api/jobs:
+    get:
+      tags: [jobs]
+      operationId: listJobs
+      summary: Lists question sets, newest first.
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 100 }
+        - name: status
+          in: query
+          description: Keep only these statuses. Repeat the parameter for several.
+          style: form
+          explode: true
+          schema:
+            type: array
+            items: { $ref: "#/components/schemas/JobState" }
+      responses:
+        "200":
+          description: Set rows.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/JobList" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    post:
+      tags: [jobs]
+      operationId: createJob
+      summary: Queues a new question set from the composer's choices.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/JobCreate" }
+      responses:
+        "201":
+          description: Queued.
+          headers:
+            Location:
+              description: "`/api/jobs/{job_id}`"
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/JobCreated" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+
+  /api/jobs/{job_id}:
+    get:
+      tags: [jobs]
+      operationId: getJob
+      summary: Returns the live status of one set (the same document each SSE message carries).
+      parameters:
+        - $ref: "#/components/parameters/JobId"
+      responses:
+        "200":
+          description: Job status.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/JobStatus" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/jobs/{job_id}/events:
+    get:
+      tags: [jobs]
+      operationId: streamJobEvents
+      summary: Streams the job status as server-sent events until the set is done or failed and no reroll runs.
+      description: |
+        `text/event-stream`, header `X-Accel-Buffering: no`.
+        - First line `retry: 3000`.
+        - Unnamed events (`message`): `data:` is a compact `JobStatus` JSON document (UTF-8, not ASCII-escaped).
+          The first is sent at once; later ones only when the serialized document changes (checked every 1 s).
+        - A comment line `: still working` after 15 s without an event.
+        - `event: gone` with `data: {}` when the job disappears; the stream then ends.
+        - The stream ends when the status is `done` or `failed` and `reroll` is not running, after 600 s
+          (the browser reconnects after `retry`), or when the client disconnects.
+        The frontend closes the stream while the tab is hidden and falls back to polling `GET /api/jobs/{job_id}`.
+      parameters:
+        - $ref: "#/components/parameters/JobId"
+      x-sse-events:
+        message: { $ref: "#/components/schemas/JobStatus" }
+        gone: { type: object, maxProperties: 0 }
+      responses:
+        "200":
+          description: Event stream.
+          content:
+            text/event-stream:
+              schema: { type: string }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/jobs/{job_id}/view:
+    get:
+      tags: [jobs]
+      operationId: getSetView
+      summary: Returns everything the question-set page shows, for one filter.
+      parameters:
+        - $ref: "#/components/parameters/JobId"
+        - $ref: "#/components/parameters/Show"
+      responses:
+        "200":
+          description: Set view.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SetView" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/jobs/{job_id}/items:
+    get:
+      tags: [jobs]
+      operationId: listJobItems
+      summary: Lists the stored questions of a set as export records (the JSON export's item shape).
+      parameters:
+        - $ref: "#/components/parameters/JobId"
+        - name: include_deleted
+          in: query
+          schema: { type: boolean, default: false }
+      responses:
+        "200":
+          description: Items in set order; deleted ones last when included.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemRecordList" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/jobs/{job_id}/result:
+    get:
+      tags: [jobs]
+      operationId: getJobResult
+      summary: Returns the raw stored result (every call, prompt, reply, attempt and trace) as written by the pipeline.
+      description: Shape is `qgen.pipeline.JobResult.to_dict()` for lesson jobs and `qgen.rag.TopicResult.to_dict()` for topic jobs. Served for the inspector's "Full result as JSON" link and for debugging; the frontend never parses it.
+      parameters:
+        - $ref: "#/components/parameters/JobId"
+      responses:
+        "200":
+          description: Raw result.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RawResult" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/jobs/{job_id}/inspector:
+    get:
+      tags: [jobs]
+      operationId: getInspector
+      summary: Returns the per-set "How it works" data (summary, stages, checks, retrieval, calls, attempts, history).
+      parameters:
+        - $ref: "#/components/parameters/JobId"
+      responses:
+        "200":
+          description: Inspector data.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Inspector" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/jobs/{job_id}/exports/{format}:
+    get:
+      tags: [jobs]
+      operationId: exportJob
+      summary: Downloads the questions shown under a filter in one of seven formats.
+      description: |
+        GET because an export is a read of the set rendered in another format; it works as a plain
+        `<a download>` link. Not deleted items only, in set order, numbered as on the set page.
+        `Content-Disposition: attachment; filename="qgen-job-<id><suffix>"`.
+      parameters:
+        - $ref: "#/components/parameters/JobId"
+        - $ref: "#/components/parameters/ExportFormat"
+        - $ref: "#/components/parameters/Show"
+      responses:
+        "200":
+          description: The file.
+          headers:
+            Content-Disposition:
+              schema: { type: string }
+          content:
+            application/vnd.openxmlformats-officedocument.wordprocessingml.document:
+              schema: { type: string, format: binary }
+            text/csv:
+              schema: { type: string }
+            application/json:
+              schema: { $ref: "#/components/schemas/JsonExport" }
+            application/xml:
+              schema: { type: string }
+            text/plain:
+              schema: { type: string }
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: { type: string, format: binary }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/jobs/{job_id}/reroll:
+    get:
+      tags: [jobs]
+      operationId: getReroll
+      summary: Returns the reroll state of a set (null when none ran since the server started).
+      parameters:
+        - $ref: "#/components/parameters/JobId"
+      responses:
+        "200":
+          description: Reroll state.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RerollState" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    post:
+      tags: [jobs]
+      operationId: startReroll
+      summary: Rerolls failing questions until they pass (up to 20 tries each), or joins a running reroll.
+      description: |
+        Targets are questions that are not passed, not edited and not deleted, whose lesson is still in the
+        library, limited to `items` when given. 409 `conflict` when the set is not done ("Wait for the set
+        to finish before rerolling its questions.") or there is nothing to reroll.
+      parameters:
+        - $ref: "#/components/parameters/JobId"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RerollStart" }
+      responses:
+        "202":
+          description: Started or joined.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RerollState" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+    delete:
+      tags: [jobs]
+      operationId: stopReroll
+      summary: Stops the reroll. Queued tries are cancelled; the running try finishes first.
+      parameters:
+        - $ref: "#/components/parameters/JobId"
+      responses:
+        "200":
+          description: Reroll state after the stop request (`stopped` true, `running` true until the last try ends).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RerollState" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/jobs/{job_id}/share:
+    get:
+      tags: [practice]
+      operationId: getShare
+      summary: Returns the practice-link state of a set.
+      parameters:
+        - $ref: "#/components/parameters/JobId"
+      responses:
+        "200":
+          description: Share state.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Share" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [practice]
+      operationId: createShare
+      summary: Makes the set's practice link, or returns the working one. Idempotent.
+      parameters:
+        - $ref: "#/components/parameters/JobId"
+      responses:
+        "200":
+          description: Share state with the link.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Share" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+    delete:
+      tags: [practice]
+      operationId: revokeShare
+      summary: Stops the practice link at once.
+      parameters:
+        - $ref: "#/components/parameters/JobId"
+      responses:
+        "200":
+          description: Share state without a link.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Share" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/jobs/{job_id}/practice:
+    get:
+      tags: [practice]
+      operationId: previewPractice
+      summary: Returns what students see through the practice link, for the set's owner.
+      description: 404 "Nothing to practise" when the set is not done, has no questions or is not yours.
+      parameters:
+        - $ref: "#/components/parameters/JobId"
+      responses:
+        "200":
+          description: Practice payload with `preview` true.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Practice" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  # ------------------------------------------------------------------ items
+  /api/items/{item_id}:
+    get:
+      tags: [items]
+      operationId: getItem
+      summary: Returns one question with its set name, for the edit page.
+      parameters:
+        - $ref: "#/components/parameters/ItemId"
+      responses:
+        "200":
+          description: The question in context.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemContext" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [items]
+      operationId: editItem
+      summary: Saves a teacher's edit, keeps the generated original and queues a re-check.
+      description: |
+        Missing fields keep their current values. The question type and the number of options are fixed;
+        true/false options are fixed and the key is set with `answer_index` (0 true, 1 false) or `is_true`.
+        Validation sentences: "The question can't be empty.", "This question has four options.",
+        "Each of the four options needs text.", "The four options must all be different.",
+        "Tick at least one right answer.", "Leave at least one option wrong.", "Choose which option is the key.",
+        "Choose whether the statement is true or false.", "The rationale can't be empty." An unchanged item
+        queues nothing. An edit of a question whose lesson was deleted is stored without a re-check
+        (`task` null; the item's `stale_checks` is true).
+      parameters:
+        - $ref: "#/components/parameters/ItemId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ItemEdit" }
+      responses:
+        "200":
+          description: The saved item and its re-check task.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemActionResult" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+    delete:
+      tags: [items]
+      operationId: deleteItem
+      summary: Deletes a question softly; it can be restored.
+      parameters:
+        - $ref: "#/components/parameters/ItemId"
+      responses:
+        "200":
+          description: The item, now with `deleted` true.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemActionResult" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/items/{item_id}/restore:
+    post:
+      tags: [items]
+      operationId: restoreItem
+      summary: Restores a deleted question.
+      parameters:
+        - $ref: "#/components/parameters/ItemId"
+      responses:
+        "200":
+          description: The restored item.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemActionResult" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/items/{item_id}/revert:
+    post:
+      tags: [items]
+      operationId: revertItem
+      summary: Puts back the generated original with its original checks.
+      description: 409 "This question has no edits to undo." when the item is not edited.
+      parameters:
+        - $ref: "#/components/parameters/ItemId"
+      responses:
+        "200":
+          description: The reverted item.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemActionResult" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /api/items/{item_id}/keep:
+    put:
+      tags: [items]
+      operationId: keepItem
+      summary: Keeps a failing question anyway; it then counts as passed.
+      description: Adds the check `kept` with detail "Kept by the teacher; it had failed. <names>". 409 for a deleted, already kept or passing question.
+      parameters:
+        - $ref: "#/components/parameters/ItemId"
+      responses:
+        "200":
+          description: The kept item.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemActionResult" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+    delete:
+      tags: [items]
+      operationId: unkeepItem
+      summary: Undoes Keep anyway.
+      parameters:
+        - $ref: "#/components/parameters/ItemId"
+      responses:
+        "200":
+          description: The item, back to its checked state.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemActionResult" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  /api/items/{item_id}/regenerations:
+    post:
+      tags: [items]
+      operationId: regenerateItem
+      summary: Queues a new version of one question, written for the same slot and checked again.
+      description: 409 for a deleted question ("Restore the question before writing a new version of it.") or one whose lesson is gone.
+      parameters:
+        - $ref: "#/components/parameters/ItemId"
+      responses:
+        "202":
+          description: Queued; watch the task.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ItemActionResult" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  # ------------------------------------------------------------------ scenarios
+  /api/scenarios/{scenario_id}:
+    get:
+      tags: [scenarios]
+      operationId: getScenario
+      summary: Returns one scenario with its questions' numbers and stems, for the edit page.
+      parameters:
+        - $ref: "#/components/parameters/ScenarioId"
+      responses:
+        "200":
+          description: The scenario in context.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ScenarioContext" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [scenarios]
+      operationId: editScenario
+      summary: Saves a teacher's edit of a scenario and queues a re-check of it and its questions.
+      description: Validation sentences "The title can't be empty." and "The scenario can't be empty." CRLF becomes LF. An unchanged scenario queues nothing.
+      parameters:
+        - $ref: "#/components/parameters/ScenarioId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ScenarioEdit" }
+      responses:
+        "200":
+          description: The saved scenario and its re-check task.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ScenarioActionResult" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "415": { $ref: "#/components/responses/UnsupportedMediaType" }
+
+  /api/scenarios/{scenario_id}/regenerations:
+    post:
+      tags: [scenarios]
+      operationId: regenerateScenario
+      summary: Queues a rewrite of a scenario and all of its questions.
+      parameters:
+        - $ref: "#/components/parameters/ScenarioId"
+      responses:
+        "202":
+          description: Queued; watch the task.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ScenarioActionResult" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  # ------------------------------------------------------------------ tasks
+  /api/tasks:
+    get:
+      tags: [tasks]
+      operationId: listTasks
+      summary: Lists this space's worker tasks (kept for the last 200 finished ones).
+      parameters:
+        - name: active
+          in: query
+          description: true for queued or running only, false for finished only; omit for both.
+          schema: { type: boolean }
+        - name: kind
+          in: query
+          schema: { $ref: "#/components/schemas/TaskKind" }
+        - name: job_id
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Tasks, oldest first.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TaskList" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /api/tasks/{task_id}:
+    get:
+      tags: [tasks]
+      operationId: getTask
+      summary: Returns one task. Poll it with back-off (1.5 s, x1.35, at most 5 s; nothing while the tab is hidden).
+      parameters:
+        - $ref: "#/components/parameters/TaskId"
+      responses:
+        "200":
+          description: The task.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Task" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  # ------------------------------------------------------------------ practice (public)
+  /api/practice/{token}:
+    get:
+      tags: [practice]
+      operationId: getPractice
+      summary: Returns a shared set for practice, with its answers. No account needed.
+      description: |
+        Rate limited to 30 requests per 600 s per client (429 `rate_limited`, `Retry-After: 600`).
+        404 "This practice link doesn't work" when the token is unknown, revoked, too long, its owner is
+        disabled, or the set is not done or has no questions. Response header `X-Robots-Tag: noindex, nofollow`.
+        Answers ride in the payload on purpose: checking happens in the browser and the link is for practice only.
+      security: []
+      parameters:
+        - name: token
+          in: path
+          required: true
+          schema: { type: string, maxLength: 200 }
+      responses:
+        "200":
+          description: Practice payload.
+          headers:
+            X-Robots-Tag:
+              schema: { type: string, const: "noindex, nofollow" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Practice" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: qgen_session
+      description: HttpOnly, SameSite=Lax session cookie set by the auth endpoints.
+
+  headers:
+    SetSessionCookie:
+      description: "`qgen_session=<token>; HttpOnly; SameSite=Lax; Path=/; Max-Age=2592000` (+ `Secure` over HTTPS)."
+      schema: { type: string }
+    ClearSessionCookie:
+      description: "`qgen_session=; Max-Age=0; Path=/`"
+      schema: { type: string }
+    RetryAfter:
+      description: Seconds to wait before trying again.
+      schema: { type: integer }
+
+  parameters:
+    Code:
+      name: code
+      in: query
+      required: true
+      schema: { type: string, maxLength: 200 }
+    UserId:
+      name: user_id
+      in: path
+      required: true
+      schema: { type: integer }
+    InviteId:
+      name: invite_id
+      in: path
+      required: true
+      schema: { type: integer }
+    LessonId:
+      name: lesson_id
+      in: path
+      required: true
+      schema: { type: string }
+    JobId:
+      name: job_id
+      in: path
+      required: true
+      schema: { type: integer }
+    ItemId:
+      name: item_id
+      in: path
+      required: true
+      schema: { type: integer }
+    ScenarioId:
+      name: scenario_id
+      in: path
+      required: true
+      schema: { type: integer }
+    TaskId:
+      name: task_id
+      in: path
+      required: true
+      schema: { type: integer }
+    Show:
+      name: show
+      in: query
+      description: Filter. Unknown values fall back to `all`.
+      schema: { $ref: "#/components/schemas/ShowFilter" }
+    ExportFormat:
+      name: format
+      in: path
+      required: true
+      schema:
+        type: string
+        enum: [docx, csv, json, moodle, gift, kahoot, wayground]
+
+  responses:
+    BadRequest:
+      description: The request was understood but a value is not acceptable (`invalid_request`, `wrong_login`).
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    Unauthorized:
+      description: No session (`not_signed_in`). The frontend sends the browser to `/login?next=<path>`.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    Forbidden:
+      description: Owner only (`owner_only`) or refused as cross-site (`cross_site`).
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    NotFound:
+      description: Unknown id in this space, unusable link code (`invalid_link`), or unknown path (`not_found`).
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    Conflict:
+      description: The action does not fit the current state (`conflict`), e.g. the set is not finished.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    UnsupportedMediaType:
+      description: A JSON body was not sent as `application/json` (`unsupported_media_type`).
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    TooManyRequests:
+      description: A tester limit was reached (`limit_reached`) or a practice link was opened too often (`rate_limited`).
+      headers:
+        Retry-After: { $ref: "#/components/headers/RetryAfter" }
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+
+  schemas:
+    # ---------------------------------------------------------------- common
+    Problem:
+      type: object
+      description: RFC 9457 problem details with two extension members, `code` and `field`.
+      required: [type, title, status, detail, code]
+      properties:
+        type:
+          type: string
+          format: uri
+          description: "`urn:thai-qgen:problem:<code with dashes>`, e.g. `urn:thai-qgen:problem:limit-reached`."
+        title: { type: string, description: 'Short summary of the problem kind (stable per code).' }
+        status: { type: integer }
+        detail: { type: string, description: 'User-facing sentence, shown verbatim.' }
+        instance: { type: string, description: 'The request path.' }
+        code:
+          type: string
+          enum:
+            - invalid_request
+            - wrong_login
+            - invalid_link
+            - not_signed_in
+            - owner_only
+            - cross_site
+            - not_found
+            - conflict
+            - unsupported_media_type
+            - limit_reached
+            - rate_limited
+            - server_error
+        field: { type: [string, "null"], description: 'Request field at fault, when one is.' }
+        errors:
+          type: array
+          description: Every field error when several were found (schema validation).
+          items:
+            type: object
+            required: [field, detail]
+            properties:
+              field: { type: string }
+              detail: { type: string }
+
+    Timestamp:
+      type: string
+      format: date-time
+      description: ISO 8601, UTC, milliseconds.
+    NullableTimestamp:
+      type: [string, "null"]
+      format: date-time
+    Lang:
+      type: string
+      enum: [th, en]
+    NullableLang:
+      type: [string, "null"]
+      enum: [th, en, null]
+    Range:
+      type: object
+      required: [min, max, default]
+      properties:
+        min: { type: integer }
+        max: { type: integer }
+        default: { type: integer }
+    Choice:
+      type: object
+      required: [key, label]
+      properties:
+        key: { type: string }
+        label: { type: string }
+        hint: { type: [string, "null"] }
+    Health:
+      type: object
+      required: [status, version]
+      properties:
+        status: { type: string, const: ok }
+        version: { type: string }
+        inference: { $ref: "#/components/schemas/Inference" }
+
+    Inference:
+      type: object
+      description: >-
+        Where the models run and whether the server reaches them. The server asks the model
+        server for its model list (no generation); a model server that does not answer within a
+        few seconds is reported unreachable, and the rest of the API keeps working. `models` is
+        present only when the request carries the owner's session; other callers get the first
+        three fields.
+      required: [backend, reachable, round_trip_ms]
+      additionalProperties: false
+      properties:
+        backend:
+          type: string
+          enum: [local, remote]
+          description: local when the model server is on this machine, remote otherwise.
+        reachable: { type: boolean }
+        round_trip_ms:
+          type: [number, "null"]
+          description: How long the model list took, or null when the server did not answer.
+        models:
+          type: array
+          description: The model server's models. Listed only for a signed-in owner.
+          items:
+            type: object
+            required: [name, digest_match]
+            additionalProperties: false
+            properties:
+              name: { type: string }
+              digest_match:
+                type: [boolean, "null"]
+                description: >-
+                  Whether the model's digest matches the pinned one, or null when no digest is
+                  pinned.
+
+    # ---------------------------------------------------------------- auth and account
+    User:
+      type: object
+      required: [id, username, role, is_owner, created_at, last_seen_at, disabled_at]
+      properties:
+        id: { type: integer }
+        username: { type: string, pattern: "^[a-z0-9._-]{3,32}$" }
+        role: { type: string, enum: [owner, tester] }
+        is_owner: { type: boolean }
+        created_at: { $ref: "#/components/schemas/Timestamp" }
+        last_seen_at: { $ref: "#/components/schemas/NullableTimestamp" }
+        disabled_at: { $ref: "#/components/schemas/NullableTimestamp" }
+    SessionState:
+      type: object
+      required: [signed_in, user, setup_pending, lock_policy, rules]
+      properties:
+        signed_in: { type: boolean }
+        user:
+          anyOf:
+            - $ref: "#/components/schemas/User"
+            - type: "null"
+        setup_pending: { type: boolean, description: 'True while no owner exists (the login page says so).' }
+        max_upload_mb: { type: [number, "null"], description: 'Upload limit per file for this account (owner 50, tester from QGEN_TESTER_UPLOAD_MB); null when signed out.' }
+        lock_policy:
+          type: object
+          required: [max_failures, window_minutes, lock_minutes]
+          properties:
+            max_failures: { type: integer, examples: [5] }
+            window_minutes: { type: integer, examples: [15] }
+            lock_minutes: { type: integer, examples: [15] }
+        rules:
+          type: object
+          required: [username, password, privacy_note]
+          properties:
+            username: { type: string, examples: ["3 to 32 characters: letters a-z, digits, dot, dash or underscore."] }
+            password: { type: string, examples: ["At least 10 characters. A few unrelated words make a good one."] }
+            privacy_note: { type: string }
+    SignIn:
+      type: object
+      additionalProperties: false
+      required: [username, password]
+      properties:
+        username: { type: string, maxLength: 64 }
+        password: { type: string, maxLength: 512 }
+    SignedIn:
+      type: object
+      required: [user]
+      properties:
+        user: { $ref: "#/components/schemas/User" }
+    CodeCheck:
+      type: object
+      required: [valid]
+      properties:
+        valid: { type: boolean, const: true }
+    ResetCodeCheck:
+      type: object
+      required: [valid, username]
+      properties:
+        valid: { type: boolean, const: true }
+        username: { type: string }
+    NewAccount:
+      type: object
+      additionalProperties: false
+      required: [code, username, password, confirm]
+      properties:
+        code: { type: string, maxLength: 200 }
+        username: { type: string, maxLength: 64 }
+        password: { type: string, maxLength: 512 }
+        confirm: { type: string, maxLength: 512 }
+    PasswordReset:
+      type: object
+      additionalProperties: false
+      required: [code, password, confirm]
+      properties:
+        code: { type: string, maxLength: 200 }
+        password: { type: string, maxLength: 512 }
+        confirm: { type: string, maxLength: 512 }
+    Account:
+      type: object
+      required: [user, sessions, privacy_note]
+      properties:
+        user: { $ref: "#/components/schemas/User" }
+        sessions: { type: integer, description: 'Browsers signed in to this account.' }
+        privacy_note: { type: [string, "null"], description: 'Shown to testers only.' }
+    PasswordChange:
+      type: object
+      additionalProperties: false
+      required: [current, password, confirm]
+      properties:
+        current: { type: string, maxLength: 512 }
+        password: { type: string, maxLength: 512 }
+        confirm: { type: string, maxLength: 512 }
+
+    # ---------------------------------------------------------------- admin
+    AdminUser:
+      type: object
+      required: [user, lessons, jobs_today, ocr_today, locked_until, status, reset]
+      properties:
+        user: { $ref: "#/components/schemas/User" }
+        lessons: { type: [integer, "null"], description: 'Lessons in their space (null if the space cannot be opened).' }
+        jobs_today: { type: integer }
+        ocr_today: { type: integer }
+        locked_until: { $ref: "#/components/schemas/NullableTimestamp" }
+        status: { type: string, enum: [owner, disabled, locked, active] }
+        reset:
+          anyOf:
+            - $ref: "#/components/schemas/PendingReset"
+            - type: "null"
+    AdminUserList:
+      type: object
+      required: [items, now, base_url]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/AdminUser" }
+        now: { $ref: "#/components/schemas/Timestamp" }
+        base_url: { type: string, description: 'Public base used for links (QGEN_PUBLIC_URL or the request''s scheme and host).' }
+    UserPatch:
+      type: object
+      additionalProperties: false
+      required: [disabled]
+      properties:
+        disabled: { type: boolean }
+    PendingReset:
+      type: object
+      required: [user_id, username, created_at, expires_at, link]
+      properties:
+        user_id: { type: integer }
+        username: { type: string }
+        created_at: { $ref: "#/components/schemas/Timestamp" }
+        expires_at: { $ref: "#/components/schemas/Timestamp" }
+        link: { type: string, description: "`<base>/reset?code=<code>`" }
+    PendingResetList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/PendingReset" }
+    Invite:
+      type: object
+      required: [id, note, status, created_at, expires_at, used_at, used_by, revoked_at, link]
+      properties:
+        id: { type: integer }
+        note: { type: [string, "null"] }
+        status: { type: string, enum: [unused, used, expired, revoked] }
+        created_at: { $ref: "#/components/schemas/Timestamp" }
+        expires_at: { $ref: "#/components/schemas/Timestamp" }
+        used_at: { $ref: "#/components/schemas/NullableTimestamp" }
+        used_by: { type: [string, "null"], description: 'Username of the account it made.' }
+        revoked_at: { $ref: "#/components/schemas/NullableTimestamp" }
+        link: { type: [string, "null"], description: "`<base>/signup?code=<code>` while unused, else null." }
+    InviteCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        note: { type: [string, "null"], maxLength: 200 }
+        days: { type: integer, minimum: 1, maximum: 30, default: 7 }
+    InviteList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Invite" }
+    LimitRow:
+      type: object
+      required: [key, label, value, display, variable]
+      properties:
+        key: { type: string, enum: [upload_mb, ocr_pages_per_upload, ocr_pages_per_day, ocr_files, active_jobs, jobs_per_day] }
+        label: { type: string, examples: ["Upload size, per file"] }
+        value: { type: number }
+        display: { type: string, examples: ["25 MB"] }
+        variable: { type: string, examples: [QGEN_TESTER_UPLOAD_MB] }
+    LimitList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/LimitRow" }
+
+    # ---------------------------------------------------------------- meta
+    Preset:
+      type: object
+      required: [key, label, name, hint, generator, style, full_prompt]
+      properties:
+        key: { type: string, enum: [typhoon-full, sft-short, qwen-full] }
+        label: { type: string, examples: ["Typhoon 4B, full prompt"] }
+        name: { type: string, examples: ["Typhoon, full prompt"] }
+        hint: { type: string }
+        generator: { type: string, examples: [typhoon] }
+        style: { type: string, enum: [full, short] }
+        full_prompt: { type: boolean, description: 'Scenario sets and a chosen question language need it.' }
+    ExportFormatInfo:
+      type: object
+      required: [key, label, hint, media_type, suffix]
+      properties:
+        key: { type: string, enum: [docx, csv, json, moodle, gift, kahoot, wayground] }
+        label: { type: string, examples: ["Word document"] }
+        hint: { type: string }
+        media_type: { type: string }
+        suffix: { type: string, examples: [".docx", "-moodle.xml"] }
+    ToneLabel:
+      type: object
+      required: [key, label, tone]
+      properties:
+        key: { type: string }
+        label: { type: string }
+        tone: { type: string, enum: [ok, warn, bad, busy, plain] }
+    Meta:
+      type: object
+      required:
+        - app
+        - presets
+        - default_preset
+        - verifier
+        - embedder
+        - modes
+        - question_types
+        - default_type
+        - default_mix
+        - type_words
+        - n_items
+        - seconds_per_item
+        - repair_rounds
+        - seed_min
+        - options
+        - question_styles
+        - scenario_sources
+        - scenarios
+        - per_scenario
+        - question_languages
+        - toggles
+        - lesson_filter_min
+        - upload_accept
+        - ocr_choices
+        - default_ocr
+        - default_ocr_model
+        - languages
+        - check_labels
+        - check_order
+        - scenario_check_order
+        - hard_checks
+        - verdicts
+        - form_names
+        - filter_labels
+        - export_formats
+        - job_statuses
+        - reroll_max_tries
+        - chunking
+        - failed_task_show_s
+      properties:
+        app:
+          type: object
+          required: [name, version]
+          properties:
+            name: { type: string, const: Thai-QGen }
+            version: { type: string }
+        presets:
+          type: array
+          items: { $ref: "#/components/schemas/Preset" }
+        default_preset: { type: string, examples: [typhoon-full] }
+        verifier: { type: string, examples: [typhoon] }
+        embedder: { type: string, examples: [bge-m3] }
+        modes:
+          type: array
+          description: "lesson: The whole lesson; topic: A topic."
+          items: { $ref: "#/components/schemas/Choice" }
+        question_types:
+          type: array
+          description: single, multi, true_false, mixed with their names and hints.
+          items: { $ref: "#/components/schemas/Choice" }
+        default_type: { type: string, examples: [single] }
+        default_mix:
+          type: object
+          description: Percent shares used when the type is mixed; they need not add up to 100.
+          properties:
+            single: { type: integer, examples: [50] }
+            multi: { type: integer, examples: [25] }
+            true_false: { type: integer, examples: [25] }
+        type_words:
+          type: object
+          description: Words used in item tags ("Select all", "True or false").
+          additionalProperties: { type: string }
+        n_items: { $ref: "#/components/schemas/Range" }
+        seconds_per_item: { type: integer, examples: [15] }
+        repair_rounds: { $ref: "#/components/schemas/Range" }
+        seed_min: { type: integer, examples: [0] }
+        options:
+          type: object
+          required: [min, max, default, limits]
+          properties:
+            min: { type: integer }
+            max: { type: integer }
+            default: { type: integer }
+            limits:
+              type: object
+              description: "Option counts per type: single [2,6], multi [3,6], true_false [2,2]."
+              additionalProperties:
+                type: array
+                items: { type: integer }
+                minItems: 2
+                maxItems: 2
+        question_styles:
+          type: array
+          items: { $ref: "#/components/schemas/Choice" }
+        scenario_sources:
+          type: array
+          items: { $ref: "#/components/schemas/Choice" }
+        scenarios: { $ref: "#/components/schemas/Range" }
+        per_scenario: { $ref: "#/components/schemas/Range" }
+        question_languages:
+          type: array
+          description: "Keys \"\" (same as the lesson), th, en."
+          items: { $ref: "#/components/schemas/Choice" }
+        toggles:
+          type: object
+          required: [avoid_repeats, forms, verifier]
+          properties:
+            avoid_repeats: { type: boolean }
+            forms: { type: boolean }
+            verifier: { type: boolean }
+        lesson_filter_min: { type: integer, examples: [8] }
+        upload_accept:
+          type: array
+          items: { type: string }
+          examples: [[".pdf", ".docx", ".txt", ".md", ".html", ".htm", ".json"]]
+        ocr_choices:
+          type: array
+          items: { $ref: "#/components/schemas/Choice" }
+        default_ocr: { $ref: "#/components/schemas/OcrMode" }
+        default_ocr_model: { type: string, examples: [scb10x/typhoon-ocr1.5-3b] }
+        languages:
+          type: object
+          description: "th: Thai, en: English."
+          additionalProperties: { type: string }
+        check_labels:
+          type: object
+          description: Check name to words, e.g. evidence "Source sentence is in the lesson". Unknown names show raw.
+          additionalProperties: { type: string }
+        check_order:
+          type: array
+          items: { type: string }
+        scenario_check_order:
+          type: array
+          items: { type: string }
+        hard_checks:
+          type: array
+          items: { type: string }
+          examples: [[evidence, language, banned_option]]
+        verdicts:
+          type: array
+          description: passed "Passed" ok, review "Needs review" warn, failed "Failed" bad.
+          items: { $ref: "#/components/schemas/ToneLabel" }
+        form_names:
+          type: object
+          additionalProperties: { type: string }
+        filter_labels:
+          type: object
+          description: all "All", passed "Passed", failed "Needs review".
+          additionalProperties: { type: string }
+        export_formats:
+          type: array
+          items: { $ref: "#/components/schemas/ExportFormatInfo" }
+        job_statuses:
+          type: array
+          description: queued "Waiting" busy, running "Running" busy, done "Done" ok, failed "Failed" bad.
+          items: { $ref: "#/components/schemas/ToneLabel" }
+        reroll_max_tries: { type: integer, examples: [20] }
+        chunking:
+          type: object
+          required: [max_tokens, min_tokens]
+          properties:
+            max_tokens: { type: integer, examples: [1200] }
+            min_tokens: { type: integer, examples: [300] }
+        failed_task_show_s: { type: integer, examples: [600] }
+
+    PlanStage:
+      type: object
+      required: [number, name, measured_by, if_wrong, if_slow]
+      properties:
+        number: { type: integer, minimum: 1, maximum: 9 }
+        name: { type: string, examples: ["Check + repair"] }
+        measured_by: { type: string }
+        if_wrong: { type: string }
+        if_slow: { type: string }
+    TuneHint:
+      type: object
+      required: [stages, cause, knobs, levers]
+      properties:
+        stages:
+          type: array
+          items: { type: integer }
+        cause: { type: string }
+        knobs:
+          type: array
+          description: Qualified constant names, e.g. qgen.checks.EVIDENCE_MIN_SCORE.
+          items: { type: string }
+        levers: { type: [string, "null"] }
+    HowItWorks:
+      type: object
+      required: [plan_stages, trace_stages, where_to_tune]
+      properties:
+        plan_stages:
+          type: array
+          items: { $ref: "#/components/schemas/PlanStage" }
+        trace_stages:
+          type: object
+          description: Trace stage name to plan row (extract 1, normalize 2, chunk 3, retrieve 5, plan 6, generate 7, check 8, merge 8; repair-N maps to 8).
+          additionalProperties: { type: integer }
+        where_to_tune:
+          type: object
+          description: Check name (plus no_item and verifier_unusable) to its hint.
+          additionalProperties: { $ref: "#/components/schemas/TuneHint" }
+
+    # ---------------------------------------------------------------- tasks
+    TaskKind:
+      type: string
+      enum: [extract, index, regenerate, recheck, scenario-regenerate, scenario-recheck]
+    Task:
+      type: object
+      required: [id, kind, target, job_id, status, message, error, result, created_at, started_at, finished_at, progress, reroll, active]
+      properties:
+        id: { type: integer }
+        kind: { $ref: "#/components/schemas/TaskKind" }
+        target: { type: string, description: 'File name (extract), lesson id (index), item id (regenerate, recheck) or scenario id.' }
+        job_id: { type: [integer, "null"] }
+        status: { type: string, enum: [queued, running, done, failed, cancelled] }
+        message: { type: string, examples: ["waiting for the worker"] }
+        error: { type: [string, "null"], description: "`<ExceptionType>: <message>` when failed." }
+        result:
+          type: [object, "null"]
+          description: |
+            extract: lesson_id, status (added|exists), title, lang, n_chunks, chars, pages, ocr_pages,
+            empty_pages, ocr_seconds, ocr_model, warnings, index_task.
+            index: embedded, kept, model, embed_s.
+            regenerate and recheck: changed, passed, errors, seconds.
+            scenario-*: kind, scenario_id, job_id, changed, scenario_passed, questions, passed, status, errors, seconds, stored_items.
+        created_at: { $ref: "#/components/schemas/Timestamp" }
+        started_at: { $ref: "#/components/schemas/NullableTimestamp" }
+        finished_at: { $ref: "#/components/schemas/NullableTimestamp" }
+        progress: { type: [number, "null"], minimum: 0, maximum: 1, description: 'Extract tasks only.' }
+        reroll: { type: boolean, description: 'True for a reroll try.' }
+        active: { type: boolean, description: 'Queued or running.' }
+    TaskList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Task" }
+
+    # ---------------------------------------------------------------- lessons
+    OcrMode:
+      type: string
+      enum: [auto, always, never]
+      default: auto
+    LessonSummary:
+      type: object
+      required: [id, title, lang, source, sha256, chars, n_chunks, chunk_max_tokens, chunk_min_tokens, created_at, how_read, facts, extraction_summary]
+      properties:
+        id: { type: string }
+        title: { type: [string, "null"] }
+        lang: { $ref: "#/components/schemas/Lang" }
+        source: { type: [string, "null"], description: 'Original file name.' }
+        sha256: { type: string }
+        chars: { type: integer }
+        n_chunks: { type: integer }
+        chunk_max_tokens: { type: integer }
+        chunk_min_tokens: { type: integer }
+        created_at: { $ref: "#/components/schemas/Timestamp" }
+        how_read: { type: string, examples: ["PDF, 3 of 12 slides by OCR", "Word file"] }
+        facts: { type: string, examples: ["Thai · 4,304 characters · 5 sections"] }
+        extraction_summary:
+          type: [object, "null"]
+          properties:
+            pages: { type: integer }
+            slides: { type: boolean }
+            ocr_pages: { type: integer }
+    LessonList:
+      type: object
+      required: [items, extracting, samples, max_upload_mb]
+      properties:
+        items:
+          type: array
+          description: Newest first.
+          items: { $ref: "#/components/schemas/LessonSummary" }
+        extracting:
+          type: array
+          description: Every active extract task, plus the last 5 finished (failed ones only within 600 s), oldest first.
+          items: { $ref: "#/components/schemas/Task" }
+        samples:
+          type: array
+          description: Languages whose sample lesson ships with the app.
+          items: { $ref: "#/components/schemas/Lang" }
+        max_upload_mb: { type: number }
+    UploadedLesson:
+      type: object
+      required: [id, title, lang, n_chunks, chars, source]
+      properties:
+        id: { type: string }
+        title: { type: [string, "null"] }
+        lang: { $ref: "#/components/schemas/Lang" }
+        n_chunks: { type: integer }
+        chars: { type: integer }
+        source: { type: [string, "null"] }
+    UploadOutcome:
+      type: object
+      required: [file, status, error, warnings, lesson, index_task, extract_task, ocr_pages]
+      properties:
+        file: { type: string }
+        status: { type: string, enum: [added, exists, extracting, skipped] }
+        error: { type: [string, "null"] }
+        warnings:
+          type: array
+          items: { type: string }
+        lesson:
+          anyOf:
+            - $ref: "#/components/schemas/UploadedLesson"
+            - type: "null"
+        index_task: { type: [integer, "null"] }
+        extract_task: { type: [integer, "null"] }
+        ocr_pages: { type: [integer, "null"], description: 'Pages queued for OCR (extracting only).' }
+    UploadResult:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/UploadOutcome" }
+    SampleRequest:
+      type: object
+      additionalProperties: false
+      required: [lang]
+      properties:
+        lang: { $ref: "#/components/schemas/Lang" }
+    SampleResult:
+      type: object
+      required: [outcome, lesson_id]
+      properties:
+        outcome: { $ref: "#/components/schemas/UploadOutcome" }
+        lesson_id: { type: string }
+    Chunk:
+      type: object
+      required: [id, index, start, end, heading, n_tokens, chars, text]
+      properties:
+        id: { type: string, description: "`<lesson_id>#<index>`" }
+        index: { type: integer }
+        start: { type: integer, description: 'Character offset in the normalized lesson text (half-open).' }
+        end: { type: integer }
+        heading: { type: [string, "null"] }
+        n_tokens: { type: integer }
+        chars: { type: integer }
+        text: { type: string }
+    PageInfo:
+      type: object
+      properties:
+        number: { type: integer }
+        method: { type: string, enum: [text, ocr, empty] }
+        chars: { type: integer }
+        text_chars: { type: integer }
+        image_share: { type: [number, "null"] }
+        needs_ocr: { type: boolean }
+        ocr_seconds: { type: [number, "null"] }
+        ocr_chars: { type: [integer, "null"] }
+        model: { type: [string, "null"] }
+        error: { type: [string, "null"] }
+        cut_off: { type: boolean }
+    Extraction:
+      type: object
+      description: How a PDF was read. Other formats store format, source and seconds only.
+      properties:
+        format: { type: string }
+        source: { type: [string, "null"] }
+        seconds: { type: [number, "null"] }
+        chars: { type: integer }
+        pages: { type: integer }
+        slides: { type: boolean }
+        ocr: { $ref: "#/components/schemas/OcrMode" }
+        text_pages: { type: integer }
+        ocr_pages: { type: integer }
+        empty_pages: { type: integer }
+        ocr_candidates:
+          type: array
+          items: { type: integer }
+        ocr_cut_off: { type: integer }
+        ocr_seconds: { type: [number, "null"] }
+        ocr_model: { type: [string, "null"] }
+        repairs:
+          type: object
+          additionalProperties: { type: integer }
+        warnings:
+          type: array
+          items: { type: string }
+        page_info:
+          type: array
+          items: { $ref: "#/components/schemas/PageInfo" }
+    LessonDetail:
+      type: object
+      required: [lesson, chunks, indexed_chunks, embedder, index_task, index_line, extraction, extraction_line, sets]
+      properties:
+        lesson: { $ref: "#/components/schemas/LessonSummary" }
+        chunks:
+          type: array
+          items: { $ref: "#/components/schemas/Chunk" }
+        indexed_chunks: { type: [integer, "null"], description: 'Sections in the vector index; null without an index.' }
+        embedder: { type: string, examples: [bge-m3] }
+        index_task:
+          anyOf:
+            - $ref: "#/components/schemas/Task"
+            - type: "null"
+        index_line: { type: [string, "null"], examples: ["Topic search: 5 of 5 sections indexed with bge-m3."] }
+        extraction:
+          anyOf:
+            - $ref: "#/components/schemas/Extraction"
+            - type: "null"
+        extraction_line: { type: [string, "null"], examples: ["12 pages of slides: 9 from the text layer, 3 by OCR, 0 empty; OCR with scb10x/typhoon-ocr1.5-3b took 19 s (OCR: auto)"] }
+        sets:
+          type: array
+          description: Question sets made from this lesson, newest first.
+          items: { $ref: "#/components/schemas/JobRow" }
+
+    # ---------------------------------------------------------------- jobs
+    JobState:
+      type: string
+      enum: [queued, running, done, failed]
+    ShowFilter:
+      type: string
+      enum: [all, passed, failed]
+      default: all
+    QuestionType:
+      type: string
+      enum: [single, multi, true_false]
+    JobCreate:
+      type: object
+      additionalProperties: false
+      description: |
+        The composer's choices. Missing fields take the defaults in `GET /api/meta`. Validation sentences
+        (400, `field` set): "Choose a lesson from the library.", "Unknown lesson(s): a, b.",
+        "Number of items must be between 1 and 50.", "Seed must be 0 or more.",
+        "Repair rounds must be between 0 and 10.", "Unknown model setup '<key>'.",
+        "Give at least one question type a share above 0.", "<Type> questions take <low> to <high> options.",
+        "Questions in a chosen language need a model with the full prompt: ...",
+        "Scenario sets are made from one whole lesson. Choose The whole lesson.",
+        "<n> scenarios of <p> questions make <n*p>; a set holds at most 50." and the other
+        validation messages of `qgen_api.presets`. A tester limit answers 429 `limit_reached` with its
+        full sentence.
+      required: [mode]
+      properties:
+        mode: { type: string, enum: [lesson, topic] }
+        lesson_id: { type: [string, "null"], description: 'Lesson mode.' }
+        topic: { type: [string, "null"], description: 'Topic mode; blank covers the chosen lessons whole.' }
+        lesson_ids:
+          type: [array, "null"]
+          description: Topic mode; empty or null means every lesson.
+          items: { type: string }
+        n_items: { type: integer, minimum: 1, maximum: 50, default: 5 }
+        preset: { type: string, enum: [typhoon-full, sft-short, qwen-full], default: typhoon-full }
+        verifier: { type: boolean, default: true }
+        seed: { type: integer, minimum: 0, default: 0 }
+        repair_rounds: { type: integer, minimum: 0, maximum: 10, default: 1 }
+        qtype: { type: string, enum: [single, multi, true_false, mixed], default: single }
+        mix_single: { type: number, minimum: 0, default: 50 }
+        mix_multi: { type: number, minimum: 0, default: 25 }
+        mix_true_false: { type: number, minimum: 0, default: 25 }
+        types:
+          description: Alternative to qtype and mix_* for scripts. A list of types, or a map of type to share.
+          anyOf:
+            - type: array
+              items: { $ref: "#/components/schemas/QuestionType" }
+            - type: object
+              additionalProperties: { type: number, minimum: 0 }
+            - type: "null"
+        n_options: { type: integer, minimum: 2, maximum: 6, default: 4 }
+        forms: { type: boolean, default: true }
+        avoid_repeats: { type: boolean, default: true }
+        question_style: { type: string, enum: [standalone, scenario], default: standalone }
+        n_scenarios: { type: integer, minimum: 1, maximum: 10, default: 2 }
+        per_scenario: { type: integer, minimum: 2, maximum: 6, default: 3 }
+        scenario_source: { type: string, enum: [new, lesson], default: new }
+        question_lang: { type: string, enum: ["", th, en], default: "" }
+    JobCreated:
+      type: object
+      required: [job_id, kind, request]
+      properties:
+        job_id: { type: integer }
+        kind: { type: string, enum: [lesson, topic] }
+        request: { type: object, description: 'The stored job request.' }
+    JobRow:
+      type: object
+      description: One row of the set list, the sidebar's Recent list and the How it works list.
+      required: [id, kind, status, progress, title, name, lang, n_items, n_passed, n_asked, setup_name, setup, created_at, finished_at]
+      properties:
+        id: { type: integer }
+        kind: { type: string, enum: [lesson, topic] }
+        status: { $ref: "#/components/schemas/JobState" }
+        progress: { type: number, minimum: 0, maximum: 1 }
+        title: { type: string, examples: ["Whole lesson: Photosynthesis (en-photosynthesis)", "Topic: light reactions"] }
+        name: { type: string, description: 'Lesson title, topic text, or "Whole lessons" for a blank topic.' }
+        lang: { $ref: "#/components/schemas/NullableLang" }
+        n_items: { type: integer, description: 'Stored questions not deleted.' }
+        n_passed: { type: integer }
+        n_asked: { type: integer, description: 'Questions asked for.' }
+        setup_name: { type: string, examples: ["Typhoon, full prompt", "Qwen baseline · no answer check"] }
+        setup: { type: string, examples: ["Typhoon 4B, full prompt; verifier typhoon"] }
+        created_at: { $ref: "#/components/schemas/Timestamp" }
+        finished_at: { $ref: "#/components/schemas/NullableTimestamp" }
+    JobList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/JobRow" }
+    Reroll:
+      type: object
+      required: [running, stopped, try, targets, failing, passed, cap, items, busy, started_at]
+      properties:
+        running: { type: boolean }
+        stopped: { type: boolean }
+        try: { type: integer, description: 'Highest try count among targets still left.' }
+        targets: { type: integer }
+        failing: { type: integer }
+        passed: { type: integer }
+        cap: { type: integer, examples: [20] }
+        items:
+          type: object
+          description: Item id (as a string key) to tries so far.
+          additionalProperties: { type: integer }
+        busy:
+          type: array
+          description: Item ids with a try queued or running.
+          items: { type: integer }
+        started_at: { $ref: "#/components/schemas/Timestamp" }
+    RerollStart:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          description: Only these items; omit for every eligible failing item.
+          items: { type: integer }
+    RerollState:
+      type: object
+      required: [reroll]
+      properties:
+        reroll:
+          anyOf:
+            - $ref: "#/components/schemas/Reroll"
+            - type: "null"
+    JobStatus:
+      type: object
+      description: Live status. Field order and content are deterministic (the SSE stream compares serialized text).
+      required: [id, kind, status, progress, message, stage_text, created_at, started_at, finished_at, updated_at, error, request, setup, items, passed, summary, seconds, tasks, worker, busy_text, reroll]
+      properties:
+        id: { type: integer }
+        kind: { type: string, enum: [lesson, topic] }
+        status: { $ref: "#/components/schemas/JobState" }
+        progress: { type: number, minimum: 0, maximum: 1 }
+        message: { type: string, description: "Raw pipeline message, `<stage>: <detail>`." }
+        stage_text: { type: [string, "null"], description: 'Words for the running stage, e.g. "Checking question 3 of 6". Null unless running.' }
+        created_at: { $ref: "#/components/schemas/Timestamp" }
+        started_at: { $ref: "#/components/schemas/NullableTimestamp" }
+        finished_at: { $ref: "#/components/schemas/NullableTimestamp" }
+        updated_at: { $ref: "#/components/schemas/Timestamp" }
+        error: { type: [string, "null"] }
+        request: { type: object }
+        setup: { type: string }
+        items: { type: integer, description: 'Stored questions not deleted.' }
+        passed: { type: integer }
+        summary: { type: [object, "null"], description: "`result.summary` once done." }
+        seconds: { type: [number, "null"] }
+        tasks:
+          type: array
+          description: Active tasks on this set's questions and scenarios.
+          items: { $ref: "#/components/schemas/Task" }
+        worker: { type: [string, "null"], description: "Raw busy marker, e.g. \"job 3\" or \"elsewhere\"." }
+        busy_text: { type: [string, "null"], description: "Words for what the worker is doing, e.g. \"question set 3\", \"someone else's work\"." }
+        reroll:
+          anyOf:
+            - $ref: "#/components/schemas/Reroll"
+            - type: "null"
+
+    Check:
+      type: object
+      required: [name, passed, severity, detail, score]
+      properties:
+        name: { type: string }
+        passed: { type: boolean }
+        severity: { type: string, enum: [reject, warn] }
+        detail: { type: [string, "null"] }
+        score: { type: [number, "null"] }
+    ItemRecord:
+      type: object
+      description: The export record of one question (JSON and CSV exports use the same fields).
+      required: [number, item_id, type, form, stem, options, answer, answers, answer_index, answer_indices, key, keys, rationale, bloom, difficulty, evidence, source_sentence, page, lesson_id, chunk_id, passed, failed_checks, warnings, edited, checks]
+      properties:
+        number: { type: integer, description: '1-based among non-deleted questions in set order; deleted ones continue after.' }
+        item_id: { type: integer }
+        type: { $ref: "#/components/schemas/QuestionType" }
+        form: { type: [string, "null"] }
+        stem: { type: string }
+        options:
+          type: array
+          minItems: 2
+          maxItems: 6
+          items: { type: string }
+        answer: { type: string, examples: ["A, C"] }
+        answers:
+          type: array
+          items: { type: string }
+        answer_index: { type: [integer, "null"], description: 'Null for select-all questions.' }
+        answer_indices:
+          type: array
+          items: { type: integer }
+        key: { type: string, description: 'Key texts joined with "; ".' }
+        keys:
+          type: array
+          items: { type: string }
+        rationale: { type: string }
+        bloom: { type: string, enum: [remember, understand, apply, analyze, evaluate, create] }
+        difficulty: { type: string, enum: [easy, medium, hard] }
+        evidence: { type: string, description: 'The model''s evidence quote.' }
+        source_sentence: { type: [string, "null"], description: 'The located lesson sentence.' }
+        page: { type: [integer, "null"], description: 'Slide number for slide decks.' }
+        lesson_id: { type: [string, "null"] }
+        chunk_id: { type: [string, "null"] }
+        passed: { type: boolean }
+        failed_checks:
+          type: array
+          items: { type: string }
+        warnings:
+          type: array
+          items: { type: string }
+        edited: { type: boolean }
+        checks:
+          type: array
+          items: { $ref: "#/components/schemas/Check" }
+        scenario_id: { type: [integer, "null"] }
+        scenario_title: { type: [string, "null"] }
+        scenario_text: { type: [string, "null"] }
+    ItemRecordWithDeleted:
+      allOf:
+        - $ref: "#/components/schemas/ItemRecord"
+        - type: object
+          required: [deleted]
+          properties:
+            deleted: { type: boolean }
+    ItemRecordList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/ItemRecordWithDeleted" }
+    ItemOriginal:
+      type: object
+      required: [stem, options, answer_indices, rationale]
+      properties:
+        stem: { type: string }
+        options:
+          type: array
+          items: { type: string }
+        answer_indices:
+          type: array
+          items: { type: integer }
+        rationale: { type: string }
+    ItemActions:
+      type: object
+      description: Which card actions apply now (all false while a task runs on the item).
+      required: [edit, regenerate, delete, restore, revert, keep, unkeep, reroll]
+      properties:
+        edit: { type: boolean }
+        regenerate: { type: boolean }
+        delete: { type: boolean }
+        restore: { type: boolean }
+        revert: { type: boolean }
+        keep: { type: boolean }
+        unkeep: { type: boolean }
+        reroll: { type: boolean }
+    Item:
+      description: One question as the set page shows it.
+      allOf:
+        - $ref: "#/components/schemas/ItemRecord"
+        - type: object
+          required: [job_id, deleted, verdict, kept, lang, tags, heading, chunk_index, chunk_text, chunk_start, highlight, evidence_found, stale_checks, original, evidence_scenario, task, actions]
+          properties:
+            job_id: { type: integer }
+            deleted: { type: boolean }
+            verdict: { type: string, enum: [passed, review, failed] }
+            kept: { type: boolean }
+            lang: { $ref: "#/components/schemas/Lang" }
+            tags: { type: string, examples: ["Select all · Why · Apply · Hard"], description: "item_tags joined with \" · \", first letter capitalised; without \"Edited\"." }
+            heading: { type: [string, "null"] }
+            chunk_index: { type: [integer, "null"] }
+            chunk_text: { type: [string, "null"] }
+            chunk_start: { type: [integer, "null"] }
+            highlight:
+              description: The source sentence placed inside its section, or null when it cannot be placed.
+              anyOf:
+                - type: object
+                  required: [before, evidence, after]
+                  properties:
+                    before: { type: string }
+                    evidence: { type: string }
+                    after: { type: string }
+                - type: "null"
+            evidence_found: { type: boolean, description: 'True when the evidence was located in the lesson.' }
+            stale_checks: { type: boolean, description: 'Edited while its lesson is gone, so the checks describe the original.' }
+            original:
+              anyOf:
+                - $ref: "#/components/schemas/ItemOriginal"
+                - type: "null"
+            evidence_scenario: { type: [string, "null"], description: 'Quote from the scenario that the question relies on.' }
+            task:
+              description: Active regenerate or recheck task on this item.
+              anyOf:
+                - $ref: "#/components/schemas/Task"
+                - type: "null"
+            actions: { $ref: "#/components/schemas/ItemActions" }
+    ItemEdit:
+      type: object
+      additionalProperties: false
+      properties:
+        stem: { type: string }
+        options:
+          type: array
+          items: { type: string }
+        answer_index: { type: [integer, "null"] }
+        answer_indices:
+          type: array
+          items: { type: integer }
+        is_true: { type: boolean, description: 'True/false items only.' }
+        rationale: { type: string }
+    ItemActionResult:
+      type: object
+      required: [item, task]
+      properties:
+        item: { $ref: "#/components/schemas/Item" }
+        task:
+          anyOf:
+            - $ref: "#/components/schemas/Task"
+            - type: "null"
+    ItemContext:
+      type: object
+      required: [item, job_id, set_name, set_lang]
+      properties:
+        item: { $ref: "#/components/schemas/Item" }
+        job_id: { type: integer }
+        set_name: { type: string }
+        set_lang: { $ref: "#/components/schemas/NullableLang" }
+
+    Scenario:
+      type: object
+      required: [id, job_id, position, number, title, text, lang, source, status, chunk_indexes, lesson_evidence, checks, edited, deleted, original, item_numbers, numbers_phrase, n_items, task]
+      properties:
+        id: { type: integer }
+        job_id: { type: integer }
+        position: { type: integer, description: '0-based.' }
+        number: { type: integer, description: 'position + 1.' }
+        title: { type: string }
+        text: { type: string, description: 'Paragraphs separated by blank lines.' }
+        lang: { $ref: "#/components/schemas/Lang" }
+        source: { type: string, enum: [new, lesson] }
+        status: { type: string, enum: [ok, needs_review] }
+        chunk_indexes:
+          type: array
+          items: { type: integer }
+        lesson_evidence:
+          type: array
+          items: { type: string }
+        checks:
+          type: array
+          items: { $ref: "#/components/schemas/Check" }
+        edited: { type: boolean }
+        deleted: { type: boolean }
+        original:
+          anyOf:
+            - type: object
+              required: [title, text]
+              properties:
+                title: { type: string }
+                text: { type: string }
+            - type: "null"
+        item_numbers:
+          type: array
+          items: { type: integer }
+        numbers_phrase: { type: [string, "null"], examples: ["Questions 1–3", "Question 4", "Questions 1, 3 and 4"] }
+        n_items: { type: integer }
+        task:
+          anyOf:
+            - $ref: "#/components/schemas/Task"
+            - type: "null"
+    ScenarioEdit:
+      type: object
+      additionalProperties: false
+      required: [title, text]
+      properties:
+        title: { type: string }
+        text: { type: string }
+    ScenarioActionResult:
+      type: object
+      required: [scenario, task]
+      properties:
+        scenario: { $ref: "#/components/schemas/Scenario" }
+        task:
+          anyOf:
+            - $ref: "#/components/schemas/Task"
+            - type: "null"
+    ScenarioContext:
+      type: object
+      required: [scenario, items, job_id, set_name, set_lang]
+      properties:
+        scenario: { $ref: "#/components/schemas/Scenario" }
+        items:
+          type: array
+          items:
+            type: object
+            required: [item_id, number, stem, lang]
+            properties:
+              item_id: { type: integer }
+              number: { type: integer }
+              stem: { type: string }
+              lang: { $ref: "#/components/schemas/Lang" }
+        job_id: { type: integer }
+        set_name: { type: string }
+        set_lang: { $ref: "#/components/schemas/NullableLang" }
+
+    Share:
+      type: object
+      required: [available, token, url, n_questions, n_review]
+      properties:
+        available: { type: boolean, description: 'True when the set is done and has questions that are not deleted.' }
+        token: { type: [string, "null"] }
+        url: { type: [string, "null"], description: "`<base>/p/<token>`" }
+        n_questions: { type: integer }
+        n_review: { type: integer, description: 'Shared questions that did not pass every check.' }
+
+    SetView:
+      type: object
+      description: Everything the question-set page shows. Replaces the old page HTML and its region refreshes.
+      required: [job, name, lang, title, eyebrow, setup_name, types_label, n_asked, question_style, counts, show, result_line, note, key_spread, key_spread_counts, question_language_note, can_reroll, reroll, job_errors, task_errors, progress, retry, scenarios, items, deleted, practice]
+      properties:
+        job: { $ref: "#/components/schemas/JobStatus" }
+        name: { type: string }
+        lang: { $ref: "#/components/schemas/NullableLang" }
+        title: { type: string }
+        eyebrow:
+          type: object
+          required: [kind, n_lessons]
+          properties:
+            kind: { type: string, enum: [lesson, topic, topic_all] }
+            n_lessons: { type: integer }
+        setup_name: { type: string }
+        types_label: { type: string, examples: ["Mixed: 50% single answer, 25% select all, 25% true/false; 4 options"] }
+        n_asked: { type: integer }
+        question_style: { type: string, enum: [standalone, scenario] }
+        counts:
+          type: object
+          required: [all, passed, failed, deleted]
+          properties:
+            all: { type: integer }
+            passed: { type: integer }
+            failed: { type: integer }
+            deleted: { type: integer }
+        show: { $ref: "#/components/schemas/ShowFilter" }
+        result_line:
+          anyOf:
+            - type: object
+              required: [passed, all, seconds, deleted]
+              properties:
+                passed: { type: integer }
+                all: { type: integer }
+                seconds: { type: [number, "null"] }
+                deleted: { type: integer }
+            - type: "null"
+        note: { type: [string, "null"], description: 'Planner note when the lesson held fewer questions.' }
+        key_spread: { type: [string, "null"], examples: ["Keys: A 3 · B 3 · C 2 · D 2 · True 2 · False 3"] }
+        key_spread_counts:
+          type: object
+          additionalProperties: { type: integer }
+        question_language_note: { type: [string, "null"] }
+        can_reroll: { type: boolean }
+        reroll:
+          anyOf:
+            - $ref: "#/components/schemas/Reroll"
+            - type: "null"
+        job_errors:
+          type: array
+          description: "`result.errors`."
+          items: { type: string }
+        task_errors:
+          type: array
+          description: Failed item and scenario tasks of the last 600 s, as sentences.
+          items: { type: string }
+        progress:
+          description: Present while queued or running.
+          anyOf:
+            - type: object
+              required: [status, percent, stage, started_at, busy_text]
+              properties:
+                status: { type: string, enum: [queued, running] }
+                percent: { type: integer, minimum: 0, maximum: 100 }
+                stage: { type: string }
+                started_at: { $ref: "#/components/schemas/NullableTimestamp" }
+                busy_text: { type: [string, "null"] }
+            - type: "null"
+        retry:
+          description: Composer values rebuilt from the job request, for "Try again with the same settings" (POST them to /api/jobs). Null when the preset is not offered any more.
+          anyOf:
+            - $ref: "#/components/schemas/JobCreate"
+            - type: "null"
+        scenarios:
+          type: array
+          items: { $ref: "#/components/schemas/Scenario" }
+        items:
+          type: array
+          description: Questions shown under the filter, set order.
+          items: { $ref: "#/components/schemas/Item" }
+        deleted:
+          type: array
+          items: { $ref: "#/components/schemas/Item" }
+        practice: { $ref: "#/components/schemas/Share" }
+
+    JsonExport:
+      type: object
+      required: [job, items]
+      properties:
+        job:
+          type: object
+          description: job_record (id, kind, title, lessons, topic, setup, types, request, status, created_at, finished_at, and for scenario sets question_style and scenarios).
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/ItemRecord" }
+    RawResult:
+      type: object
+      description: JobResult.to_dict() or TopicResult.to_dict(), unchanged.
+
+    # ---------------------------------------------------------------- practice
+    PracticeQuestion:
+      type: object
+      required: [number, type, stem, options, hint, answers, keys, rationale, source, lang, scenario_id]
+      properties:
+        number: { type: integer }
+        type: { $ref: "#/components/schemas/QuestionType" }
+        stem: { type: string }
+        options:
+          type: array
+          items: { type: string }
+        hint: { type: string, examples: ["Choose one answer.", "Choose every answer that is right.", "True or false?"] }
+        answers:
+          type: array
+          items: { type: integer }
+        keys:
+          type: array
+          items: { type: string }
+        rationale: { type: string }
+        source: { type: [string, "null"], description: 'Source sentence, or the evidence when it was not located.' }
+        lang: { $ref: "#/components/schemas/Lang" }
+        scenario_id: { type: [integer, "null"] }
+    PracticeScenario:
+      type: object
+      required: [id, number, title, text, lang]
+      properties:
+        id: { type: integer }
+        number: { type: integer }
+        title: { type: string }
+        text: { type: string }
+        lang: { $ref: "#/components/schemas/Lang" }
+    Practice:
+      type: object
+      required: [name, lang, preview, job_id, questions, scenarios]
+      properties:
+        name: { type: string }
+        lang: { $ref: "#/components/schemas/NullableLang" }
+        preview: { type: boolean }
+        job_id: { type: [integer, "null"], description: 'Set only in the owner preview.' }
+        questions:
+          type: array
+          items: { $ref: "#/components/schemas/PracticeQuestion" }
+        scenarios:
+          type: array
+          items: { $ref: "#/components/schemas/PracticeScenario" }
+
+    # ---------------------------------------------------------------- inspector
+    CheckCount:
+      type: object
+      required: [passed, failed]
+      properties:
+        passed: { type: integer }
+        failed: { type: integer }
+    StageTiming:
+      type: object
+      properties:
+        load_s: { type: [number, "null"] }
+        prompt_s: { type: [number, "null"] }
+        generate_s: { type: [number, "null"] }
+        total_s: { type: [number, "null"] }
+    StageRow:
+      type: object
+      required: [name, plan_row, seconds, share, offset, tokens_in, tokens_out, speed, timing, describe, if_slow]
+      properties:
+        name: { type: string, examples: [generate, repair-1] }
+        plan_row: { type: [integer, "null"] }
+        seconds: { type: number }
+        share: { type: number, description: 'Part of the job''s time, 0 to 1.' }
+        offset: { type: number, description: 'Where the bar starts, 0 to 1.' }
+        tokens_in: { type: [integer, "null"] }
+        tokens_out: { type: [integer, "null"] }
+        speed: { type: [number, "null"], description: 'Output tokens per second.' }
+        timing: { $ref: "#/components/schemas/StageTiming" }
+        describe: { type: string, description: "qgen describe_stage text: what the stage produced." }
+        if_slow: { type: [string, "null"] }
+    StageGroup:
+      type: object
+      required: [lesson_id, total_s, rows]
+      properties:
+        lesson_id: { type: [string, "null"], description: 'Null for the job''s own trace.' }
+        total_s: { type: number }
+        rows:
+          type: array
+          items: { $ref: "#/components/schemas/StageRow" }
+    InspectorCheckRow:
+      type: object
+      required: [name, severity, first, final, now, hint_key]
+      properties:
+        name: { type: string }
+        severity: { type: string, examples: [reject, warn, "reject, warn on the last try"] }
+        first:
+          anyOf:
+            - $ref: "#/components/schemas/CheckCount"
+            - type: "null"
+        final:
+          anyOf:
+            - $ref: "#/components/schemas/CheckCount"
+            - type: "null"
+        now:
+          anyOf:
+            - $ref: "#/components/schemas/CheckCount"
+            - type: "null"
+        hint_key: { type: [string, "null"], description: 'Key into HowItWorks.where_to_tune when the check failed anywhere.' }
+    FailingItem:
+      type: object
+      required: [item_id, number, chunk_id, stem, failed]
+      properties:
+        item_id: { type: integer }
+        number: { type: integer }
+        chunk_id: { type: [string, "null"] }
+        stem: { type: string, description: 'Clipped to 120 characters.' }
+        failed:
+          type: array
+          items:
+            type: object
+            required: [name, severity, detail, hint_key]
+            properties:
+              name: { type: string }
+              severity: { type: string, enum: [reject, warn] }
+              detail: { type: [string, "null"] }
+              hint_key: { type: [string, "null"] }
+    Call:
+      type: object
+      required: [index, round, chunk_index, chunk_id, slots, model, prompt_tokens, completion_tokens, wall_s, timing, error, item_errors, messages, reply]
+      properties:
+        index: { type: integer }
+        round: { type: integer, description: '0 for the first try, r for repair round r.' }
+        chunk_index: { type: [integer, "null"] }
+        chunk_id: { type: [string, "null"] }
+        slots:
+          type: array
+          items: { type: integer }
+        model: { type: [string, "null"] }
+        prompt_tokens: { type: [integer, "null"] }
+        completion_tokens: { type: [integer, "null"] }
+        wall_s: { type: [number, "null"] }
+        timing: { $ref: "#/components/schemas/StageTiming" }
+        error: { type: [string, "null"] }
+        item_errors:
+          type: array
+          items: { type: string }
+        messages:
+          type: array
+          items:
+            type: object
+            required: [role, content]
+            properties:
+              role: { type: string }
+              content: { type: string }
+        reply: { type: [string, "null"], description: 'Pretty-printed JSON (indent 1) when it parses, else the raw reply.' }
+    Attempt:
+      type: object
+      required: [slot, round, kept, passed, failures, warnings, stem, error]
+      properties:
+        slot: { type: integer }
+        round: { type: integer }
+        kept: { type: boolean }
+        passed: { type: [boolean, "null"], description: 'Null when no item came back.' }
+        failures:
+          type: array
+          items: { type: string }
+        warnings:
+          type: array
+          items: { type: string }
+        stem: { type: [string, "null"] }
+        error: { type: [string, "null"] }
+    MixRow:
+      type: object
+      required: [name, planned, planned_share, requested_share]
+      properties:
+        name: { type: string }
+        planned: { type: integer }
+        planned_share: { type: number }
+        requested_share: { type: number }
+    PlanRow:
+      type: object
+      required: [chunk_id, heading, tokens, slots, levels]
+      properties:
+        chunk_id: { type: string }
+        heading: { type: [string, "null"] }
+        tokens: { type: integer }
+        slots: { type: integer }
+        levels: { type: string, description: "Bloom's level / difficulty per slot, e.g. \"apply/medium, remember/easy\"." }
+    InspectorLesson:
+      type: object
+      required: [lesson_id, title, lang, seed, n_chunks, plan, ranking, calls, attempts]
+      properties:
+        lesson_id: { type: string }
+        title: { type: [string, "null"] }
+        lang: { $ref: "#/components/schemas/Lang" }
+        seed: { type: integer }
+        n_chunks: { type: integer }
+        plan:
+          anyOf:
+            - type: object
+              required: [strategy, n_slots, covered, coverage, heading_only, rows, bloom, difficulty]
+              properties:
+                strategy: { type: string, enum: [spread, top] }
+                n_slots: { type: integer }
+                covered: { type: integer }
+                coverage: { type: number }
+                heading_only: { type: integer }
+                rows:
+                  type: array
+                  items: { $ref: "#/components/schemas/PlanRow" }
+                bloom:
+                  type: array
+                  items: { $ref: "#/components/schemas/MixRow" }
+                difficulty:
+                  type: array
+                  items: { $ref: "#/components/schemas/MixRow" }
+            - type: "null"
+        ranking:
+          anyOf:
+            - type: object
+              required: [label, rows]
+              properties:
+                label: { type: string }
+                rows:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      rank: { type: integer }
+                      chunk_id: { type: string }
+                      heading: { type: [string, "null"] }
+                      score: { type: number }
+            - type: "null"
+        calls:
+          type: array
+          items: { $ref: "#/components/schemas/Call" }
+        attempts:
+          type: array
+          items: { $ref: "#/components/schemas/Attempt" }
+    RetrievalHit:
+      type: object
+      required: [rank, chunk_id, heading, preview, score, bm25_rank, bm25_score, dense_rank, dense_score, from_bm25, from_dense, slots]
+      properties:
+        rank: { type: integer }
+        chunk_id: { type: string }
+        heading: { type: [string, "null"] }
+        preview: { type: string, description: 'First 160 characters.' }
+        score: { type: number, description: 'Fused score.' }
+        bm25_rank: { type: [integer, "null"] }
+        bm25_score: { type: [number, "null"] }
+        dense_rank: { type: [integer, "null"] }
+        dense_score: { type: [number, "null"] }
+        from_bm25: { type: [number, "null"], description: "1/(k + BM25 rank)." }
+        from_dense: { type: [number, "null"], description: "1/(k + dense rank)." }
+        slots: { type: integer, description: 'Questions planned on this section.' }
+    Retrieval:
+      type: object
+      required: [query, mode, mode_used, rrf_k, embedder, lesson_ids, timings, errors, hits, allocation, whole_lessons]
+      properties:
+        query: { type: [string, "null"] }
+        mode: { type: [string, "null"], enum: [hybrid, bm25, dense, null] }
+        mode_used: { type: [string, "null"] }
+        rrf_k: { type: [integer, "null"] }
+        embedder: { type: [string, "null"] }
+        lesson_ids:
+          type: array
+          items: { type: string }
+        timings:
+          type: object
+          additionalProperties: { type: number }
+        errors:
+          type: array
+          items: { type: string }
+        hits:
+          type: array
+          items: { $ref: "#/components/schemas/RetrievalHit" }
+        allocation:
+          type: object
+          additionalProperties: { type: integer }
+        whole_lessons:
+          type: [array, "null"]
+          description: Set when a blank topic covered the chosen lessons whole.
+          items: { type: string }
+    HistoryEntry:
+      type: object
+      required: [id, item_id, number, kind, created_at, round, seed, changed, passed, seconds, before_stem, after_stem, failed_checks, errors, trace, call]
+      properties:
+        id: { type: integer }
+        item_id: { type: integer }
+        number: { type: [integer, "null"] }
+        kind: { type: string, enum: [regenerate, recheck] }
+        created_at: { $ref: "#/components/schemas/Timestamp" }
+        round: { type: [integer, "null"] }
+        seed: { type: [integer, "null"] }
+        changed: { type: boolean }
+        passed: { type: [boolean, "null"] }
+        seconds: { type: [number, "null"] }
+        before_stem: { type: [string, "null"] }
+        after_stem: { type: [string, "null"] }
+        failed_checks:
+          type: array
+          items: { $ref: "#/components/schemas/Check" }
+        errors:
+          type: array
+          items: { type: string }
+        trace:
+          type: array
+          items: { $ref: "#/components/schemas/StageRow" }
+        call:
+          anyOf:
+            - $ref: "#/components/schemas/Call"
+            - type: "null"
+    InspectorSummary:
+      type: object
+      required: [kind, status, created_at, started_at, finished_at, setup, embedder, seed, repair_rounds, closed_book, prompt_version, verifier_prompt_version, n_requested, n_planned, n_with_item, n_passed, n_passed_first_round, now_passed, now_all, key_longest_share, key_shortest_share, seconds, n_unverified]
+      properties:
+        kind: { type: string, enum: [lesson, topic] }
+        status: { $ref: "#/components/schemas/JobState" }
+        created_at: { $ref: "#/components/schemas/Timestamp" }
+        started_at: { $ref: "#/components/schemas/NullableTimestamp" }
+        finished_at: { $ref: "#/components/schemas/NullableTimestamp" }
+        setup: { type: string }
+        embedder: { type: [string, "null"] }
+        seed: { type: integer }
+        repair_rounds: { type: integer }
+        closed_book: { type: boolean }
+        prompt_version: { type: [string, "null"] }
+        verifier_prompt_version: { type: [string, "null"] }
+        n_requested: { type: [integer, "null"] }
+        n_planned: { type: [integer, "null"] }
+        n_with_item: { type: [integer, "null"] }
+        n_passed: { type: [integer, "null"] }
+        n_passed_first_round: { type: [integer, "null"] }
+        now_passed: { type: integer }
+        now_all: { type: integer }
+        key_longest_share: { type: [number, "null"] }
+        key_shortest_share: { type: [number, "null"] }
+        seconds: { type: [number, "null"] }
+        n_unverified: { type: [integer, "null"], description: 'Items that passed the code checks only because the verifier failed.' }
+    Inspector:
+      type: object
+      required: [job, name, lang, title, finished, summary, errors, stages, checks, retrieval, lessons, history]
+      properties:
+        job: { $ref: "#/components/schemas/JobStatus" }
+        name: { type: string }
+        lang: { $ref: "#/components/schemas/NullableLang" }
+        title: { type: string }
+        finished: { type: boolean, description: 'Done or failed with a stored result.' }
+        summary: { $ref: "#/components/schemas/InspectorSummary" }
+        errors:
+          type: array
+          description: job.error first, then result.errors.
+          items: { type: string }
+        stages:
+          type: object
+          required: [job, lessons]
+          properties:
+            job: { $ref: "#/components/schemas/StageGroup" }
+            lessons:
+              type: array
+              description: Topic jobs only, one group per lesson job.
+              items: { $ref: "#/components/schemas/StageGroup" }
+        checks:
+          type: object
+          required: [rows, no_item, verifier_unusable, failing_items]
+          properties:
+            rows:
+              type: array
+              description: In qgen.checks.CHECK_ORDER (scenario checks after).
+              items: { $ref: "#/components/schemas/InspectorCheckRow" }
+            no_item: { type: integer, description: 'Attempts that returned no question.' }
+            verifier_unusable: { type: integer }
+            failing_items:
+              type: array
+              items: { $ref: "#/components/schemas/FailingItem" }
+        retrieval:
+          anyOf:
+            - $ref: "#/components/schemas/Retrieval"
+            - type: "null"
+        lessons:
+          type: array
+          items: { $ref: "#/components/schemas/InspectorLesson" }
+        history:
+          type: array
+          items: { $ref: "#/components/schemas/HistoryEntry" }

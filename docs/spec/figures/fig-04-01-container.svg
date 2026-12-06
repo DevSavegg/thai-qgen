@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="960" height="720" viewBox="0 0 960 720" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>
+<title>Thai-QGen containers</title>
+<desc>C4 container diagram: web app, API server with one worker thread, two SQLite databases, Qdrant local-mode vector index, and Ollama outside the system, on the same machine by default or on a rented GPU pod.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker></defs>
+<rect x="0" y="0" width="960" height="720" fill="#FFFFFF"/>
+<text x="20" y="28" font-size="16" text-anchor="start" fill="#1F4E79" font-weight="600">Thai-QGen containers</text>
+<text x="20" y="46" font-size="12" text-anchor="start" fill="#444444">[Container diagram]</text>
+<circle cx="250.0" cy="80" r="15" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="150" y="92" width="200" height="92" rx="6" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="250.0" y="119.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">User</text>
+<text x="250.0" y="135.0" font-size="12" text-anchor="middle" fill="#444444">[Person: owner or tester]</text>
+<text x="250.0" y="153.0" font-size="12" text-anchor="middle" fill="#111111">Builds, reviews and</text>
+<text x="250.0" y="168.0" font-size="12" text-anchor="middle" fill="#111111">exports question sets</text>
+<circle cx="530.0" cy="80" r="15" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="430" y="92" width="200" height="92" rx="6" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="530.0" y="126.5" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">Student</text>
+<text x="530.0" y="142.5" font-size="12" text-anchor="middle" fill="#444444">[Person]</text>
+<text x="530.0" y="160.5" font-size="12" text-anchor="middle" fill="#111111">Answers a practice set</text>
+<rect x="20" y="222" width="740" height="478" rx="6" fill="none" stroke="#6B6B6B" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="30" y="691" font-size="12" text-anchor="start" fill="#444444" font-weight="600">Thai-QGen [Software system]</text>
+<rect x="190" y="248" width="400" height="100" rx="6" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="390.0" y="279.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">Web app</text>
+<text x="390.0" y="295.0" font-size="12" text-anchor="middle" fill="#444444">[Container: TypeScript, React 19, MUI, Vite]</text>
+<text x="390.0" y="313.0" font-size="12" text-anchor="middle" fill="#111111">Single-page app; static files served</text>
+<text x="390.0" y="328.0" font-size="12" text-anchor="middle" fill="#111111">by the API server</text>
+<rect x="190" y="420" width="400" height="104" rx="6" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.5"/>
+<text x="390.0" y="453.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">API server and worker</text>
+<text x="390.0" y="469.0" font-size="12" text-anchor="middle" fill="#444444">[Container: Python 3.11, FastAPI, Uvicorn]</text>
+<text x="390.0" y="487.0" font-size="12" text-anchor="middle" fill="#111111">JSON API, SSE, sessions, exports;</text>
+<text x="390.0" y="502.0" font-size="12" text-anchor="middle" fill="#111111">one worker thread runs all model work</text>
+<polyline points="250,184 290,246" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="168.0" y="201" width="80.8" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="170" y="212" font-size="12" text-anchor="start" fill="#111111">Uses [HTTPS]</text>
+<polyline points="530,184 490,246" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="518.0" y="201" width="89.9" height="33" fill="#FFFFFF" opacity="0.92"/>
+<text x="520" y="212" font-size="12" text-anchor="start" fill="#111111">Opens practice</text>
+<text x="520" y="228" font-size="12" text-anchor="start" fill="#111111">link [HTTPS]</text>
+<polyline points="390,348 390,418" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="396.0" y="364" width="221.4" height="33" fill="#FFFFFF" opacity="0.92"/>
+<text x="398" y="375" font-size="12" text-anchor="start" fill="#111111">Calls JSON API, reads SSE progress</text>
+<text x="398" y="391" font-size="12" text-anchor="start" fill="#111111">[JSON over HTTPS, same origin]</text>
+<path d="M40,592 L40,662 A95.0,8 0 0 0 230,662 L230,592 A95.0,8 0 0 0 40,592 z" fill="#F3F6F9" stroke="#1F4E79" stroke-width="1.5"/>
+<ellipse cx="135.0" cy="592" rx="95.0" ry="8" fill="#F3F6F9" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="135.0" y="621.5" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">Library DB</text>
+<text x="135.0" y="637.5" font-size="12" text-anchor="middle" fill="#444444">[Container: SQLite, per user]</text>
+<text x="135.0" y="652.5" font-size="12" text-anchor="middle" fill="#111111">Lessons, chunks, jobs, items</text>
+<path d="M290,592 L290,662 A100.0,8 0 0 0 490,662 L490,592 A100.0,8 0 0 0 290,592 z" fill="#F3F6F9" stroke="#1F4E79" stroke-width="1.5"/>
+<ellipse cx="390.0" cy="592" rx="100.0" ry="8" fill="#F3F6F9" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="390.0" y="621.5" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">Accounts DB</text>
+<text x="390.0" y="637.5" font-size="12" text-anchor="middle" fill="#444444">[Container: SQLite, one file]</text>
+<text x="390.0" y="652.5" font-size="12" text-anchor="middle" fill="#111111">Users, sessions, links, usage</text>
+<path d="M550,592 L550,662 A95.0,8 0 0 0 740,662 L740,592 A95.0,8 0 0 0 550,592 z" fill="#F3F6F9" stroke="#1F4E79" stroke-width="1.5"/>
+<ellipse cx="645.0" cy="592" rx="95.0" ry="8" fill="#F3F6F9" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="645.0" y="621.5" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">Vector index</text>
+<text x="645.0" y="637.5" font-size="12" text-anchor="middle" fill="#444444">[Container: Qdrant local mode]</text>
+<text x="645.0" y="652.5" font-size="12" text-anchor="middle" fill="#111111">bge-m3 vectors, per user</text>
+<polyline points="250,524 150,582" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="118.0" y="535" width="85.0" height="33" fill="#FFFFFF" opacity="0.92"/>
+<text x="120" y="546" font-size="12" text-anchor="start" fill="#111111">Reads, writes</text>
+<text x="120" y="562" font-size="12" text-anchor="start" fill="#111111">[SQL]</text>
+<polyline points="390,524 390,582" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="396.0" y="541" width="33.5" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="398" y="552" font-size="12" text-anchor="start" fill="#111111">[SQL]</text>
+<polyline points="530,524 630,582" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="588.0" y="535" width="108.6" height="33" fill="#FFFFFF" opacity="0.92"/>
+<text x="590" y="546" font-size="12" text-anchor="start" fill="#111111">Upserts, searches</text>
+<text x="590" y="562" font-size="12" text-anchor="start" fill="#111111">[qdrant-client]</text>
+<rect x="790" y="420" width="150" height="104" rx="6" fill="#EEEEEE" stroke="#6B6B6B" stroke-width="1.5"/>
+<text x="865.0" y="453.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">Ollama</text>
+<text x="865.0" y="469.0" font-size="12" text-anchor="middle" fill="#444444">[External system]</text>
+<text x="865.0" y="487.0" font-size="12" text-anchor="middle" fill="#111111">Generator, checker,</text>
+<text x="865.0" y="502.0" font-size="12" text-anchor="middle" fill="#111111">embedder, OCR</text>
+<polyline points="590,470 788,470" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="608.0" y="425" width="164.0" height="49" fill="#FFFFFF" opacity="0.92"/>
+<text x="690" y="436" font-size="12" text-anchor="middle" fill="#111111">Generate, check,</text>
+<text x="690" y="452" font-size="12" text-anchor="middle" fill="#111111">embed, OCR [HTTP,</text>
+<text x="690" y="468" font-size="12" text-anchor="middle" fill="#111111">or HTTPS to a GPU pod]</text>
+<rect x="780" y="556" width="165" height="138" rx="4" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1"/>
+<text x="790" y="574" font-size="12" text-anchor="start" fill="#111111" font-weight="600">Key</text>
+<rect x="790" y="586" width="26" height="14" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="824" y="597" font-size="12" text-anchor="start" fill="#111111">Person</text>
+<rect x="790" y="608" width="26" height="14" rx="3" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="824" y="619" font-size="12" text-anchor="start" fill="#111111">Container</text>
+<rect x="790" y="630" width="26" height="14" rx="3" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="824" y="641" font-size="12" text-anchor="start" fill="#111111">Runs the pipeline</text>
+<rect x="790" y="652" width="26" height="14" rx="3" fill="#F3F6F9" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="824" y="663" font-size="12" text-anchor="start" fill="#111111">Data store</text>
+<rect x="790" y="674" width="26" height="14" rx="3" fill="#EEEEEE" stroke="#6B6B6B" stroke-width="1.2"/>
+<text x="824" y="685" font-size="12" text-anchor="start" fill="#111111">External system</text>
+</svg>

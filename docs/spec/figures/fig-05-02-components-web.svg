@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="960" height="830" viewBox="0 0 960 830" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>
+<title>Components of the web app</title>
+<desc>C4 component diagram of the React single-page app: the app shell and router, feature pages, shared UI parts and the data layer that talks to the API server; types are generated from the OpenAPI contract at build time.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker></defs>
+<rect x="0" y="0" width="960" height="830" fill="#FFFFFF"/>
+<text x="20" y="28" font-size="16" text-anchor="start" fill="#1F4E79" font-weight="600">Components of the web app</text>
+<text x="20" y="46" font-size="12" text-anchor="start" fill="#444444">[Component diagram]</text>
+<rect x="20" y="60" width="920" height="560" rx="6" fill="none" stroke="#6B6B6B" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="30" y="611" font-size="12" text-anchor="start" fill="#444444" font-weight="600">Web app [Container: TypeScript, React 19, Vite]</text>
+<rect x="300" y="76" width="360" height="70" rx="6" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.5"/>
+<text x="480.0" y="91.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">App</text>
+<text x="480.0" y="107.5" font-size="12" text-anchor="middle" fill="#444444">[Component: app/]</text>
+<text x="480.0" y="125.5" font-size="12" text-anchor="middle" fill="#111111">Router with lazy pages, providers, session</text>
+<text x="480.0" y="140.5" font-size="12" text-anchor="middle" fill="#111111">and owner guards, error boundary</text>
+<rect x="36" y="176" width="888" height="112" rx="6" fill="none" stroke="#6B6B6B" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="46" y="279" font-size="12" text-anchor="start" fill="#444444" font-weight="600">Pages</text>
+<rect x="52" y="188" width="160" height="80" rx="6" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="132.0" y="208.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Library</text>
+<text x="132.0" y="224.5" font-size="12" text-anchor="middle" fill="#444444">[features/library]</text>
+<text x="132.0" y="242.5" font-size="12" text-anchor="middle" fill="#111111">Composer, lessons,</text>
+<text x="132.0" y="257.5" font-size="12" text-anchor="middle" fill="#111111">sets list, uploads</text>
+<rect x="224" y="188" width="160" height="80" rx="6" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="304.0" y="208.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Sets</text>
+<text x="304.0" y="224.5" font-size="12" text-anchor="middle" fill="#444444">[features/sets]</text>
+<text x="304.0" y="242.5" font-size="12" text-anchor="middle" fill="#111111">Set page, edit, reroll,</text>
+<text x="304.0" y="257.5" font-size="12" text-anchor="middle" fill="#111111">share, exports</text>
+<rect x="396" y="188" width="160" height="80" rx="6" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="476.0" y="208.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Inspector</text>
+<text x="476.0" y="224.5" font-size="12" text-anchor="middle" fill="#444444">[features/inspector]</text>
+<text x="476.0" y="242.5" font-size="12" text-anchor="middle" fill="#111111">Job trace, how</text>
+<text x="476.0" y="257.5" font-size="12" text-anchor="middle" fill="#111111">it works</text>
+<rect x="568" y="188" width="160" height="80" rx="6" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="648.0" y="208.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Practice</text>
+<text x="648.0" y="224.5" font-size="12" text-anchor="middle" fill="#444444">[features/practice]</text>
+<text x="648.0" y="242.5" font-size="12" text-anchor="middle" fill="#111111">Public practice</text>
+<text x="648.0" y="257.5" font-size="12" text-anchor="middle" fill="#111111">page</text>
+<rect x="740" y="188" width="160" height="80" rx="6" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="820.0" y="208.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Account pages</text>
+<text x="820.0" y="224.5" font-size="12" text-anchor="middle" fill="#444444">[pages/]</text>
+<text x="820.0" y="242.5" font-size="12" text-anchor="middle" fill="#111111">Sign-in, setup, account,</text>
+<text x="820.0" y="257.5" font-size="12" text-anchor="middle" fill="#111111">admin</text>
+<polyline points="480,146 480,186" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="486.0" y="157" width="140.9" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="488" y="168" font-size="12" text-anchor="start" fill="#111111">routes to [lazy import]</text>
+<rect x="36" y="318" width="788" height="112" rx="6" fill="none" stroke="#6B6B6B" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="46" y="421" font-size="12" text-anchor="start" fill="#444444" font-weight="600">Shared UI</text>
+<rect x="52" y="330" width="144" height="80" rx="6" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="124.0" y="350.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Shell</text>
+<text x="124.0" y="366.5" font-size="12" text-anchor="middle" fill="#444444">[shell/]</text>
+<text x="124.0" y="384.5" font-size="12" text-anchor="middle" fill="#111111">App shell, sidebar,</text>
+<text x="124.0" y="399.5" font-size="12" text-anchor="middle" fill="#111111">top bar, menus</text>
+<rect x="204" y="330" width="144" height="80" rx="6" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="276.0" y="350.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Components</text>
+<text x="276.0" y="366.5" font-size="12" text-anchor="middle" fill="#444444">[components/]</text>
+<text x="276.0" y="384.5" font-size="12" text-anchor="middle" fill="#111111">Chips, dialogs, toasts,</text>
+<text x="276.0" y="399.5" font-size="12" text-anchor="middle" fill="#111111">tables, badges</text>
+<rect x="356" y="330" width="144" height="80" rx="6" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="428.0" y="350.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Theme</text>
+<text x="428.0" y="366.5" font-size="12" text-anchor="middle" fill="#444444">[theme/, styles/]</text>
+<text x="428.0" y="384.5" font-size="12" text-anchor="middle" fill="#111111">MUI theme, tokens,</text>
+<text x="428.0" y="399.5" font-size="12" text-anchor="middle" fill="#111111">fonts, light and dark</text>
+<rect x="508" y="330" width="144" height="80" rx="6" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="580.0" y="358.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Strings</text>
+<text x="580.0" y="374.0" font-size="12" text-anchor="middle" fill="#444444">[i18n/]</text>
+<text x="580.0" y="392.0" font-size="12" text-anchor="middle" fill="#111111">English UI text</text>
+<rect x="660" y="330" width="144" height="80" rx="6" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="732.0" y="350.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Glyph</text>
+<text x="732.0" y="366.5" font-size="12" text-anchor="middle" fill="#444444">[glyph/]</text>
+<text x="732.0" y="384.5" font-size="12" text-anchor="middle" fill="#111111">Background animation,</text>
+<text x="732.0" y="399.5" font-size="12" text-anchor="middle" fill="#111111">motion switch</text>
+<polyline points="420,288 420,328" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="426.0" y="299" width="74.0" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="428" y="310" font-size="12" text-anchor="start" fill="#111111">render with</text>
+<rect x="36" y="460" width="888" height="124" rx="6" fill="none" stroke="#6B6B6B" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="46" y="575" font-size="12" text-anchor="start" fill="#444444" font-weight="600">Data layer</text>
+<rect x="52" y="474" width="390" height="86" rx="6" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="247.0" y="497.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">API client</text>
+<text x="247.0" y="513.5" font-size="12" text-anchor="middle" fill="#444444">[Component: api/]</text>
+<text x="247.0" y="531.5" font-size="12" text-anchor="middle" fill="#111111">client.ts, errors.ts, keys.ts, queries.ts,</text>
+<text x="247.0" y="546.5" font-size="12" text-anchor="middle" fill="#111111">schema.gen.ts (generated types)</text>
+<rect x="500" y="474" width="400" height="86" rx="6" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="700.0" y="497.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Hooks</text>
+<text x="700.0" y="513.5" font-size="12" text-anchor="middle" fill="#444444">[Component: lib/]</text>
+<text x="700.0" y="531.5" font-size="12" text-anchor="middle" fill="#111111">useJobStream, useTaskWatch, usePoll,</text>
+<text x="700.0" y="546.5" font-size="12" text-anchor="middle" fill="#111111">safeNext, storage</text>
+<polyline points="500,517 444,517" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="457.5" y="499" width="29.0" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="472" y="510" font-size="12" text-anchor="middle" fill="#111111">uses</text>
+<polyline points="860,288 860,472" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="864.0" y="375" width="35.2" height="33" fill="#FFFFFF" opacity="0.92"/>
+<text x="866" y="386" font-size="12" text-anchor="start" fill="#111111">data</text>
+<text x="866" y="402" font-size="12" text-anchor="start" fill="#111111">hooks</text>
+<rect x="110" y="650" width="300" height="70" rx="6" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="260.0" y="682.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">API server</text>
+<text x="260.0" y="698.5" font-size="12" text-anchor="middle" fill="#444444">[Container: Python, FastAPI]</text>
+<polyline points="360,560 360,648" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="366.0" y="589" width="125.6" height="33" fill="#FFFFFF" opacity="0.92"/>
+<text x="368" y="600" font-size="12" text-anchor="start" fill="#111111">JSON, SSE</text>
+<text x="368" y="616" font-size="12" text-anchor="start" fill="#111111">[HTTPS, same origin]</text>
+<rect x="560" y="640" width="300" height="64" rx="6" fill="#F3F6F9" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="710.0" y="669.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">OpenAPI contract</text>
+<text x="710.0" y="685.5" font-size="12" text-anchor="middle" fill="#444444">[File: docs/api/openapi.yaml]</text>
+<polyline points="640,638 440,562" fill="none" stroke="#333333" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<rect x="588.0" y="589" width="154.0" height="33" fill="#FFFFFF" opacity="0.92"/>
+<text x="590" y="600" font-size="12" text-anchor="start" fill="#111111">generates types</text>
+<text x="590" y="616" font-size="12" text-anchor="start" fill="#111111">[openapi-typescript, build]</text>
+<rect x="560" y="728" width="300" height="94" rx="4" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1"/>
+<text x="570" y="746" font-size="12" text-anchor="start" fill="#111111" font-weight="600">Key</text>
+<rect x="570" y="758" width="26" height="14" rx="3" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="604" y="769" font-size="12" text-anchor="start" fill="#111111">Entry component</text>
+<rect x="570" y="780" width="26" height="14" rx="3" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="604" y="791" font-size="12" text-anchor="start" fill="#111111">Component or container</text>
+<polyline points="570,809 596,809" fill="none" stroke="#333333" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<text x="604" y="813" font-size="12" text-anchor="start" fill="#111111">Build-time step</text>
+</svg>

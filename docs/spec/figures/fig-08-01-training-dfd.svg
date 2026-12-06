@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="960" height="800" viewBox="0 0 960 800" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>
+<title>Data flow of fine-tuning</title>
+<desc>Gane-Sarson data flow diagram: Wikipedia passages, self-generated items, teacher items and SciQ become item records, which are decontaminated against the test lessons, checked and split into training and validation rows; LoRA training on a cloud GPU gives an adapter that is merged, exported to GGUF and imported into Ollama.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker></defs>
+<rect x="0" y="0" width="960" height="800" fill="#FFFFFF"/>
+<text x="20" y="28" font-size="16" text-anchor="start" fill="#1F4E79" font-weight="600">Data flow of fine-tuning</text>
+<text x="20" y="46" font-size="12" text-anchor="start" fill="#444444">[Data flow diagram, Gane-Sarson notation]</text>
+<rect x="40" y="82" width="150" height="56" rx="0" fill="#EEEEEE" stroke="#6B6B6B" stroke-width="1.5"/>
+<text x="115.0" y="108.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">Wikipedia</text>
+<text x="115.0" y="124.0" font-size="12" text-anchor="middle" fill="#444444">TextExtracts API</text>
+<rect x="260" y="68" width="180" height="84" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="260" y1="90" x2="440" y2="90" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="350.0" y="84" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">1.0</text>
+<text x="350.0" y="117.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Fetch passages</text>
+<text x="350.0" y="133.0" font-size="12" text-anchor="middle" fill="#111111">skip test articles</text>
+<rect x="510" y="93" width="210" height="34" fill="#F3F6F9" stroke="none"/>
+<polyline points="720,93 510,93 510,127 720,127" fill="none" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="550" y1="93" x2="550" y2="127" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="530" y="115.0" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">D1</text>
+<text x="560" y="115.0" font-size="12" text-anchor="start" fill="#111111">Passages</text>
+<polyline points="190,110 258,110" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="198.5" y="91" width="51" height="16" fill="#FFFFFF" opacity="0.92"/>
+<text x="224" y="102" font-size="12" text-anchor="middle" fill="#111111">articles</text>
+<polyline points="440,110 508,110" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="34" y="222" width="162" height="56" rx="0" fill="#EEEEEE" stroke="#6B6B6B" stroke-width="1.5"/>
+<text x="115.0" y="243.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">Local models</text>
+<text x="115.0" y="259.0" font-size="12" text-anchor="middle" fill="#444444">Typhoon 2.5 Qwen3 4B,</text>
+<text x="115.0" y="273.0" font-size="12" text-anchor="middle" fill="#444444">Gemma 3 4B</text>
+<rect x="260" y="208" width="180" height="84" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="260" y1="230" x2="440" y2="230" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="350.0" y="224" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">2.0</text>
+<text x="350.0" y="257.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Generate items</text>
+<text x="350.0" y="273.0" font-size="12" text-anchor="middle" fill="#111111">keep items that pass</text>
+<rect x="560" y="208" width="180" height="84" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="560" y1="230" x2="740" y2="230" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="650.0" y="224" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">3.0</text>
+<text x="650.0" y="257.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Distil items</text>
+<text x="650.0" y="273.0" font-size="12" text-anchor="middle" fill="#111111">from a teacher model</text>
+<rect x="790" y="222" width="150" height="56" rx="0" fill="#EEEEEE" stroke="#6B6B6B" stroke-width="1.5"/>
+<text x="865.0" y="248.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">Teacher model</text>
+<text x="865.0" y="264.0" font-size="12" text-anchor="middle" fill="#444444">DeepSeek API</text>
+<polyline points="540,127 540,172 350,172 350,206" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="650,127 650,206" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="427.8" y="155" width="56.3" height="16" fill="#FFFFFF" opacity="0.92"/>
+<text x="456" y="166" font-size="12" text-anchor="middle" fill="#111111">passages</text>
+<polyline points="198,250 258,250" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<rect x="196.2" y="289" width="57.6" height="44" fill="#FFFFFF" opacity="0.92"/>
+<text x="225" y="300" font-size="12" text-anchor="middle" fill="#111111">prompts,</text>
+<text x="225" y="314" font-size="12" text-anchor="middle" fill="#111111">items,</text>
+<text x="225" y="328" font-size="12" text-anchor="middle" fill="#111111">verdicts</text>
+<polyline points="742,250 788,250" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<rect x="741.3" y="289" width="47.4" height="30" fill="#FFFFFF" opacity="0.92"/>
+<text x="765" y="300" font-size="12" text-anchor="middle" fill="#111111">chunks,</text>
+<text x="765" y="314" font-size="12" text-anchor="middle" fill="#111111">items</text>
+<rect x="420" y="360" width="220" height="44" fill="#F3F6F9" stroke="none"/>
+<polyline points="640,360 420,360 420,404 640,404" fill="none" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="460" y1="360" x2="460" y2="404" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="440" y="387.0" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">D2</text>
+<text x="470" y="387.0" font-size="12" text-anchor="start" fill="#111111">Item records</text>
+<rect x="120" y="340" width="180" height="84" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="120" y1="362" x2="300" y2="362" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="210.0" y="356" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">4.0</text>
+<text x="210.0" y="389.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Reshape SciQ</text>
+<text x="210.0" y="405.0" font-size="12" text-anchor="middle" fill="#111111">drop OpenStax text</text>
+<rect x="135" y="480" width="150" height="56" rx="0" fill="#EEEEEE" stroke="#6B6B6B" stroke-width="1.5"/>
+<text x="210.0" y="506.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">SciQ</text>
+<text x="210.0" y="522.0" font-size="12" text-anchor="middle" fill="#444444">Hugging Face, train split</text>
+<polyline points="350,292 350,372 418,372" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="650,292 650,382 642,382" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="300,396 418,396" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="210,480 210,426" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="215" y="447" width="59.9" height="16" fill="#FFFFFF" opacity="0.92"/>
+<text x="218" y="458" font-size="12" text-anchor="start" fill="#111111">questions</text>
+<rect x="420" y="460" width="200" height="84" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="420" y1="482" x2="620" y2="482" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="520.0" y="476" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">5.0</text>
+<text x="520.0" y="509.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Build training set</text>
+<text x="520.0" y="525.0" font-size="12" text-anchor="middle" fill="#111111">decontaminate, check, split</text>
+<rect x="720" y="485" width="210" height="34" fill="#F3F6F9" stroke="none"/>
+<polyline points="930,485 720,485 720,519 930,519" fill="none" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="760" y1="485" x2="760" y2="519" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="740" y="507.0" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">D4</text>
+<text x="770" y="507.0" font-size="12" text-anchor="start" fill="#111111">Test lessons</text>
+<polyline points="530,404 530,458" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="533" y="425" width="50" height="16" fill="#FFFFFF" opacity="0.92"/>
+<text x="536" y="436" font-size="12" text-anchor="start" fill="#111111">records</text>
+<polyline points="720,502 622,502" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="636.7" y="483" width="68.5" height="16" fill="#FFFFFF" opacity="0.92"/>
+<text x="671" y="494" font-size="12" text-anchor="middle" fill="#111111">40 lessons</text>
+<rect x="420" y="600" width="200" height="34" fill="#F3F6F9" stroke="none"/>
+<polyline points="620,600 420,600 420,634 620,634" fill="none" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="460" y1="600" x2="460" y2="634" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="440" y="622.0" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">D3</text>
+<text x="470" y="622.0" font-size="12" text-anchor="start" fill="#111111">Train and val rows</text>
+<polyline points="520,544 520,598" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="523" y="565" width="101.3" height="16" fill="#FFFFFF" opacity="0.92"/>
+<text x="526" y="576" font-size="12" text-anchor="start" fill="#111111">rows, data card</text>
+<rect x="700" y="585" width="200" height="84" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="700" y1="607" x2="900" y2="607" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="800.0" y="601" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">6.0</text>
+<text x="800.0" y="634.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">LoRA fine-tune</text>
+<text x="800.0" y="650.0" font-size="12" text-anchor="middle" fill="#111111">on a cloud GPU</text>
+<polyline points="620,617 698,617" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="700" y="700" width="200" height="84" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="700" y1="722" x2="900" y2="722" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="800.0" y="716" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">7.0</text>
+<text x="800.0" y="749.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Merge and export</text>
+<text x="800.0" y="765.0" font-size="12" text-anchor="middle" fill="#111111">GGUF, then import</text>
+<polyline points="800,669 800,698" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="803" y="677" width="50" height="16" fill="#FFFFFF" opacity="0.92"/>
+<text x="806" y="688" font-size="12" text-anchor="start" fill="#111111">adapter</text>
+<rect x="420" y="714" width="170" height="56" rx="0" fill="#EEEEEE" stroke="#6B6B6B" stroke-width="1.5"/>
+<text x="505.0" y="740.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">Ollama</text>
+<text x="505.0" y="756.0" font-size="12" text-anchor="middle" fill="#444444">fine-tuned generator</text>
+<polyline points="700,742 592,742" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="607.4" y="723" width="77.3" height="16" fill="#FFFFFF" opacity="0.92"/>
+<text x="646" y="734" font-size="12" text-anchor="middle" fill="#111111">Q4_K_M file</text>
+<rect x="40" y="590" width="200" height="116" rx="4" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1"/>
+<text x="50" y="608" font-size="12" text-anchor="start" fill="#111111" font-weight="600">Key</text>
+<rect x="50" y="620" width="26" height="14" rx="3" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="84" y="631" font-size="12" text-anchor="start" fill="#111111">Process</text>
+<rect x="50" y="642" width="26" height="14" rx="3" fill="#EEEEEE" stroke="#6B6B6B" stroke-width="1.2"/>
+<text x="84" y="653" font-size="12" text-anchor="start" fill="#111111">External entity</text>
+<rect x="50" y="664" width="26" height="14" rx="3" fill="#F3F6F9" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="84" y="675" font-size="12" text-anchor="start" fill="#111111">Data store</text>
+<polyline points="50,693 76,693" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="84" y="697" font-size="12" text-anchor="start" fill="#111111">Data flow</text>
+</svg>

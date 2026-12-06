@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="960" height="560" viewBox="0 0 960 560" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>
+<title>States of a question in a finished set</title>
+<desc>UML state machine of one question: checking, then passed, needs review or failed by the checks; kept after the user keeps a failing question; deleted and restored through a history state.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker></defs>
+<rect x="0" y="0" width="960" height="560" fill="#FFFFFF"/>
+<text x="20" y="28" font-size="16" text-anchor="start" fill="#1F4E79" font-weight="600">States of a question in a finished set</text>
+<text x="20" y="46" font-size="12" text-anchor="start" fill="#444444">[UML state machine]</text>
+<rect x="80" y="64" width="700" height="470" rx="18" fill="none" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="96" y="86" font-size="14" text-anchor="start" fill="#1F4E79" font-weight="600">live item</text>
+<circle cx="40" cy="266" r="8" fill="#333333"/>
+<polyline points="48,266 128,266" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="44.0" y="239" width="98.9" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="46" y="250" font-size="12" text-anchor="start" fill="#111111">job stores item</text>
+<rect x="130" y="226" width="190" height="80" rx="14" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="225.0" y="246" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">checking</text>
+<line x1="130" y1="254" x2="320" y2="254" stroke="#1F4E79" stroke-width="1"/>
+<text x="225.0" y="271" font-size="12" text-anchor="middle" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>do / code checks,</text>
+<text x="225.0" y="286" font-size="12" text-anchor="middle" fill="#111111" font-family='"IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace'>checker, duplicates</text>
+<rect x="450" y="100" width="170" height="56" rx="14" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="535.0" y="133.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">passed</text>
+<rect x="450" y="238" width="170" height="56" rx="14" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="535.0" y="271.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">needs review</text>
+<rect x="450" y="380" width="170" height="56" rx="14" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="535.0" y="413.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">failed</text>
+<rect x="640" y="300" width="120" height="56" rx="14" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="700.0" y="333.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">kept</text>
+<polyline points="320,240 380,240 380,128 448,128" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="386.0" y="139" width="77.2" height="33" fill="#FFFFFF" opacity="0.92"/>
+<text x="388" y="150" font-size="12" text-anchor="start" fill="#111111">[no reject</text>
+<text x="388" y="166" font-size="12" text-anchor="start" fill="#111111">check failed]</text>
+<polyline points="320,266 448,266" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="326.0" y="273" width="83.4" height="33" fill="#FFFFFF" opacity="0.92"/>
+<text x="328" y="284" font-size="12" text-anchor="start" fill="#111111">[only checker</text>
+<text x="328" y="300" font-size="12" text-anchor="start" fill="#111111">checks failed]</text>
+<polyline points="320,292 380,292 380,408 448,408" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="386.0" y="339" width="130.7" height="33" fill="#FFFFFF" opacity="0.92"/>
+<text x="388" y="350" font-size="12" text-anchor="start" fill="#111111">[evidence, language or</text>
+<text x="388" y="366" font-size="12" text-anchor="start" fill="#111111">banned_option failed]</text>
+<polyline points="620,280 680,280 680,298" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="682.0" y="263" width="29.0" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="684" y="274" font-size="12" text-anchor="start" fill="#111111">keep</text>
+<polyline points="620,400 700,400 700,358" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="704.0" y="381" width="29.0" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="706" y="392" font-size="12" text-anchor="start" fill="#111111">keep</text>
+<polyline points="640,336 600,336 600,296" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="518.0" y="319" width="41.4" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="520" y="330" font-size="12" text-anchor="start" fill="#111111">unkeep</text>
+<polyline points="535,156 535,196 225,196 225,224" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="298.0" y="179" width="348.2" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="300" y="190" font-size="12" text-anchor="start" fill="#111111">edit / recheck task; regenerate or reroll try / new item</text>
+<polyline points="450,456 225,456 225,308" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="337" y="474" font-size="12" text-anchor="middle" fill="#111111">edit, regenerate, reroll try (from needs review or failed)</text>
+<circle cx="740" cy="490" r="13" fill="#FFFFFF" stroke="#333333" stroke-width="1.5"/>
+<text x="740" y="495" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">H</text>
+<rect x="820" y="250" width="120" height="56" rx="14" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="880.0" y="283.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">deleted</text>
+<polyline points="780,200 880,200 880,248" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="798.0" y="181" width="38.8" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="800" y="192" font-size="12" text-anchor="start" fill="#111111">delete</text>
+<polyline points="880,306 880,490 755,490" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="886.0" y="389" width="72.6" height="49" fill="#FFFFFF" opacity="0.92"/>
+<text x="888" y="400" font-size="12" text-anchor="start" fill="#111111">restore /</text>
+<text x="888" y="416" font-size="12" text-anchor="start" fill="#111111">back to the</text>
+<text x="888" y="432" font-size="12" text-anchor="start" fill="#111111">last state</text>
+<text x="20" y="550" font-size="12" text-anchor="start" fill="#444444">H: shallow history (the state before delete). Unkeep returns to needs review or failed by the stored checks. Revert restores the original question.</text>
+</svg>

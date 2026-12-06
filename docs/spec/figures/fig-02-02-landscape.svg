@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="960" height="600" viewBox="0 0 960 600" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>
+<title>Services used during development</title>
+<desc>C4 system landscape diagram: the training and evaluation scripts call Wikipedia, Hugging Face, the DeepSeek API and RunPod; the Thai-QGen web server calls none of them in the default single-workstation deployment.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker></defs>
+<rect x="0" y="0" width="960" height="600" fill="#FFFFFF"/>
+<text x="20" y="28" font-size="16" text-anchor="start" fill="#1F4E79" font-weight="600">Services used during development</text>
+<text x="20" y="46" font-size="12" text-anchor="start" fill="#444444">[System landscape diagram]</text>
+<circle cx="120.0" cy="210" r="15" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="30" y="222" width="180" height="104" rx="6" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="120.0" y="255.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">Development team</text>
+<text x="120.0" y="271.0" font-size="12" text-anchor="middle" fill="#444444">[Person]</text>
+<text x="120.0" y="289.0" font-size="12" text-anchor="middle" fill="#111111">Prepares data, trains</text>
+<text x="120.0" y="304.0" font-size="12" text-anchor="middle" fill="#111111">and evaluates models</text>
+<rect x="270" y="196" width="270" height="150" rx="6" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.5"/>
+<text x="405.0" y="244.5" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">Training and evaluation</text>
+<text x="405.0" y="260.5" font-size="12" text-anchor="middle" fill="#444444">[Software system: Python scripts]</text>
+<text x="405.0" y="278.5" font-size="12" text-anchor="middle" fill="#111111">Builds training data, runs</text>
+<text x="405.0" y="293.5" font-size="12" text-anchor="middle" fill="#111111">fine-tuning, measures</text>
+<text x="405.0" y="308.5" font-size="12" text-anchor="middle" fill="#111111">retrieval, checker and speed</text>
+<polyline points="210,270 268,270" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="206.0" y="251" width="65.9" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="239" y="262" font-size="12" text-anchor="middle" fill="#111111">Runs [CLI]</text>
+<rect x="690" y="70" width="250" height="96" rx="6" fill="#EEEEEE" stroke="#6B6B6B" stroke-width="1.5"/>
+<text x="815.0" y="99.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">Wikipedia</text>
+<text x="815.0" y="115.0" font-size="12" text-anchor="middle" fill="#444444">[External system]</text>
+<text x="815.0" y="133.0" font-size="12" text-anchor="middle" fill="#111111">Thai and English articles for</text>
+<text x="815.0" y="148.0" font-size="12" text-anchor="middle" fill="#111111">test lessons and training text</text>
+<polyline points="540,216 688,118" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="690" y="190" width="250" height="96" rx="6" fill="#EEEEEE" stroke="#6B6B6B" stroke-width="1.5"/>
+<text x="815.0" y="219.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">Hugging Face Hub</text>
+<text x="815.0" y="235.0" font-size="12" text-anchor="middle" fill="#444444">[External system]</text>
+<text x="815.0" y="253.0" font-size="12" text-anchor="middle" fill="#111111">SciQ, SQuAD, iapp_wiki_qa_squad,</text>
+<text x="815.0" y="268.0" font-size="12" text-anchor="middle" fill="#111111">base model weights</text>
+<polyline points="540,246 688,238" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="690" y="310" width="250" height="96" rx="6" fill="#EEEEEE" stroke="#6B6B6B" stroke-width="1.5"/>
+<text x="815.0" y="339.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">DeepSeek API</text>
+<text x="815.0" y="355.0" font-size="12" text-anchor="middle" fill="#444444">[External system]</text>
+<text x="815.0" y="373.0" font-size="12" text-anchor="middle" fill="#111111">DeepSeek V4 Pro writes training</text>
+<text x="815.0" y="388.0" font-size="12" text-anchor="middle" fill="#111111">questions and judges the checker</text>
+<polyline points="540,296 688,358" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="690" y="430" width="250" height="96" rx="6" fill="#EEEEEE" stroke="#6B6B6B" stroke-width="1.5"/>
+<text x="815.0" y="459.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">RunPod</text>
+<text x="815.0" y="475.0" font-size="12" text-anchor="middle" fill="#444444">[External system]</text>
+<text x="815.0" y="493.0" font-size="12" text-anchor="middle" fill="#111111">Rented GPU for</text>
+<text x="815.0" y="508.0" font-size="12" text-anchor="middle" fill="#111111">LoRA fine-tuning</text>
+<polyline points="540,326 688,478" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="546.0" y="139" width="99.8" height="33" fill="#FFFFFF" opacity="0.92"/>
+<text x="548" y="150" font-size="12" text-anchor="start" fill="#111111">Fetches articles</text>
+<text x="548" y="166" font-size="12" text-anchor="start" fill="#111111">[HTTPS]</text>
+<rect x="558.0" y="203" width="99.6" height="33" fill="#FFFFFF" opacity="0.92"/>
+<text x="560" y="214" font-size="12" text-anchor="start" fill="#111111">Downloads data,</text>
+<text x="560" y="230" font-size="12" text-anchor="start" fill="#111111">weights [HTTPS]</text>
+<rect x="558.0" y="307" width="105.5" height="33" fill="#FFFFFF" opacity="0.92"/>
+<text x="560" y="318" font-size="12" text-anchor="start" fill="#111111">Chat requests</text>
+<text x="560" y="334" font-size="12" text-anchor="start" fill="#111111">[HTTPS, API key]</text>
+<rect x="546.0" y="409" width="112.2" height="33" fill="#FFFFFF" opacity="0.92"/>
+<text x="548" y="420" font-size="12" text-anchor="start" fill="#111111">Starts a GPU pod,</text>
+<text x="548" y="436" font-size="12" text-anchor="start" fill="#111111">trains [HTTPS]</text>
+<rect x="270" y="456" width="270" height="110" rx="6" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="405.0" y="484.5" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">Thai-QGen web server</text>
+<text x="405.0" y="500.5" font-size="12" text-anchor="middle" fill="#444444">[Software system]</text>
+<text x="405.0" y="518.5" font-size="12" text-anchor="middle" fill="#111111">Runs the fine-tuned model in Ollama;</text>
+<text x="405.0" y="533.5" font-size="12" text-anchor="middle" fill="#111111">on a single workstation it calls</text>
+<text x="405.0" y="548.5" font-size="12" text-anchor="middle" fill="#111111">none of the services on the right</text>
+<polyline points="405,346 405,454" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="411.0" y="381" width="127.4" height="49" fill="#FFFFFF" opacity="0.92"/>
+<text x="413" y="392" font-size="12" text-anchor="start" fill="#111111">GGUF model file,</text>
+<text x="413" y="408" font-size="12" text-anchor="start" fill="#111111">imported into Ollama</text>
+<text x="413" y="424" font-size="12" text-anchor="start" fill="#111111">by hand</text>
+<rect x="30" y="430" width="180" height="116" rx="4" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1"/>
+<text x="40" y="448" font-size="12" text-anchor="start" fill="#111111" font-weight="600">Key</text>
+<rect x="40" y="460" width="26" height="14" rx="3" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="74" y="471" font-size="12" text-anchor="start" fill="#111111">Person</text>
+<rect x="40" y="482" width="26" height="14" rx="3" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="74" y="493" font-size="12" text-anchor="start" fill="#111111">Scripts in scope</text>
+<rect x="40" y="504" width="26" height="14" rx="3" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="74" y="515" font-size="12" text-anchor="start" fill="#111111">Software system</text>
+<rect x="40" y="526" width="26" height="14" rx="3" fill="#EEEEEE" stroke="#6B6B6B" stroke-width="1.2"/>
+<text x="74" y="537" font-size="12" text-anchor="start" fill="#111111">External system</text>
+</svg>

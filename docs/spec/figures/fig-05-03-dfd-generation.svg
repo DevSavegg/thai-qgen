@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="960" height="700" viewBox="0 0 960 700" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>
+<title>Data flow of question set generation</title>
+<desc>Gane-Sarson data flow diagram from a lesson file to a checked question set: extract and normalize, chunk, select chunks, plan, generate, check, repair and cite, with the lesson library and question set stores and Ollama as an external entity.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker></defs>
+<rect x="0" y="0" width="960" height="700" fill="#FFFFFF"/>
+<text x="20" y="28" font-size="16" text-anchor="start" fill="#1F4E79" font-weight="600">Data flow: lesson file to checked question set</text>
+<text x="20" y="46" font-size="12" text-anchor="start" fill="#444444">[Data flow diagram, Gane-Sarson notation]</text>
+<rect x="40" y="62" width="180" height="46" rx="0" fill="#EEEEEE" stroke="#6B6B6B" stroke-width="1.5"/>
+<text x="130.0" y="83.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">User</text>
+<text x="130.0" y="99.0" font-size="12" text-anchor="middle" fill="#444444">through the web app</text>
+<rect x="40" y="150" width="180" height="80" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="40" y1="172" x2="220" y2="172" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="130.0" y="166" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">1.0</text>
+<text x="130.0" y="197.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Extract and</text>
+<text x="130.0" y="213.0" font-size="12" text-anchor="middle" fill="#111111">normalize</text>
+<rect x="270" y="150" width="180" height="80" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="270" y1="172" x2="450" y2="172" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="360.0" y="166" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">2.0</text>
+<text x="360.0" y="197.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Chunk</text>
+<text x="360.0" y="213.0" font-size="12" text-anchor="middle" fill="#111111">1,200-token limit</text>
+<rect x="500" y="150" width="180" height="80" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="500" y1="172" x2="680" y2="172" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="590.0" y="166" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">3.0</text>
+<text x="590.0" y="197.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Select chunks</text>
+<text x="590.0" y="213.0" font-size="12" text-anchor="middle" fill="#111111">hybrid search or all</text>
+<rect x="730" y="150" width="180" height="80" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="730" y1="172" x2="910" y2="172" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="820.0" y="166" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">4.0</text>
+<text x="820.0" y="197.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Plan slots</text>
+<text x="820.0" y="213.0" font-size="12" text-anchor="middle" fill="#111111">Bloom, type, key, form</text>
+<rect x="270" y="280" width="290" height="34" fill="#F3F6F9" stroke="none"/>
+<polyline points="560,280 270,280 270,314 560,314" fill="none" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="310" y1="280" x2="310" y2="314" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="290" y="302.0" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">D1</text>
+<text x="320" y="302.0" font-size="12" text-anchor="start" fill="#111111">Lesson library: lessons, chunks</text>
+<rect x="40" y="350" width="410" height="34" fill="#F3F6F9" stroke="none"/>
+<polyline points="450,350 40,350 40,384 450,384" fill="none" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="80" y1="350" x2="80" y2="384" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="60" y="372.0" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">D2</text>
+<text x="90" y="372.0" font-size="12" text-anchor="start" fill="#111111">Question sets: jobs, items, checks, history</text>
+<rect x="700" y="284" width="160" height="70" rx="0" fill="#EEEEEE" stroke="#6B6B6B" stroke-width="1.5"/>
+<text x="780.0" y="317.0" font-size="14" text-anchor="middle" fill="#111111" font-weight="600">Ollama</text>
+<text x="780.0" y="333.0" font-size="12" text-anchor="middle" fill="#444444">generator, checker</text>
+<rect x="40" y="430" width="180" height="80" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="40" y1="452" x2="220" y2="452" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="130.0" y="446" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">8.0</text>
+<text x="130.0" y="477.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Cite and store</text>
+<text x="130.0" y="493.0" font-size="12" text-anchor="middle" fill="#111111">evidence offsets</text>
+<rect x="500" y="430" width="180" height="80" rx="10" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.5"/>
+<line x1="500" y1="452" x2="680" y2="452" stroke="#B7791F" stroke-width="1.2"/>
+<text x="590.0" y="446" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">6.0</text>
+<text x="590.0" y="477.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Check</text>
+<text x="590.0" y="493.0" font-size="12" text-anchor="middle" fill="#111111">code and checker</text>
+<rect x="730" y="430" width="180" height="80" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="730" y1="452" x2="910" y2="452" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="820.0" y="446" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">5.0</text>
+<text x="820.0" y="477.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Generate</text>
+<text x="820.0" y="493.0" font-size="12" text-anchor="middle" fill="#111111">JSON schema</text>
+<rect x="610" y="580" width="180" height="80" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="610" y1="602" x2="790" y2="602" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="700.0" y="596" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">7.0</text>
+<text x="700.0" y="627.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Repair</text>
+<text x="700.0" y="643.0" font-size="12" text-anchor="middle" fill="#111111">failed slots</text>
+<polyline points="130,108 130,148" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="136.0" y="121" width="64.7" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="138" y="132" font-size="12" text-anchor="start" fill="#111111">lesson file</text>
+<polyline points="220,85 590,85 590,148" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="286.0" y="67" width="227.9" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="400" y="78" font-size="12" text-anchor="middle" fill="#111111">job request: lesson or topic, settings</text>
+<polyline points="220,190 268,190" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="229.5" y="172" width="29.0" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="244" y="183" font-size="12" text-anchor="middle" fill="#111111">text</text>
+<polyline points="360,230 360,278" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="366.0" y="247" width="86.4" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="368" y="258" font-size="12" text-anchor="start" fill="#111111">chunks, words</text>
+<polyline points="530,278 530,232" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="536.0" y="247" width="41.4" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="538" y="258" font-size="12" text-anchor="start" fill="#111111">chunks</text>
+<polyline points="680,190 728,190" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="683.3" y="172" width="41.4" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="704" y="183" font-size="12" text-anchor="middle" fill="#111111">scores</text>
+<polyline points="890,230 890,428" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="894.0" y="319" width="32.6" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="896" y="330" font-size="12" text-anchor="start" fill="#111111">slots</text>
+<polyline points="760,428 760,356" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="702.4" y="387" width="51.6" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="752" y="398" font-size="12" text-anchor="end" fill="#111111">prompts</text>
+<polyline points="830,356 830,428" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="834.0" y="387" width="33.8" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="836" y="398" font-size="12" text-anchor="start" fill="#111111">JSON</text>
+<polyline points="600,428 600,320 698,320" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="608.6" y="301" width="80.8" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="649" y="312" font-size="12" text-anchor="middle" fill="#111111">verifier calls</text>
+<polyline points="698,342 650,342 650,428" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="654.0" y="379" width="51.3" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="656" y="390" font-size="12" text-anchor="start" fill="#111111">verdicts</text>
+<polyline points="450,367 540,367 540,428" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="468.0" y="389" width="57.5" height="33" fill="#FFFFFF" opacity="0.92"/>
+<text x="470" y="400" font-size="12" text-anchor="start" fill="#111111">earlier</text>
+<text x="470" y="416" font-size="12" text-anchor="start" fill="#111111">questions</text>
+<polyline points="730,470 682,470" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="687.7" y="452" width="36.5" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="706" y="463" font-size="12" text-anchor="middle" fill="#111111">items</text>
+<polyline points="590,510 590,545 650,545 650,578" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="527.0" y="521" width="71.0" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="596" y="532" font-size="12" text-anchor="end" fill="#111111">failed slots</text>
+<polyline points="790,620 860,620 860,512" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="866.0" y="549" width="53.9" height="33" fill="#FFFFFF" opacity="0.92"/>
+<text x="868" y="560" font-size="12" text-anchor="start" fill="#111111">slots,</text>
+<text x="868" y="576" font-size="12" text-anchor="start" fill="#111111">feedback</text>
+<polyline points="500,470 222,470" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="246.7" y="452" width="228.6" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="361" y="463" font-size="12" text-anchor="middle" fill="#111111">checked items, best attempt per slot</text>
+<polyline points="130,430 130,386" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="136.0" y="403" width="137.3" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="138" y="414" font-size="12" text-anchor="start" fill="#111111">items, checks, offsets</text>
+<polyline points="40,367 26,367 26,85 38,85" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="28.0" y="239" width="76.2" height="17" fill="#FFFFFF" opacity="0.92"/>
+<text x="30" y="250" font-size="12" text-anchor="start" fill="#111111">question set</text>
+<rect x="40" y="540" width="210" height="116" rx="4" fill="#FFFFFF" stroke="#B8C2CC" stroke-width="1"/>
+<text x="50" y="558" font-size="12" text-anchor="start" fill="#111111" font-weight="600">Key</text>
+<rect x="50" y="570" width="26" height="14" rx="3" fill="#EEEEEE" stroke="#6B6B6B" stroke-width="1.2"/>
+<text x="84" y="581" font-size="12" text-anchor="start" fill="#111111">External entity</text>
+<rect x="50" y="592" width="26" height="14" rx="3" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="84" y="603" font-size="12" text-anchor="start" fill="#111111">Process</text>
+<rect x="50" y="614" width="26" height="14" rx="3" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="84" y="625" font-size="12" text-anchor="start" fill="#111111">Process detailed in 5.5</text>
+<rect x="50" y="636" width="26" height="14" rx="3" fill="#F3F6F9" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="84" y="647" font-size="12" text-anchor="start" fill="#111111">Data store (D)</text>
+</svg>

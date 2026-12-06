@@ -1,0 +1,171 @@
+/* Print stylesheet for the Thai specification (docs/spec/build/build_spec.py).
+   The build script prepends the @font-face rules with base64 data URIs, because Chromium
+   does not load fonts from file:// URLs when it prints a local page. */
+
+@page {
+  size: A4;
+  margin: 25mm 20mm 25mm 30mm;
+  @bottom-center {
+    content: counter(page);
+    font-family: "IBM Plex Sans Thai", sans-serif;
+    font-size: 9.5pt;
+    color: #444444;
+  }
+}
+
+@page :first {
+  @bottom-center { content: none; }
+}
+
+:root {
+  --ink: #111111;
+  --muted: #444444;
+  --line: #B8C2CC;
+  --head: #1F4E79;
+  --code-bg: #F3F6F9;
+}
+
+html {
+  /* IBM Plex draws all text. "Segoe UI Symbol" draws only what IBM Plex does not have: Greek
+     letters and other mathematical signs, subscripts and the check boxes of the quoted OCR
+     prompt. Bold is never synthesised, because Chromium prints a synthesised bold as a Type 3
+     font. The build check lists every embedded font. */
+  font-family: "IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif;
+  font-synthesis-weight: none;
+  font-size: 11pt;
+  color: var(--ink);
+}
+
+body {
+  margin: 0;
+  line-height: 1.8;
+  text-align: left;
+  font-kerning: normal;
+}
+
+p { margin: 0 0 0.6em 0; orphans: 3; widows: 3; }
+
+/* Headings: three numbered levels at most (บทที่ n, n.m, n.m.k). */
+h1, h2, h3 { color: var(--head); line-height: 1.5; font-weight: 600; break-after: avoid; }
+
+h1 {
+  break-before: page;
+  font-size: 20pt;
+  margin: 0 0 1.2em 0;
+  text-align: center;
+}
+h1 .chap-no { font-size: 16pt; }
+
+h2 { font-size: 14pt; margin: 1.4em 0 0.5em 0; }
+h3 { font-size: 12pt; margin: 1.1em 0 0.4em 0; }
+
+/* Captions are h6 so that Chromium adds them to the PDF outline; the build reads their pages
+   from the outline to fill the lists of figures and tables. */
+h6.cap {
+  font-size: 10.5pt;
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1.6;
+  margin: 0.4em 0 0 0;
+  text-align: center;
+}
+h6.cap .cap-no { font-weight: 600; }
+h6.tcap { text-align: left; margin: 1em 0 0.3em 0; break-after: avoid; }
+
+figure.fig {
+  margin: 1em 0 1.2em 0;
+  break-inside: avoid;
+  text-align: center;
+}
+figure.fig img { max-width: 100%; height: auto; }
+
+ul, ol { margin: 0 0 0.6em 0; padding-left: 1.6em; }
+li { margin: 0.1em 0; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 1em 0;
+  font-size: 9.5pt;
+  line-height: 1.5;
+}
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th, td {
+  border: 0.6pt solid var(--line);
+  padding: 3pt 5pt;
+  vertical-align: top;
+  text-align: left;
+}
+th { background: #E8F0FA; font-weight: 600; }
+td.req-id { white-space: nowrap; } /* requirement IDs such as FR-ACC-01 stay on one line */
+
+code {
+  /* Thai text inside code falls back to IBM Plex Sans Thai, since IBM Plex Mono has no Thai.
+     No bold is synthesised for code in headers, which Chromium would print as a Type 3 font. */
+  font-family: "IBM Plex Mono", "IBM Plex Sans Thai", "Segoe UI Symbol", monospace;
+  font-weight: 400;
+  font-synthesis: none;
+  font-size: 9pt;
+  background: var(--code-bg);
+  padding: 0 2pt;
+  border-radius: 2pt;
+}
+pre {
+  background: var(--code-bg);
+  border: 0.6pt solid var(--line);
+  padding: 6pt 8pt;
+  margin: 0 0 1em 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.45;
+}
+pre code { background: none; padding: 0; font-size: 8.5pt; }
+
+blockquote {
+  margin: 0 0 0.8em 0;
+  padding: 0.2em 0.8em;
+  border-left: 2pt solid var(--line);
+  color: var(--muted);
+}
+
+a { color: inherit; text-decoration: none; }
+
+/* Placeholders that a later step fills from evaluation reports (draft builds only). */
+.ph {
+  background: #FFF4D6;
+  border: 0.6pt solid #B7791F;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 8pt;
+  padding: 0 2pt;
+  word-break: break-all; /* long report#key names must wrap inside narrow table cells */
+}
+
+/* Cover */
+.cover {
+  height: 240mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+.cover .system { font-size: 30pt; font-weight: 600; color: var(--head); margin-bottom: 0.3em; }
+.cover .doc-title { font-size: 17pt; font-weight: 600; margin-bottom: 2.4em; line-height: 1.6; }
+.cover .line { font-size: 12pt; margin: 0.2em 0; }
+.cover .members { margin: 0.8em 0; font-size: 12pt; }
+.cover .version { margin-top: 2em; font-size: 11pt; color: var(--muted); }
+.cover .draft-mark {
+  margin-top: 1.5em; font-size: 11pt; color: #B7791F;
+  border: 0.8pt solid #B7791F; display: inline-block; padding: 2pt 10pt; align-self: center;
+}
+
+/* Contents and lists of figures and tables */
+.toc { margin: 0; padding: 0; list-style: none; }
+.toc li { margin: 0; }
+.toc a { display: flex; align-items: baseline; gap: 6pt; }
+.toc .t { flex: 0 1 auto; }
+.toc .dots { flex: 1 1 auto; border-bottom: 0.8pt dotted #888888; transform: translateY(-3pt); }
+.toc .pg { flex: 0 0 2.6em; text-align: right; }
+.toc .l1 { font-weight: 600; margin-top: 0.45em; }
+.toc .l2 { padding-left: 1.6em; }
+.toc .cap-entry { padding-left: 0; }
