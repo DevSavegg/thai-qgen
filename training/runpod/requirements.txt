@@ -1,0 +1,25 @@
+# Training stack for training/runpod/train_lora.py, pinned to the versions of our CPU smoke run
+# (Windows, Python 3.12.13, 2026-11-07; see training/runpod/README.md, "Smoke test").
+#
+# torch is NOT in this file: setup.sh installs the CUDA build first, from PyTorch's index,
+#   uv pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu126
+# (the smoke run used torch==2.14.1+cpu from https://download.pytorch.org/whl/cpu). cu126 runs on
+# any host driver that supports CUDA 12.x, and has kernels for A100 (sm_80), RTX 4090 (sm_89) and
+# H100 (sm_90). torch 2.15.0 only ships a cu132 build, which needs a CUDA 13 driver.
+#
+# constraints.txt pins every transitive dependency to the smoke run's versions.
+
+transformers==5.22.2
+peft==0.21.2
+trl==1.17.1
+datasets==5.1.0
+accelerate==1.15.0
+tokenizers==0.23.3
+safetensors==0.8.0
+huggingface-hub==2.4.0
+hf-xet==1.8.0
+jinja2==3.1.6
+numpy==2.5.4
+
+# Only for --load-in-4bit (QLoRA). Not exercised by the CPU smoke run (bitsandbytes needs a GPU).
+bitsandbytes==0.50.2
