@@ -12,6 +12,8 @@ first commit. A file fails when it:
 - contains a secret shape (an OpenAI-style `sk-` key, a RunPod `rpa_` key, a Hugging Face `hf_`
   token, a PEM block);
 - contains a machine path (a folder under a Windows user profile, or a folder on a G: drive);
+- is a notebook (.ipynb) with saved cell outputs: a run prints folders of the machine it ran on
+  and whatever the cells displayed, so a notebook is committed cleared;
 - contains a string from the local deny-list, tools/privacy_denylist.local.txt (git-ignored; one
   entry per line, lines starting with `#` are comments). It holds private deck prefixes, course
   codes and personal names, so the list itself is never published. Entries match
@@ -37,6 +39,7 @@ from __future__ import annotations
 
 import argparse
 import functools
+import json
 import re
 import subprocess
 import sys
@@ -243,6 +246,23 @@ def content_findings(path: str, text: str, denylist: list[str]) -> list[Finding]
     return findings
 
 
+def notebook_findings(path: str, text: str) -> list[Finding]:
+    """
+    Applies the notebook rule: a notebook is committed without saved outputs.
+
+    @param path the repository path of a .ipynb file
+    @param text the file content
+    @return one finding when a code cell holds outputs or the file cannot be read as a notebook,
+            none when every code cell is cleared
+    """
+    try:
+        cells = json.loads(text)["cells"]
+        has_outputs = any(cell.get("outputs") for cell in cells if cell.get("cell_type") == "code")
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return [Finding(path, "notebook cannot be read")]
+    return [Finding(path, "notebook with saved outputs")] if has_outputs else []
+
+
 def pdf_text(file: Path) -> str:
     """
     Extracts the text the content rules read from a PDF: every page's text, then its metadata.
@@ -303,6 +323,8 @@ def check(root: Path, denylist: list[str]) -> list[Finding]:
         if size <= MAX_SPEC_PDF_BYTES:
             text = file_text(file)
             findings.extend(content_findings(path, text, denylist))
+            if path.lower().endswith(".ipynb"):
+                findings.extend(notebook_findings(path, text))
     return findings
 
 

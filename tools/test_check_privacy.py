@@ -5,6 +5,7 @@ The secret and path fixtures are built by concatenation, so this file does not t
 it tests when the repository itself is scanned.
 """
 
+import json
 import subprocess
 from pathlib import Path
 
@@ -75,6 +76,38 @@ def rules(root: Path, denylist: list[str] | None = None) -> set[tuple[str, str]]
     """
     entries = [entry.casefold() for entry in denylist or []]
     return {(finding.path, finding.rule) for finding in cp.check(root, entries)}
+
+
+def notebook(outputs: list) -> str:
+    """
+    Builds the text of a notebook with one markdown cell and one code cell.
+
+    @param outputs the saved outputs of the code cell
+    @return the notebook as JSON text
+    """
+    cells = [{"cell_type": "markdown", "metadata": {}, "source": ["# Title"]},
+             {"cell_type": "code", "metadata": {}, "source": ["print(1)"], "execution_count": None,
+              "outputs": outputs}]
+    return json.dumps({"cells": cells, "metadata": {}, "nbformat": 4, "nbformat_minor": 5})
+
+
+def test_a_cleared_notebook_passes(tmp_path):
+    root = git_repo(tmp_path)
+    write(root, "notebooks/demo.ipynb", notebook([]))
+    assert rules(root) == set()
+
+
+def test_a_notebook_with_saved_outputs_fails(tmp_path):
+    root = git_repo(tmp_path)
+    write(root, "notebooks/demo.ipynb",
+          notebook([{"output_type": "stream", "name": "stdout", "text": ["1\n"]}]))
+    assert rules(root) == {("notebooks/demo.ipynb", "notebook with saved outputs")}
+
+
+def test_a_broken_notebook_fails(tmp_path):
+    root = git_repo(tmp_path)
+    write(root, "notebooks/demo.ipynb", "{not a notebook")
+    assert rules(root) == {("notebooks/demo.ipynb", "notebook cannot be read")}
 
 
 def test_a_clean_repository_passes(tmp_path, capsys):

@@ -77,6 +77,7 @@ manifests, build script and cover template are English text and are checked."""
 TEXT_SUFFIXES = frozenset({
     ".py", ".md", ".txt", ".toml", ".yaml", ".yml", ".json", ".sh", ".ps1", ".ts", ".tsx", ".js",
     ".jsx", ".mjs", ".cjs", ".css", ".html", ".gotmpl", ".cfg", ".ini", ".example", ".svg",
+    ".ipynb",
 })
 """File suffixes read as text; other files are skipped."""
 
