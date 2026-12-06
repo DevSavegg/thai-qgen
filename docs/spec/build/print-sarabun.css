@@ -1,0 +1,220 @@
+/* Print stylesheet of the "sarabun" typography (docs/spec/build/build_spec.py): the layout of a
+   formal Thai report. TH Sarabun PSK, 16 pt text, 24 pt chapter titles, Thai distributed
+   alignment. The font is read from the fonts installed on the build machine; the build script
+   prepends the @font-face rule of IBM Plex Mono, which draws code. */
+
+@page {
+  size: A4;
+  margin: 25mm 20mm 25mm 30mm;
+  @bottom-center {
+    content: counter(page);
+    font-family: "TH SarabunPSK", sans-serif;
+    font-size: 14pt;
+    color: #000000;
+  }
+}
+
+@page :first {
+  @bottom-center { content: none; }
+}
+
+/* TH Sarabun PSK draws small for its point size, so a fallback glyph next to it looks too large
+   and Thai text inside code looks too small. These two faces scale the fallback fonts to match:
+   mathematical signs in running text, and Thai characters inside code. Both read the installed
+   font, so the PDF embeds the same fonts as before. */
+@font-face {
+  font-family: "Spec Symbols";
+  src: local("Segoe UI Symbol");
+  size-adjust: 72%;
+}
+@font-face {
+  font-family: "Spec Code Thai";
+  src: local("THSarabunPSK"), local("TH SarabunPSK");
+  size-adjust: 145%;
+  unicode-range: U+0E00-0E7F;
+}
+
+:root {
+  --ink: #000000;
+  --muted: #333333;
+  --line: #7F7F7F;
+  --head-bg: #EDEDED;
+  --code-bg: #F4F4F4;
+}
+
+html {
+  /* TH Sarabun PSK draws all text. "Segoe UI Symbol" draws only what it does not have: Greek
+     letters and other mathematical signs, subscripts and the check boxes of the quoted OCR
+     prompt. Bold is the font's own bold face; none is synthesised, because Chromium prints a
+     synthesised bold as a Type 3 font. The build check lists every embedded font. */
+  font-family: "TH SarabunPSK", "Spec Symbols", "Segoe UI Symbol", sans-serif;
+  font-synthesis: none;
+  font-size: 16pt;
+  color: var(--ink);
+}
+
+body {
+  margin: 0;
+  line-height: 1.2;
+  font-kerning: normal;
+}
+
+/* Thai distributed alignment: both edges flush, with the extra space shared between character
+   clusters as well as between words. The last line of a paragraph stays left-aligned. */
+p, li {
+  text-align: justify;
+  text-justify: inter-character;
+}
+
+p { margin: 0 0 0.35em 0; orphans: 2; widows: 2; }
+body > p { text-indent: 12.7mm; }
+
+/* A paragraph that introduces a table, a figure or a list stays on the page where that table,
+   figure or list starts. */
+p.keep-next { break-after: avoid; }
+
+/* Headings: three numbered levels at most (บทที่ n, n.m, n.m.k). */
+h1, h2, h3 { color: var(--ink); line-height: 1.2; font-weight: 700; break-after: avoid; }
+
+h1 {
+  break-before: page;
+  font-size: 24pt;
+  margin: 0 0 0.8em 0;
+  text-align: center;
+}
+h1 .chap-no { font-size: 24pt; }
+
+h2 { font-size: 20pt; margin: 0.7em 0 0.25em 0; }
+h3 { font-size: 18pt; margin: 0.55em 0 0.2em 0; }
+
+/* Captions are h6 so that Chromium adds them to the PDF outline; the build reads their pages
+   from the outline to fill the lists of figures and tables. */
+h6.cap {
+  font-size: 16pt;
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1.2;
+  margin: 0.3em 0 0 0;
+  text-align: center;
+}
+h6.cap .cap-no { font-weight: 700; }
+h6.tcap { text-align: left; margin: 0.6em 0 0.2em 0; break-after: avoid; }
+
+figure.fig {
+  margin: 0.6em 0 0.8em 0;
+  break-inside: avoid;
+  text-align: center;
+}
+/* A figure never takes more than about five eighths of the text height, so that it moves to
+   the next page less often and leaves a smaller gap when it does. */
+figure.fig img { max-width: 100%; max-height: 155mm; height: auto; }
+
+ul, ol { margin: 0 0 0.35em 0; padding-left: 12.7mm; }
+li { margin: 0; break-inside: avoid; }
+/* An English reference is justified between its words, not between its letters. */
+li.latin { text-justify: inter-word; }
+/* A list item that holds a code block may continue on the next page; kept whole, it would
+   take its heading and introduction with it and leave a blank area behind. */
+li:has(pre) { break-inside: auto; }
+
+/* Tables break between rows and repeat their header row on each page. A row is never split. */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 0.7em 0;
+  font-size: 14pt;
+  line-height: 1.15;
+}
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th, td {
+  border: 0.6pt solid var(--line);
+  padding: 1.5pt 4pt;
+  vertical-align: top;
+  text-align: left;
+}
+th { background: var(--head-bg); font-weight: 700; }
+td.req-id { white-space: nowrap; } /* requirement IDs such as FR-ACC-01 stay on one line */
+
+code {
+  /* Thai text inside code falls back to TH Sarabun PSK, since IBM Plex Mono has no Thai. The
+     size is relative, so code matches the x-height of the text around it in paragraphs and in
+     tables. No bold is synthesised for code in headers. */
+  font-family: "IBM Plex Mono", "Spec Code Thai", "TH SarabunPSK", "Segoe UI Symbol", monospace;
+  font-weight: 400;
+  font-synthesis: none;
+  font-size: 0.66em;
+  background: var(--code-bg);
+  padding: 0 1.5pt;
+  border-radius: 2pt;
+}
+/* Nothing may be wider than the text area: Edge prints the whole document smaller to fit the
+   widest element, and the text is then no longer 16 pt. A long word therefore breaks when it
+   must, and code in a table cell may break at any character, so a table always fits. That rule
+   alone lets the table squeeze a column of short code down to one letter, so the build keeps
+   short code in a cell on one line (class nw) and gives long code break points after its
+   separators (wbr), which the browser uses before it breaks inside a word. */
+body { overflow-wrap: break-word; }
+td code, th code { overflow-wrap: anywhere; }
+code.nw, td.nw, th.nw { white-space: nowrap; }
+pre {
+  background: var(--code-bg);
+  border: 0.6pt solid var(--line);
+  padding: 5pt 7pt;
+  margin: 0 0 0.6em 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.35;
+  text-align: left;
+  font-size: 16pt;
+}
+pre code { background: none; padding: 0; font-size: 0.6em; }
+
+blockquote {
+  margin: 0 0 0.5em 0;
+  padding: 0.1em 0.8em;
+  border-left: 2pt solid var(--line);
+  color: var(--muted);
+}
+blockquote p { text-indent: 0; }
+
+a { color: inherit; text-decoration: none; }
+
+/* Placeholders that a later step fills from evaluation reports (draft builds only). */
+.ph {
+  background: #FFF4D6;
+  border: 0.6pt solid #B7791F;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.55em;
+  padding: 0 2pt;
+  word-break: break-all; /* long report#key names must wrap inside narrow table cells */
+}
+
+/* Cover */
+.cover {
+  height: 240mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+.cover .system { font-size: 36pt; font-weight: 700; margin-bottom: 0.2em; }
+.cover .doc-title { font-size: 24pt; font-weight: 700; margin-bottom: 2em; line-height: 1.3; }
+.cover .line { font-size: 18pt; margin: 0.1em 0; }
+.cover .members { margin: 0.6em 0; font-size: 18pt; }
+.cover .version { margin-top: 1.6em; font-size: 16pt; color: var(--muted); }
+.cover .draft-mark {
+  margin-top: 1.2em; font-size: 16pt; color: #B7791F;
+  border: 0.8pt solid #B7791F; display: inline-block; padding: 2pt 10pt; align-self: center;
+}
+
+/* Contents and lists of figures and tables */
+.toc { margin: 0; padding: 0; list-style: none; }
+.toc li { margin: 0; text-align: left; }
+.toc a { display: flex; align-items: baseline; gap: 6pt; }
+.toc .t { flex: 0 1 auto; }
+.toc .dots { flex: 1 1 auto; border-bottom: 0.8pt dotted #555555; transform: translateY(-3pt); }
+.toc .pg { flex: 0 0 2.4em; text-align: right; }
+.toc .l1 { font-weight: 700; margin-top: 0.3em; }
+.toc .l2 { padding-left: 12.7mm; }
+.toc .cap-entry { padding-left: 0; }

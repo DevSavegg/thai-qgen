@@ -10,6 +10,15 @@ prose must not name configuration settings. The same script builds the Thai NLP 
 [docs/nlp-report/](../nlp-report/) with `--doc docs/nlp-report`; without `--doc` it builds this
 folder.
 
+The optional `typography` key of the manifest selects the fonts and the style sheet:
+
+| Value | Text | Layout | Style sheet |
+|---|---|---|---|
+| `plex` (default) | IBM Plex Sans Thai, 11 pt | Left-aligned, the screen fonts of the web app | `build/print.css` |
+| `sarabun` | TH Sarabun PSK, 16 pt; chapter titles 24 pt, sections 20 pt, subsections 18 pt, tables 14 pt | Thai distributed alignment, first-line indent, margins 30 mm left, 20 mm right, 25 mm top and bottom | `build/print-sarabun.css` |
+
+This specification uses `sarabun`. The NLP report has no `typography` key and prints with `plex`.
+
 ## Build
 
 ```sh
@@ -22,20 +31,55 @@ uv run --group docs python docs/spec/build/build_spec.py --check          # chec
 - The final build refuses to run while any `{{metric:<report>#<key>}}` placeholder is unfilled.
   The draft build shows placeholders in yellow and lists them at the end of its output.
 - Edge comes from `--edge`, then `QGEN_EDGE`, then the standard install path.
-- Fonts come from `frontend/public/fonts/` (IBM Plex Sans Thai and IBM Plex Mono, embedded as
-  data URIs). The same `@font-face` rules are written into each SVG figure, because an SVG
-  embedded as an image cannot use the page's fonts. Segoe UI Symbol (a Windows font) is the
-  fallback for the few characters Plex lacks: Greek letters, square roots, norm bars and check
-  boxes.
-- Synthetic bold is turned off (`font-synthesis-weight: none`), because Chromium prints it as a
-  Type3 font that has no text layer.
+- The IBM Plex fonts come from `frontend/public/fonts/` (IBM Plex Sans Thai and IBM Plex Mono,
+  embedded as data URIs). The same `@font-face` rules are written into each SVG figure, because an
+  SVG embedded as an image cannot use the page's fonts. Segoe UI Symbol (a Windows font) is the
+  fallback for the few characters the text font lacks: Greek letters, square roots, norm bars and
+  check boxes.
+- The `sarabun` typography reads TH Sarabun PSK from the fonts installed on the build machine
+  (`THSarabun.ttf`, `THSarabun Bold.ttf`, `THSarabun Italic.ttf`, `THSarabun BoldItalic.ttf`, in
+  the Windows font folders or in the folder named by `QGEN_SYSTEM_FONTS`). The build stops with a
+  message when one is missing. Code stays in IBM Plex Mono, because TH Sarabun PSK has no
+  monospaced face. The text of each SVG figure is set in TH Sarabun PSK as well, with its font
+  sizes multiplied by 1.35 so that labels keep their apparent size; monospaced labels are left as
+  drawn.
+- Synthetic bold is turned off (`font-synthesis-weight: none` or `font-synthesis: none`), because
+  Chromium prints it as a Type3 font that has no text layer.
+- Page breaks: a table row is never split, and a table that continues on the next page repeats its
+  header row. A paragraph that introduces a table or a list stays on the page where that table or
+  list starts (the build marks it with the class `keep-next`); so do a paragraph in front of a
+  code block and a paragraph of at most 220 characters in front of a figure. A figure is never
+  split and is at most 155 mm tall.
+- Line breaks in the `sarabun` typography: short code in a table cell (up to 20 characters, no
+  spaces) stays on one line. Longer code in a table, and code of more than 12 characters in a
+  paragraph or a list, gets break points after its separators (`_`, `/`, `.`, `:`, `-`), so a
+  narrow column breaks a path or a setting name between its parts and a paragraph line in front
+  of a long code span is not stretched. A table cell that holds at most 16 characters of plain
+  text stays on one line in a table of up to 6 columns. A list item whose letters are mostly
+  Latin (an English reference) is justified between words, not between letters.
+- A fenced code block indented under a list item is converted to an indented code block of that
+  item before Python-Markdown runs, which reads a fence only at the left margin. The numbered
+  list then continues after the block.
+- TH Sarabun PSK draws small for its point size. `print-sarabun.css` therefore scales the two
+  fallbacks with `size-adjust`: Segoe UI Symbol in running text to 72%, and TH Sarabun PSK for
+  Thai characters inside code to 145%.
+- A figure that does not fit under the text before it moves to the next page and leaves the rest
+  of the page empty. In the chapters, the paragraphs that discuss a figure therefore come before
+  it where that fills the page, and after it where the figure fits under its one-line
+  introduction; a figure always stays in the section that mentions it.
 
 ## What `--check` verifies
 
 - Page count, figure and table counts, unfilled placeholders, and that the contents titles and
   page numbers match the PDF outline.
-- Every embedded font is IBM Plex Sans Thai, IBM Plex Mono or Segoe UI Symbol; any other font
-  (an Arial fallback, a Type3 font) fails the check.
+- Every embedded font belongs to the document's typography: IBM Plex Sans Thai, IBM Plex Mono and
+  Segoe UI Symbol for `plex`; TH Sarabun PSK, IBM Plex Mono and Segoe UI Symbol for `sarabun`. Any
+  other font (an Arial fallback, a Type3 font) fails the check.
+- For `sarabun`, the size the body text prints at (font size times the scale of the text matrix,
+  read with PDFium): at least 15% of the text must print at 16 pt. Edge prints the whole document
+  smaller when one element is wider than the text area, such as a table cell with a long string
+  that cannot wrap, and every size in the PDF then shrinks by the same factor. `print-sarabun.css`
+  lets code in table cells break at any character as a last resort for that reason.
 - The Thai text layer, read with PDFium (pypdfium2): no U+FFFD characters, the counts of mai ek,
   mai tho, mai taikhu and sara am reach at least 95% of the counts in the Markdown sources, and a
   PDFium search for a few common Thai words finds at least 95% of their source occurrences.

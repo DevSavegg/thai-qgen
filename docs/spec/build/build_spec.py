@@ -16,6 +16,11 @@ replaced with the heading texts as written, because Chromium builds them from pa
 IBM Plex fonts as base64 @font-face rules, because Chromium does not load fonts from file://
 URLs when it prints a local page.
 
+A manifest may name a typography (TYPOGRAPHIES). "plex", the default, prints with IBM Plex Sans
+Thai and print.css. "sarabun" prints with TH Sarabun PSK (16 pt text, 24 pt chapter titles, Thai
+distributed alignment) and print-sarabun.css; the font is read from the fonts installed on the
+build machine, and code stays in IBM Plex Mono.
+
 Usage (from the repository root):
 
     uv run --group docs python docs/spec/build/build_spec.py --draft
@@ -29,8 +34,8 @@ boxes. Without `--draft` the build refuses to run while any placeholder is unfil
 the final PDF into the document folder (docs/spec/Thai-QGen-spec.pdf). `--check` opens
 the PDF with pypdf for fonts and page count and with PDFium for the Thai text layer and search
 counts. It prints the page count and the embedded fonts with their pages, fails on any
-font outside IBM Plex Sans Thai, IBM Plex Mono and Segoe UI Symbol (the fallback for Greek letters
-and a few symbols), compares the contents titles and page numbers with the PDF outline, and fails
+font outside the document's typography (for "plex": IBM Plex Sans Thai, IBM Plex Mono and Segoe
+UI Symbol, the fallback for Greek letters and a few symbols), compares the contents titles and page numbers with the PDF outline, and fails
 on any unfilled placeholder (with `--draft`, placeholders are reported but do not fail the check).
 It then reads the text layer with PDFium: it fails on U+FFFD, on Thai tone-mark and sara am counts
 below 95% of the Markdown sources, and on PDFium search hits for common Thai words below 95% of
@@ -77,6 +82,11 @@ TOC_FILE_NAME = "toc.json"
 # The manifest every document folder holds (see load_manifest()).
 MANIFEST_NAME = "document.json"
 MANIFEST_KEYS = ("title", "version", "pdf", "cover", "chapters", "no_config_names")
+# Optional manifest key that names the fonts and style sheet (TYPOGRAPHIES); "plex" when absent.
+TYPOGRAPHY_KEY = "typography"
+DEFAULT_TYPOGRAPHY = "plex"
+# Folder of installed fonts, for typographies that print with fonts installed on the machine.
+SYSTEM_FONTS_ENV = "QGEN_SYSTEM_FONTS"
 
 EDGE_ENV = "QGEN_EDGE"
 DEFAULT_EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
@@ -105,6 +115,57 @@ REQUIRED_FONT = "IBMPlexSansThai"
 # letters, math signs and subscripts in the formulas, and the check boxes of the quoted OCR
 # prompt (appendix D).
 ALLOWED_FONTS = ("IBMPlexSansThai", "IBMPlexMono", "SegoeUISymbol")
+
+
+@dataclass(frozen=True)
+class Typography:
+    """
+    The fonts and style sheet a document is printed with.
+
+    @param name the manifest value that selects it
+    @param css the style sheet, a file next to this script
+    @param embedded the FONT_FACES rows embedded in the page as data URIs
+    @param system_fonts font files that must be installed on the build machine; the style sheet
+           names their family, and Edge reads them from the system
+    @param required_font the PDF font-name prefix that must be embedded
+    @param allowed_fonts the PDF font-name prefixes that may be embedded
+    @param figure_family the font-family forced on the proportional text of SVG figures, or ""
+           to leave the figures as drawn
+    @param figure_scale the factor applied to the font sizes of that text, so that it keeps its
+           apparent size and width in the other family
+    @param break_long_code whether long code outside code blocks gets break points after its
+           separators; the style sheet must then keep short code in table cells on one line
+           (class nw)
+    @param body_pt the size the body text must print at, in points, or 0 to skip that check
+    """
+
+    name: str
+    css: str
+    embedded: tuple[tuple[str, int, str, str], ...]
+    system_fonts: tuple[str, ...] = ()
+    required_font: str = REQUIRED_FONT
+    allowed_fonts: tuple[str, ...] = ALLOWED_FONTS
+    figure_family: str = ""
+    figure_scale: float = 1.0
+    body_pt: float = 0.0
+    break_long_code: bool = False
+
+
+TYPOGRAPHIES = {
+    # IBM Plex Sans Thai, 11 pt, left-aligned: the screen fonts of the web app.
+    "plex": Typography(name="plex", css="print.css", embedded=FONT_FACES),
+    # TH Sarabun PSK, 16 pt body and 24 pt chapter titles, Thai distributed alignment: the
+    # layout of formal Thai reports. Code stays in IBM Plex Mono, which TH Sarabun PSK lacks.
+    "sarabun": Typography(
+        name="sarabun", css="print-sarabun.css",
+        embedded=tuple(face for face in FONT_FACES if face[0] == "IBM Plex Mono"),
+        system_fonts=("THSarabun.ttf", "THSarabun Bold.ttf", "THSarabun Italic.ttf",
+                      "THSarabun BoldItalic.ttf"),
+        required_font="THSarabunPSK",
+        allowed_fonts=("THSarabunPSK", "IBMPlexMono", "SegoeUISymbol"),
+        figure_family='"TH SarabunPSK", "Segoe UI Symbol", sans-serif',
+        figure_scale=1.35, body_pt=16.0, break_long_code=True),
+}
 # Characters and words the text-layer check counts in the PDF and in the sources.
 THAI_MARKS = (("่", "mai ek"), ("้", "mai tho"), ("็", "mai taikhu"),
               ("ำ", "sara am"))
@@ -118,6 +179,34 @@ FIG_CAPTION_RE = re.compile(r"^รูปที่ ([0-9]+|[ก-ฮ])\.([0-9]+) "
 TABLE_CAPTION_RE = re.compile(r"^ตารางที่ ([0-9]+|[ก-ฮ])\.([0-9]+) ")
 FIG_FILE_RE = re.compile(r"fig-(\d{2})-(\d{2})-[a-z0-9-]+\.svg$")
 # A table cell that holds only a requirement ID (FR-ACC-01, NFR-02, IR-05).
+# A paragraph in front of a figure counts as its introduction, and stays on the figure's page, up
+# to this many characters of text (about two printed lines). A longer paragraph is body text.
+FIGURE_INTRO_CHARS = 220
+KEEP_NEXT_RE = re.compile(
+    r'<p>((?:(?!</p>).)*)</p>(\s*)(?=(<h6 class="cap tcap"|<figure class="fig"|<ul>|<ol>|<pre>))', re.DOTALL)
+# Code without spaces. In a table cell a short span (a file suffix, an error code, a setting) is
+# kept on one line; Chromium would otherwise break it at a hyphen or a slash in a narrow column.
+# A longer span anywhere outside a code block (a path, a URL, a long setting name) may break
+# after a separator, so that a narrow column breaks it between its parts and a paragraph line in
+# front of it is not stretched across the page.
+# A table cell that holds only a few characters of plain text (a yes or no, a type, a short
+# header) also stays on one line, so the table does not squeeze its column and split the word.
+TABLE_CELL_RE = re.compile(r"<(t[dh])((?: [^>]*)?)>(.*?)</\1>", re.DOTALL)
+CELL_CODE_RE = re.compile(r"<code>([^<\s]+)</code>")
+LONG_CODE_RE = re.compile(r"(?<!<pre>)<code>([^<\s]+)</code>")
+SHORT_CODE_CHARS = 20
+SHORT_CELL_CHARS = 16
+# Outside tables, code longer than this gets break points: a line in front of a code span that
+# cannot break is spread across the page by the distributed alignment.
+INLINE_CODE_CHARS = 12
+# A list item whose letters are mostly Latin (an English reference) is justified between words;
+# spreading its letters apart, as the Thai distributed alignment does, makes it hard to read.
+LIST_ITEM_RE = re.compile(r"<li>((?:(?!<li>|</li>).)*)</li>", re.DOTALL)
+LATIN_SHARE = 0.6
+# A table with more columns than this has no room to keep its short cells on one line.
+SHORT_CELL_MAX_COLUMNS = 6
+TABLE_RE = re.compile(r"<table>.*?</table>", re.DOTALL)
+CODE_BREAK_RE = re.compile(r"(?<=[_/.:=,-])(?=[A-Za-z&{\[])|(?<=[/:])(?=\d)")
 REQ_ID_CELL_RE = re.compile(r"<td>((?:FR-[A-Z]+|NFR|IR)-\d+)</td>")
 
 # Thai writing rules that a script can check (listed in docs/spec/README.md, "Source rules the build checks").
@@ -215,6 +304,16 @@ class Manifest:
     cover_file: Path
     chapters: tuple[str, ...]
     no_config_names: tuple[str, ...] = ()
+    typography: str = DEFAULT_TYPOGRAPHY
+
+    @property
+    def style(self) -> Typography:
+        """
+        Names the fonts and style sheet of the document.
+
+        @return the typography the manifest selects
+        """
+        return TYPOGRAPHIES[self.typography]
 
     @property
     def figures_dir(self) -> Path:
@@ -271,7 +370,8 @@ def load_manifest(doc_dir: Path) -> Manifest:
     unless the cover file overrides it), `pdf` (file name of the final PDF, written into the
     folder), `cover` (path of the cover file, relative to the folder; it need not exist),
     `chapters` (Markdown file names in print order) and `no_config_names` (chapter-name
-    prefixes whose prose must not name configuration settings; may be empty).
+    prefixes whose prose must not name configuration settings; may be empty). The optional key
+    `typography` names one of TYPOGRAPHIES ("plex" when absent).
 
     @param doc_dir the document folder, such as docs/spec or docs/nlp-report
     @return the manifest with paths resolved against the folder
@@ -305,11 +405,15 @@ def load_manifest(doc_dir: Path) -> Manifest:
         raise BuildError(f"{path}: pdf must end in .pdf")
     if len(set(data["chapters"])) != len(data["chapters"]):
         raise BuildError(f"{path}: a chapter is listed twice")
+    typography = data.get(TYPOGRAPHY_KEY, DEFAULT_TYPOGRAPHY)
+    if typography not in TYPOGRAPHIES:
+        raise BuildError(f"{path}: {TYPOGRAPHY_KEY} must be one of "
+                         f"{', '.join(sorted(TYPOGRAPHIES))}")
     root = doc_dir.resolve()
     return Manifest(root=root, title=data["title"].strip(), version=data["version"].strip(),
                     pdf_name=data["pdf"], cover_file=(root / data["cover"]).resolve(),
                     chapters=tuple(data["chapters"]),
-                    no_config_names=tuple(data["no_config_names"]))
+                    no_config_names=tuple(data["no_config_names"]), typography=typography)
 
 
 def resolve_doc_dir(value: Path) -> Path:
@@ -372,16 +476,43 @@ def _unquote(value: str) -> str:
     return value
 
 
-def font_face_css(fonts_dir: Path) -> str:
+def system_fonts_dirs() -> list[Path]:
     """
-    Builds @font-face rules with the font files embedded as base64 data URIs.
+    Lists the folders where the machine keeps installed fonts.
+
+    @return the folder named by QGEN_SYSTEM_FONTS when it is set, otherwise the Windows font
+            folders of the machine and of the user
+    """
+    if os.environ.get(SYSTEM_FONTS_ENV):
+        return [Path(os.environ[SYSTEM_FONTS_ENV])]
+    folders = []
+    if os.environ.get("WINDIR"):
+        folders.append(Path(os.environ["WINDIR"]) / "Fonts")
+    if os.environ.get("LOCALAPPDATA"):
+        folders.append(Path(os.environ["LOCALAPPDATA"]) / "Microsoft" / "Windows" / "Fonts")
+    return folders
+
+
+def font_face_css(fonts_dir: Path, typography: Typography | None = None) -> str:
+    """
+    Builds @font-face rules with the font files embedded as base64 data URIs, and checks that
+    the fonts the typography reads from the system are installed.
 
     @param fonts_dir the folder that holds the IBM Plex woff2 files
+    @param typography the fonts of the document (the IBM Plex typography when None)
     @return CSS text
-    @throws BuildError when a font file is missing
+    @throws BuildError when a font file is missing or a system font is not installed
     """
+    typography = typography or TYPOGRAPHIES[DEFAULT_TYPOGRAPHY]
+    folders = system_fonts_dirs()
+    absent = [name for name in typography.system_fonts
+              if not any((folder / name).exists() for folder in folders)]
+    if absent:
+        raise BuildError(f"fonts not installed: {', '.join(absent)} (looked in "
+                         f"{', '.join(str(f) for f in folders)}). Install TH Sarabun PSK, or set "
+                         f"{SYSTEM_FONTS_ENV} to the folder that holds the files.")
     rules = []
-    for family, weight, name, subset in FONT_FACES:
+    for family, weight, name, subset in typography.embedded:
         path = fonts_dir / name
         if not path.exists():
             raise BuildError(f"font file not found: {path}. Pass --fonts-dir with the folder that "
@@ -549,13 +680,13 @@ def endpoints_markdown(yaml_text: str, appendix_letter: str = "ค") -> str:
     by_tag: dict[str, list[dict]] = {}
     for op in operations:
         by_tag.setdefault(op["tag"] or "other", []).append(op)
-    parts = [(f"สัญญา API ฉบับนี้มี path ทั้งหมด {len({op['path'] for op in operations})} รายการ "
+    parts = [(f"ข้อกำหนด OpenAPI ฉบับนี้มี path ทั้งหมด {len({op['path'] for op in operations})} รายการ "
               f"และ operation ทั้งหมด {len(operations)} รายการ ตารางด้านล่างสร้างจากไฟล์ "
               "`docs/api/openapi.yaml` ทุกครั้งที่สร้างเอกสาร\n")]
     for number, (tag, ops) in enumerate(by_tag.items(), start=1):
         title = TAG_TITLES.get(tag, tag)
         parts.append(f"*ตารางที่ {appendix_letter}.{number} endpoint กลุ่ม{title}*\n")
-        parts.append("| Method | Path | operationId | สิทธิ์ | Status | คำอธิบาย (จากสัญญา) |")
+        parts.append("| Method | Path | operationId | สิทธิ์ | Status | คำอธิบาย (จากข้อกำหนด) |")
         parts.append("|---|---|---|---|---|---|")
         for op in ops:
             access = "สาธารณะ" if op["public"] else ("owner" if tag == "admin" else "ผู้ใช้ที่เข้าระบบ")
@@ -624,6 +755,28 @@ def expand_directives(text: str, cover: dict, draft: bool, doc: Document) -> str
 # --------------------------------------------------------------------------- HTML assembly
 
 
+# A fenced code block indented under a list item. Python-Markdown reads a fence only at the left
+# margin, so an indented one would print as inline code and end the list.
+LIST_FENCE_RE = re.compile(r"^( {2,4})(`{3,})[^\n]*\n(.*?)\n\1\2[ \t]*$", re.DOTALL | re.MULTILINE)
+
+
+def indent_list_code(text: str) -> str:
+    """
+    Rewrites each fenced code block that is indented under a list item as an indented code block
+    of that item (8 spaces), which Python-Markdown keeps inside the item.
+
+    @param text Markdown source
+    @return the source with those blocks rewritten
+    """
+    def block(match: re.Match) -> str:
+        indent = match.group(1)
+        lines = [line[len(indent):] if line.startswith(indent) else line.lstrip()
+                 for line in match.group(3).split("\n")]
+        return "\n".join((" " * 8 + line) if line else "" for line in lines)
+
+    return LIST_FENCE_RE.sub(block, text)
+
+
 def markdown_to_html(text: str) -> str:
     """
     Converts Markdown to HTML with the extensions the chapters use.
@@ -636,21 +789,60 @@ def markdown_to_html(text: str) -> str:
         import markdown
     except ImportError as exc:
         raise BuildError("Python-Markdown is missing; run with `uv run --group docs`") from exc
+    text = indent_list_code(text)
     return markdown.markdown(text, extensions=["tables", "attr_list", "fenced_code"],
                              output_format="html")
 
 
-def svg_data_uri(path: Path, fonts_css: str = "") -> str:
+def restyle_svg_text(text: str, family: str, scale: float) -> str:
+    """
+    Sets the proportional text of an SVG figure in another font family. The opening tags of the
+    svg, text and tspan elements are rewritten: a font-family that is not monospaced becomes
+    `family`, and the font-size of an element that is not monospaced is multiplied by `scale`.
+    Monospaced labels (code) keep their font and size.
+
+    @param text the SVG source
+    @param family the font-family value to write
+    @param scale the factor for font sizes
+    @return the SVG source with the fonts replaced
+    """
+    def tag(match: re.Match) -> str:
+        """
+        Rewrites one opening tag.
+
+        @param match an svg, text or tspan opening tag
+        @return the tag with its family and size replaced, or unchanged when it is monospaced
+        """
+        opening = match.group(0)
+        current = re.search(r"""font-family=(['"])(.*?)\1""", opening)
+        if current and "mono" in current.group(2).lower():
+            return opening
+        if current:
+            quote = "'" if '"' in family else '"'
+            opening = opening.replace(current.group(0), f"font-family={quote}{family}{quote}")
+        return re.sub(r'font-size="([0-9.]+)"',
+                      lambda m: f'font-size="{round(float(m.group(1)) * scale, 2):g}"', opening)
+
+    return re.sub(r"<(?:svg|text|tspan)\b[^>]*>", tag, text)
+
+
+def svg_data_uri(path: Path, fonts_css: str = "", typography: Typography | None = None) -> str:
     """
     Encodes an SVG file for embedding in the HTML. A figure printed as an image cannot use the
     page's @font-face rules, so the rules are copied into a <style> element at the start of the
-    SVG; the figure then draws with IBM Plex like the text around it.
+    SVG; the figure then draws with the embedded fonts like the text around it. A typography
+    with a figure family also replaces the proportional font of the figure (restyle_svg_text),
+    which Edge reads from the fonts installed on the machine.
 
     @param path an SVG file
     @param fonts_css @font-face rules to place inside the SVG (empty to embed the file as is)
+    @param typography the fonts of the document (None leaves the figure's own fonts)
     @return the file as a base64 data URI
     """
     raw_svg = path.read_bytes()
+    if typography and typography.figure_family:
+        raw_svg = restyle_svg_text(raw_svg.decode("utf-8"), typography.figure_family,
+                                   typography.figure_scale).encode("utf-8")
     if fonts_css:
         text = raw_svg.decode("utf-8")
         opening = re.search(r"<svg [^>]*>", text)
@@ -674,15 +866,19 @@ def strip_tags(fragment: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(text)).strip()
 
 
-def postprocess(body: str, doc: Document, root: Path, fonts_css: str = "") -> str:
+def postprocess(body: str, doc: Document, root: Path, fonts_css: str = "",
+                typography: Typography | None = None) -> str:
     """
     Turns the converted Markdown into the printed layout: numbered chapter titles, heading
-    anchors, figures with h6 captions and embedded SVGs, and table captions.
+    anchors, figures with h6 captions and embedded SVGs, and table captions. A paragraph that
+    introduces a table, a list or (when it is at most FIGURE_INTRO_CHARS long) a figure gets the
+    class `keep-next`, which a style sheet may use to keep it on the page of what it introduces.
 
     @param body HTML converted from all chapters
     @param doc receives the headings and captions in document order
     @param root folder that relative image paths are resolved against (docs/spec)
     @param fonts_css @font-face rules copied into each SVG figure
+    @param typography the fonts of the document, for the text of SVG figures
     @return the HTML body
     """
     counter = {"h": 0}
@@ -702,7 +898,7 @@ def postprocess(body: str, doc: Document, root: Path, fonts_css: str = "") -> st
         anchor = f"fig-{len([c for c in doc.captions if c.kind == 'figure']) + 1}"
         path = (root / src).resolve()
         if path.suffix.lower() == ".svg" and path.exists():
-            uri = svg_data_uri(path, fonts_css)
+            uri = svg_data_uri(path, fonts_css, typography)
         elif path.exists():
             mime = "image/png" if path.suffix.lower() == ".png" else "image/jpeg"
             uri = f"data:{mime};base64,{base64.b64encode(path.read_bytes()).decode('ascii')}"
@@ -765,8 +961,71 @@ def postprocess(body: str, doc: Document, root: Path, fonts_css: str = "") -> st
         return f'<h{level} id="{anchor}">{inner}</h{level}>'
 
     body = re.sub(r"<h([1-3])>(.*?)</h\1>", heading, body, flags=re.DOTALL)
+
+    def keep(match: re.Match) -> str:
+        """
+        Marks a paragraph that introduces the table, list or figure after it.
+
+        @param match a paragraph followed by a table caption, a list or a figure
+        @return the paragraph with the class `keep-next`, or unchanged when it is body text in
+                front of a figure
+        """
+        inner, gap, following = match.group(1), match.group(2), match.group(3)
+        if following.startswith("<figure") and len(strip_tags(inner)) > FIGURE_INTRO_CHARS:
+            return match.group(0)
+        return f'<p class="keep-next">{inner}</p>{gap}'
+
+    body = KEEP_NEXT_RE.sub(keep, body)
     # Chromium breaks a requirement ID at its hyphens in a narrow column; print.css keeps it whole.
     body = REQ_ID_CELL_RE.sub(r'<td class="req-id">\1</td>', body)
+
+    def cell_code(match: re.Match) -> str:
+        """
+        @param match a code span without spaces inside a table cell
+        @return the span kept on one line when it is short, else unchanged
+        """
+        code = match.group(1)
+        if len(html.unescape(code)) <= SHORT_CODE_CHARS:
+            return f'<code class="nw">{code}</code>'
+        return match.group(0)
+
+    def table(match: re.Match) -> str:
+        """
+        @param match a table
+        @return the table with its short code kept on one line, and each cell that holds only a
+                few characters of plain text kept on one line when the table has few columns
+        """
+        head = match.group(0).split("</tr>", 1)[0]
+        narrow = len(re.findall(r"<th[ >]", head)) <= SHORT_CELL_MAX_COLUMNS
+
+        def cell(found: re.Match) -> str:
+            tag, attrs, inner = found.group(1), found.group(2), found.group(3)
+            plain = html.unescape(inner).strip()
+            if (narrow and "<" not in inner and "class=" not in attrs
+                    and 0 < len(plain) <= SHORT_CELL_CHARS):
+                attrs += ' class="nw"'
+            return f"<{tag}{attrs}>" + CELL_CODE_RE.sub(cell_code, inner) + f"</{tag}>"
+
+        return TABLE_CELL_RE.sub(cell, match.group(0))
+
+    body = TABLE_RE.sub(table, body)
+    if typography is not None and typography.break_long_code:
+        body = LONG_CODE_RE.sub(
+            lambda match: match.group(0) if len(html.unescape(match.group(1))) <= INLINE_CODE_CHARS
+            else "<code>" + CODE_BREAK_RE.sub("<wbr>", match.group(1)) + "</code>", body)
+
+    def list_item(match: re.Match) -> str:
+        """
+        @param match a list item without a nested list
+        @return the item marked with the class latin when most of its letters are Latin
+        """
+        letters = [char for char in strip_tags(match.group(1)) if char.isalpha()]
+        latin = sum(1 for char in letters if char.isascii())
+        if len(letters) >= 20 and latin / len(letters) >= LATIN_SHARE:
+            return f'<li class="latin">{match.group(1)}</li>'
+        return match.group(0)
+
+    body = LIST_ITEM_RE.sub(list_item, body)
     return body
 
 
@@ -865,7 +1124,7 @@ def assemble(doc: Document, cover: dict, fonts_css: str, draft: bool, pages_know
     @param manifest the document, for its title and version
     @return the complete HTML document
     """
-    css = PRINT_CSS.read_text(encoding="utf-8")
+    css = (BUILD_DIR / manifest.style.css).read_text(encoding="utf-8")
     return ("<!DOCTYPE html>\n<html lang=\"th\">\n<head>\n<meta charset=\"utf-8\">\n"
             f"<title>{html.escape(manifest.title)}</title>\n<style>\n{fonts_css}\n{css}\n</style>\n"
             "</head>\n<body>\n" + cover_html(cover, draft, manifest) + "\n" +
@@ -890,7 +1149,7 @@ def build_document(cover: dict, draft: bool, manifest: Manifest, fonts_css: str 
             raise BuildError(f"chapter not found: {path}")
         sources.append(expand_directives(path.read_text(encoding="utf-8"), cover, draft, doc))
     body = markdown_to_html("\n\n".join(sources))
-    doc.body = postprocess(body, doc, manifest.root, fonts_css)
+    doc.body = postprocess(body, doc, manifest.root, fonts_css, manifest.style)
     return doc
 
 
@@ -1291,12 +1550,75 @@ def check_text_layer(pdf_path: Path, reader, manifest: Manifest) -> bool:
     return failed
 
 
+# The smallest share of the text that must print at the body size. Tables, captions, headings and
+# code print at other sizes, so the share is far below 1 even in a correct document; in a scaled
+# document it is close to 0.
+BODY_SIZE_SHARE = 0.15
+
+
+def printed_text_sizes(pdf_path: Path) -> dict[float, int]:
+    """
+    Counts the characters of a PDF by the size they print at: the font size times the scale of
+    the text matrix. Edge prints a whole document smaller when one element is wider than the
+    text area, and the font size alone does not show that.
+
+    @param pdf_path the PDF to read
+    @return printed size in points, rounded to one decimal, mapped to a count of sampled
+            characters
+    @throws ImportError when pypdfium2 is not installed
+    """
+    import pypdfium2 as pdfium
+    import pypdfium2.raw as pdfium_raw
+
+    sizes: dict[float, int] = {}
+    document = pdfium.PdfDocument(str(pdf_path))
+    matrix = pdfium_raw.FS_MATRIX()
+    for index in range(len(document)):
+        textpage = document[index].get_textpage()
+        for char in range(0, pdfium_raw.FPDFText_CountChars(textpage), 5):
+            if pdfium_raw.FPDFText_GetMatrix(textpage, char, matrix):
+                size = round(pdfium_raw.FPDFText_GetFontSize(textpage, char) * abs(matrix.a), 1)
+                sizes[size] = sizes.get(size, 0) + 1
+    return sizes
+
+
+def check_body_size(pdf_path: Path, style: Typography) -> bool:
+    """
+    Checks that the body text prints at the size the typography sets. A different size means
+    that Edge scaled the document down to fit an element wider than the text area (a table cell
+    with a long unbreakable string, a wide image).
+
+    @param pdf_path the PDF to check
+    @param style the typography of the document
+    @return True when the check fails
+    """
+    if not style.body_pt:
+        return False
+    try:
+        sizes = printed_text_sizes(pdf_path)
+    except ImportError:
+        print("check: FAIL: pypdfium2 is missing; run with `uv run --group docs`", file=sys.stderr)
+        return True
+    total = sum(sizes.values())
+    at_size = sum(count for size, count in sizes.items() if abs(size - style.body_pt) <= 0.15)
+    share = at_size / total if total else 0.0
+    common = max(sizes, key=sizes.get) if sizes else 0.0
+    print(f"check: {share:.0%} of the text prints at {style.body_pt:g} pt, the body size of the "
+          f"{style.name} typography (most common size {common:g} pt)")
+    if share < BODY_SIZE_SHARE:
+        print("check: FAIL: the body text does not print at its size. Edge scaled the document "
+              "to fit an element wider than the text area; find the table cell, code block or "
+              "image that does not wrap", file=sys.stderr)
+        return True
+    return False
+
+
 def check_pdf(pdf_path: Path, draft: bool, manifest: Manifest) -> int:
     """
-    Checks a built PDF: page count, embedded fonts (IBM Plex only, plus Segoe UI Symbol for Greek
-    letters, math signs, subscripts and the check boxes of the quoted OCR prompt), the Thai text
-    layer read with PDFium, contents page numbers against the PDF outline,
-    and unfilled placeholders.
+    Checks a built PDF: page count, embedded fonts (only those of the document's typography,
+    which include Segoe UI Symbol for Greek letters, math signs, subscripts and the check boxes
+    of the quoted OCR prompt), the printed size of the body text, the Thai text layer read with
+    PDFium, contents page numbers against the PDF outline, and unfilled placeholders.
 
     @param pdf_path the PDF to check
     @param draft True when checking a draft, where placeholders are expected
@@ -1317,15 +1639,17 @@ def check_pdf(pdf_path: Path, draft: bool, manifest: Manifest) -> int:
     fonts = embedded_fonts(reader)
     print("check: fonts: " + ", ".join(f"{name} (pages {_page_list(pages)})"
                                        for name, pages in sorted(fonts.items())))
-    if not any(f.startswith(REQUIRED_FONT) for f in fonts):
-        print(f"check: FAIL: {REQUIRED_FONT} is not embedded", file=sys.stderr)
+    style = manifest.style
+    if not any(f.startswith(style.required_font) for f in fonts):
+        print(f"check: FAIL: {style.required_font} is not embedded", file=sys.stderr)
         failed = True
-    stray = sorted(f for f in fonts if not f.startswith(ALLOWED_FONTS))
+    stray = sorted(f for f in fonts if not f.startswith(style.allowed_fonts))
     if stray:
-        print("check: FAIL: fonts other than IBM Plex are embedded: " + ", ".join(stray) +
-              ". A figure or a character outside the IBM Plex subsets fell back to a system "
-              "font.", file=sys.stderr)
+        print(f"check: FAIL: fonts outside the {style.name} typography are embedded: " +
+              ", ".join(stray) + ". A figure or a character the document's fonts lack fell "
+              "back to another font.", file=sys.stderr)
         failed = True
+    failed = check_body_size(pdf_path, style) or failed
     failed = check_text_layer(pdf_path, reader, manifest) or failed
     toc_file = pdf_path.with_name(pdf_path.stem + "." + TOC_FILE_NAME)
     if toc_file.exists():
@@ -1388,7 +1712,7 @@ def build(manifest: Manifest, draft: bool, fonts_dir: Path, edge_arg: str | None
     if errors:
         raise BuildError("source checks failed:\n  " + "\n  ".join(errors))
     cover = load_cover(manifest.cover_file)
-    fonts_css = font_face_css(fonts_dir)
+    fonts_css = font_face_css(fonts_dir, manifest.style)
     doc = build_document(cover, draft, manifest, fonts_css)
     for w in doc.warnings:
         print(f"warning: {w}")
