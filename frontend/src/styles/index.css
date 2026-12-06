@@ -1,0 +1,47 @@
+/* Entry stylesheet. The layer order is fixed by the first statement, before any Emotion <style>
+   tag is injected: Tailwind's preflight and the base rules, then MUI (Emotion wraps its rules in
+   @layer mui), then the shared component classes, then Tailwind utilities. So MUI beats the
+   reset, and a utility class on an MUI component wins. Tokens and fonts stay unlayered. */
+@layer theme, base, mui, components, utilities;
+@import "tailwindcss";
+@import "./fonts.css";
+@import "./tokens.css";
+@import "./base.css" layer(base);
+@import "./components.css" layer(components);
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-field: var(--field-border);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-ok-bg: var(--ok-bg);
+  --color-warn-bg: var(--warn-bg);
+  --color-bad-bg: var(--bad-bg);
+  --color-mark: var(--mark);
+  --radius-card: 10px;
+  --radius-sm: 8px;
+  --breakpoint-*: initial;
+}
+
+/* Desktop-first breakpoints, as the old stylesheet used them (max-width). */
+@custom-variant max-1100 (@media (width < 1100px));
+@custom-variant max-900 (@media (width < 900px));
+@custom-variant max-700 (@media (width < 700px));
+@custom-variant max-640 (@media (width < 640px));
+@custom-variant max-600 (@media (width < 600px));
+@custom-variant max-420 (@media (width < 420px));
+
+/* Thai: room for stacked marks, no letter-spacing, never justified. Last and unlayered, so it
+   wins over every component's own line height. */
+html :lang(th) { line-height: 1.8; letter-spacing: normal; }
+html .display:lang(th) { line-height: 1.8; }

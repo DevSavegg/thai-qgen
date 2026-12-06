@@ -1,0 +1,154 @@
+/* Design tokens. Every colour in the app is one of these variables; Tailwind utilities, the
+   plain CSS, the MUI theme (through src/theme/tokens.ts, kept equal by tokens.test.ts) and the
+   glyph field (getComputedStyle) all read them.
+   Contrast was checked with the WCAG formula: text 4.5:1 or more and UI edges 3:1 or more in
+   both schemes; glass alphas are the lowest that keep --ink and --muted at 4.5:1 over a fully
+   lit glyph. Re-check any colour that changes. */
+
+:root {
+  color-scheme: light;
+  --canvas: #F6F3EC;
+  --surface: #FFFDF9;
+  --surface-2: #EFEAE0;
+  --ink: #1F1D1A;
+  --muted: #5F5A52;
+  --line: #E2DCD0;
+  --field-border: #8A8377;
+  --accent: #B4532F;
+  --ok: #2F6B3F;
+  --warn: #8A5A00;
+  --bad: #A33A2B;
+  --ok-bg: #EAEEE6;
+  --warn-bg: #F3EDE0;
+  --bad-bg: #F6EAE4;
+  --mark: #F4DAC2;
+  --sidebar: #EFEAE0;
+  --sidebar-hover: #E6E0D4;
+  --sidebar-active: #FFFDF9;
+  --primary-bg: var(--ink);
+  --primary-fg: var(--canvas);
+  --primary-hover: #3D3B37;
+  --on-accent: #FFFFFF;
+  --toast-bg: var(--ink);
+  --toast-fg: var(--canvas);
+  --scrim: rgb(31 29 26 / 0.45);
+  --shadow-pop: 0 1px 2px rgb(31 29 26 / 0.08), 0 10px 28px rgb(31 29 26 / 0.16);
+  --glyph-alpha: 0.07;
+  --glyph-lit-alpha: 0.42;
+  --glass: rgb(255 253 249 / 0.9);
+  --glass-menu: rgb(255 253 249 / 0.94);
+  --glass-sidebar: rgb(239 234 224 / 0.8);
+  --glass-bar: rgb(246 243 236 / 0.82);
+  --glass-blur: blur(16px);
+
+  --font-sans: "IBM Plex Sans Thai", "Segoe UI", "Leelawadee UI", "Noto Sans Thai", sans-serif;
+  --font-serif: "Source Serif 4", "Noto Serif Thai", Georgia, "Leelawadee UI", serif;
+  --font-mono: "IBM Plex Mono", "IBM Plex Sans Thai", Consolas, "Leelawadee UI", monospace;
+  --radius: 10px;
+  --radius-sm: 8px;
+  --pill: 999px;
+  --sidebar-w: 264px;
+  --measure: 56rem;
+  --target: 32px;
+  --target-default: 40px;
+  --target-primary: 44px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Dark, twice: the system setting unless the switch chose light, and the switch's dark. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --canvas: #1B1A18;
+    --surface: #24221F;
+    --surface-2: #2D2A26;
+    --ink: #EDE8DF;
+    --muted: #A8A196;
+    --line: #3A3631;
+    --field-border: #827B71;
+    --accent: #E08458;
+    --ok: #7CC08F;
+    --warn: #E3B45A;
+    --bad: #F08A7A;
+    --ok-bg: #2D322A;
+    --warn-bg: #373125;
+    --bad-bg: #382C28;
+    --mark: #553A28;
+    --sidebar: #161513;
+    --sidebar-hover: #24221F;
+    --sidebar-active: #2D2A26;
+    --primary-bg: var(--accent);
+    --primary-fg: #1B1A18;
+    --primary-hover: #E4956F;
+    --on-accent: #1B1A18;
+    --scrim: rgb(0 0 0 / 0.55);
+    --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 28px rgb(0 0 0 / 0.45);
+    --glyph-alpha: 0.10;
+    --glyph-lit-alpha: 0.5;
+    --glass: rgb(36 34 31 / 0.8);
+    --glass-menu: rgb(36 34 31 / 0.9);
+    --glass-sidebar: rgb(22 21 19 / 0.8);
+    --glass-bar: rgb(27 26 24 / 0.82);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #1B1A18;
+  --surface: #24221F;
+  --surface-2: #2D2A26;
+  --ink: #EDE8DF;
+  --muted: #A8A196;
+  --line: #3A3631;
+  --field-border: #827B71;
+  --accent: #E08458;
+  --ok: #7CC08F;
+  --warn: #E3B45A;
+  --bad: #F08A7A;
+  --ok-bg: #2D322A;
+  --warn-bg: #373125;
+  --bad-bg: #382C28;
+  --mark: #553A28;
+  --sidebar: #161513;
+  --sidebar-hover: #24221F;
+  --sidebar-active: #2D2A26;
+  --primary-bg: var(--accent);
+  --primary-fg: #1B1A18;
+  --primary-hover: #E4956F;
+  --on-accent: #1B1A18;
+  --scrim: rgb(0 0 0 / 0.55);
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 28px rgb(0 0 0 / 0.45);
+  --glyph-alpha: 0.10;
+  --glyph-lit-alpha: 0.5;
+  --glass: rgb(36 34 31 / 0.8);
+  --glass-menu: rgb(36 34 31 / 0.9);
+  --glass-sidebar: rgb(22 21 19 / 0.8);
+  --glass-bar: rgb(27 26 24 / 0.82);
+}
+
+/* No backdrop blur, or the system asks for less transparency: solid fills. Three :root
+   selectors so this wins over both dark blocks. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root:root:root {
+    --glass: var(--surface);
+    --glass-menu: var(--surface);
+    --glass-sidebar: var(--sidebar);
+    --glass-bar: var(--canvas);
+    --glass-blur: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root:root:root {
+    --glass: var(--surface);
+    --glass-menu: var(--surface);
+    --glass-sidebar: var(--sidebar);
+    --glass-bar: var(--canvas);
+    --glass-blur: none;
+  }
+}

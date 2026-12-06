@@ -1,0 +1,7 @@
+node_modules/
+dist/
+src/api/schema.gen.ts
+test-results/
+playwright-report/
+blob-report/
+*.tsbuildinfo

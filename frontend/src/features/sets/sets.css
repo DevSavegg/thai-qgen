@@ -1,0 +1,156 @@
+/* Question set page and its edit pages. In the components layer, after the shared classes. */
+@layer components {
+  /* --- head and status panels ----------------------------------------------------------- */
+  .meta-item { white-space: nowrap; }
+  .set-meta .chip { margin-left: 6px; vertical-align: 1px; }
+  .result-line { margin: 0 0 4px; font-size: 1.0625rem; }
+  .key-spread { margin: 0 0 4px; }
+  .progress-panel { margin: 8px auto 24px; padding: 20px 24px 18px; border: 1px solid var(--line); border-radius: var(--radius); }
+  .progress-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  .progress-percent { font: 450 1.75rem/1 var(--font-serif); font-variant-numeric: tabular-nums; }
+  .progress-stage { margin: 14px 0 2px; font-size: 1.0625rem; font-weight: 500; }
+  .notice .retry { display: block; margin-top: 10px; }
+
+  /* --- toolbar: filter tabs, How it works, Export ---------------------------------------- */
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 18px auto 16px; }
+  .tabs { display: inline-flex; flex-wrap: wrap; gap: 3px; padding: 3px; border-radius: var(--pill); background: var(--surface-2); }
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 4px 14px;
+    border: 1px solid transparent;
+    border-radius: var(--pill);
+    color: var(--ink);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .tab:hover { border-color: var(--field-border); }
+  .tab[aria-current="page"] { background: var(--surface); border-color: var(--field-border); font-weight: 600; }
+  .tab .count { color: var(--muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+  .toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+  /* --- question cards --------------------------------------------------------------------- */
+  .q-list { display: grid; gap: 14px; }
+  .q-card { padding: 18px 24px 10px; border: 1px solid var(--line); border-radius: var(--radius); scroll-margin-top: 80px; }
+  .q-card:focus, .scenario-card:focus { outline: none; }
+  .q-card:focus-visible, .scenario-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .q-card.is-deleted { background: var(--canvas); }
+  .q-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 10px; }
+  .q-num { font-weight: 600; font-size: 0.875rem; color: var(--muted); }
+  .q-tags { margin-left: auto; color: var(--muted); font-size: 0.8125rem; }
+  .edited-tag { display: inline-flex; align-items: center; gap: 4px; }
+  .edited-tag .icon { width: 14px; height: 14px; }
+  .q-checks { margin: 0 0 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--canvas); }
+  .check-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .check { display: flex; align-items: flex-start; gap: 10px; }
+  .check-icon { display: grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 50%; margin-top: 1px; }
+  .check-icon .icon { width: 14px; height: 14px; stroke-width: 2.6; }
+  .check.ok .check-icon { background: var(--ok-bg); color: var(--ok); }
+  .check.warn .check-icon { background: var(--warn-bg); color: var(--warn); }
+  .check.bad .check-icon { background: var(--bad-bg); color: var(--bad); }
+  .check-text { display: flex; flex-direction: column; min-width: 0; }
+  .check-label { font-weight: 500; font-size: 0.9375rem; }
+  .check-detail { color: var(--muted); font-size: 0.8125rem; overflow-wrap: anywhere; }
+  .q-busy { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 8px 12px; border-radius: var(--radius-sm); background: var(--surface-2); font-size: 0.875rem; font-weight: 500; }
+  .kept-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; }
+  .kept-line .icon { width: 16px; height: 16px; }
+  .q-card[aria-busy="true"] .q-stem, .q-card[aria-busy="true"] .q-options { opacity: 0.7; }
+  .q-stem { margin: 2px 0 12px; font-size: 1.0625rem; }
+  .q-stem.small { font-size: 0.9375rem; }
+  .q-type-hint { margin: -4px 0 10px; color: var(--muted); font-size: 0.875rem; }
+  .q-options { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; }
+  /* Every option in the same type and frame; only the check marks the key. */
+  .q-option { display: flex; align-items: flex-start; gap: 12px; padding: 7px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+  .q-options.small .q-option { padding: 4px 10px; font-size: 0.9375rem; }
+  .q-letter {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    flex: none;
+    border: 1px solid var(--field-border);
+    border-radius: 50%;
+    color: var(--muted);
+    font: 600 0.8125rem/1 var(--font-sans);
+  }
+  .q-text { flex: 1; min-width: 0; padding-top: 1px; overflow-wrap: anywhere; }
+  .q-key { display: inline-flex; color: var(--accent); }
+  .q-key .icon { width: 22px; height: 22px; stroke-width: 2.6; }
+  .q-why { margin: 0 0 8px; font-size: 0.9375rem; }
+  .q-why .label { color: var(--muted); font-weight: 500; }
+  .scenario-quote q { font-style: italic; }
+  .q-source, .q-original { margin: 4px 0; }
+  .passage {
+    margin: 4px 0 6px;
+    padding: 12px 16px;
+    border-left: 3px solid var(--line);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    background: var(--canvas);
+    font-size: 0.9375rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 24rem;
+    overflow: auto;
+  }
+  /* The cited sentence: a tint plus an underline, so it shows without colour too. */
+  .passage mark { background: var(--mark); color: var(--ink); border-bottom: 2px solid var(--accent); padding: 0 2px; border-radius: 2px; }
+  .q-actions { display: flex; flex-wrap: wrap; gap: 2px 4px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .q-actions [aria-disabled="true"] { opacity: 0.5; pointer-events: none; }
+  .deleted-list { margin-top: 24px; }
+  .deleted-list > .disclosure-panel { padding-left: 0; }
+
+  /* --- reroll ----------------------------------------------------------------------------- */
+  .reroll-start { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 16px; }
+  .reroll-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin: 0 0 16px; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--surface-2); }
+  .reroll-panel .reroll-text { flex: 1 1 16rem; margin: 0; font-weight: 500; }
+
+  /* --- scenario sets ---------------------------------------------------------------------- */
+  .scenario-list { display: grid; gap: 28px; }
+  .scenario-group { display: grid; gap: 12px; }
+  .scenario-card { padding: 18px 22px 10px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius); scroll-margin-top: 80px; }
+  .scenario-title { margin: 6px 0 8px; font: 450 1.25rem/1.35 var(--font-serif); }
+  .scenario-text p { margin: 0 0 10px; max-width: var(--measure); overflow-wrap: anywhere; }
+  .scenario-note { margin: 0 0 6px; color: var(--muted); font-size: 0.875rem; }
+  .scenario-refer { margin: 0 0 6px; }
+  .scenario-questions { margin-left: 18px; }
+  .scenario-stems { margin: 0; padding-left: 1.4em; display: grid; gap: 8px; }
+
+  /* --- practice link panel ---------------------------------------------------------------- */
+  .practice-share { margin-top: 28px; padding: 18px 22px; }
+  .practice-share .copy-field { margin: 10px 0 6px; }
+  .practice-share .row-actions { margin-top: 12px; }
+
+  /* --- edit pages ------------------------------------------------------------------------- */
+  .edit-layout { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 20px; align-items: start; }
+  .edit-form { padding: 22px 24px; }
+  .edit-form textarea { width: 100%; }
+  .option-edit { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; margin-top: 10px; }
+  .key-pick { position: relative; display: grid; place-items: center; width: var(--target-primary); height: var(--target-primary); border-radius: 50%; cursor: pointer; }
+  .key-pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .key-pick .q-letter { width: 34px; height: 34px; font-size: 0.9375rem; pointer-events: none; }
+  /* The answer's letter is filled (shape and fill change, not only colour). */
+  .key-pick:has(input:checked) .q-letter { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .key-pick:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .key-pick:hover .q-letter { border-color: var(--ink); }
+  .form-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .edit-aside { padding: 16px 18px; position: sticky; top: 24px; }
+
+  @media (max-width: 1099.98px) {
+    .edit-layout { grid-template-columns: minmax(0, 1fr); }
+    .edit-aside { position: static; }
+  }
+  @media (max-width: 639.98px) {
+    .q-card { padding: 16px 16px 8px; }
+    .q-tags { margin-left: 0; flex-basis: 100%; }
+    .toolbar { align-items: stretch; }
+    .toolbar-actions { justify-content: space-between; width: 100%; }
+  }
+  @media (max-width: 599.98px) {
+    .scenario-card { padding: 16px 16px 8px; }
+    .scenario-questions { margin-left: 0; }
+    .practice-share { padding: 16px; }
+  }
+}

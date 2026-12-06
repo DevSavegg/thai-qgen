@@ -1,0 +1,519 @@
+{
+  "seconds": [
+    {
+      "input": null,
+      "output": "-"
+    },
+    {
+      "input": 0,
+      "output": "0.00 s"
+    },
+    {
+      "input": 0.004,
+      "output": "0.00 s"
+    },
+    {
+      "input": 0.005,
+      "output": "0.01 s"
+    },
+    {
+      "input": 0.125,
+      "output": "0.12 s"
+    },
+    {
+      "input": 0.42,
+      "output": "0.42 s"
+    },
+    {
+      "input": 1.005,
+      "output": "1.00 s"
+    },
+    {
+      "input": 2.675,
+      "output": "2.67 s"
+    },
+    {
+      "input": 9.994,
+      "output": "9.99 s"
+    },
+    {
+      "input": 9.995,
+      "output": "9.99 s"
+    },
+    {
+      "input": 9.999,
+      "output": "10.00 s"
+    },
+    {
+      "input": 10,
+      "output": "10.0 s"
+    },
+    {
+      "input": 12.25,
+      "output": "12.2 s"
+    },
+    {
+      "input": 12.35,
+      "output": "12.3 s"
+    },
+    {
+      "input": 59.95,
+      "output": "60.0 s"
+    },
+    {
+      "input": 119.94,
+      "output": "119.9 s"
+    },
+    {
+      "input": 119.96,
+      "output": "120.0 s"
+    },
+    {
+      "input": 120,
+      "output": "2 min 00 s"
+    },
+    {
+      "input": 125,
+      "output": "2 min 05 s"
+    },
+    {
+      "input": 125.5,
+      "output": "2 min 06 s"
+    },
+    {
+      "input": 126.5,
+      "output": "2 min 06 s"
+    },
+    {
+      "input": 3599.5,
+      "output": "60 min 00 s"
+    },
+    {
+      "input": 3600,
+      "output": "60 min 00 s"
+    },
+    {
+      "input": 7322.7,
+      "output": "122 min 03 s"
+    }
+  ],
+  "duration": [
+    {
+      "input": null,
+      "output": "-"
+    },
+    {
+      "input": 0,
+      "output": "0 s"
+    },
+    {
+      "input": 0.5,
+      "output": "0 s"
+    },
+    {
+      "input": 1.5,
+      "output": "2 s"
+    },
+    {
+      "input": 2.5,
+      "output": "2 s"
+    },
+    {
+      "input": 74,
+      "output": "74 s"
+    },
+    {
+      "input": 74.5,
+      "output": "74 s"
+    },
+    {
+      "input": 89.4,
+      "output": "89 s"
+    },
+    {
+      "input": 89.5,
+      "output": "90 s"
+    },
+    {
+      "input": 90,
+      "output": "1 min 30 s"
+    },
+    {
+      "input": 125,
+      "output": "2 min 5 s"
+    },
+    {
+      "input": 150,
+      "output": "2 min 30 s"
+    },
+    {
+      "input": 180,
+      "output": "3 min"
+    },
+    {
+      "input": 3600,
+      "output": "60 min"
+    },
+    {
+      "input": 3661.5,
+      "output": "61 min 2 s"
+    }
+  ],
+  "when": [
+    {
+      "input": null,
+      "output": "-"
+    },
+    {
+      "input": "",
+      "output": "-"
+    },
+    {
+      "input": "2026-11-08T09:19:52.123+00:00",
+      "output": "2026-11-08 09:19:52 UTC"
+    },
+    {
+      "input": "2026-01-05T23:59:59.999+00:00",
+      "output": "2026-01-05 23:59:59 UTC"
+    },
+    {
+      "input": "2026-12-31T15:30:00.000+00:00",
+      "output": "2026-12-31 15:30:00 UTC"
+    },
+    {
+      "input": "2026-03-01T00:00:00+00:00",
+      "output": "2026-03-01 00:00:00 UTC"
+    }
+  ],
+  "day": [
+    {
+      "input": null,
+      "text": "-",
+      "title": null
+    },
+    {
+      "input": "",
+      "text": "-",
+      "title": null
+    },
+    {
+      "input": "2026-11-08T09:19:52.123+00:00",
+      "text": "8 Nov 2026",
+      "title": "2026-11-08 09:19:52 UTC"
+    },
+    {
+      "input": "2026-01-05T23:59:59.999+00:00",
+      "text": "5 Jan 2026",
+      "title": "2026-01-05 23:59:59 UTC"
+    },
+    {
+      "input": "2026-12-31T15:30:00.000+00:00",
+      "text": "31 Dec 2026",
+      "title": "2026-12-31 15:30:00 UTC"
+    },
+    {
+      "input": "2026-03-01T00:00:00+00:00",
+      "text": "1 Mar 2026",
+      "title": "2026-03-01 00:00:00 UTC"
+    },
+    {
+      "input": "short",
+      "text": "-",
+      "title": null
+    }
+  ],
+  "number": [
+    {
+      "input": null,
+      "digits": 0,
+      "output": "-"
+    },
+    {
+      "input": 0,
+      "digits": 0,
+      "output": "0"
+    },
+    {
+      "input": 7,
+      "digits": 0,
+      "output": "7"
+    },
+    {
+      "input": 1234,
+      "digits": 0,
+      "output": "1,234"
+    },
+    {
+      "input": 1234567,
+      "digits": 0,
+      "output": "1,234,567"
+    },
+    {
+      "input": 1234.5,
+      "digits": 1,
+      "output": "1,234.5"
+    },
+    {
+      "input": 0.5,
+      "digits": 0,
+      "output": "0"
+    },
+    {
+      "input": 1.5,
+      "digits": 0,
+      "output": "2"
+    },
+    {
+      "input": 2.5,
+      "digits": 0,
+      "output": "2"
+    },
+    {
+      "input": 1234.5678,
+      "digits": 2,
+      "output": "1,234.57"
+    },
+    {
+      "input": 12.345,
+      "digits": 2,
+      "output": "12.35"
+    },
+    {
+      "input": 999.995,
+      "digits": 2,
+      "output": "1,000.00"
+    },
+    {
+      "input": 1000000.25,
+      "digits": 1,
+      "output": "1,000,000.2"
+    }
+  ],
+  "share": [
+    {
+      "input": null,
+      "output": "-"
+    },
+    {
+      "input": 0,
+      "output": "0%"
+    },
+    {
+      "input": 0.004,
+      "output": "0%"
+    },
+    {
+      "input": 0.005,
+      "output": "0%"
+    },
+    {
+      "input": 0.125,
+      "output": "12%"
+    },
+    {
+      "input": 0.135,
+      "output": "14%"
+    },
+    {
+      "input": 0.285,
+      "output": "28%"
+    },
+    {
+      "input": 0.4,
+      "output": "40%"
+    },
+    {
+      "input": 0.5,
+      "output": "50%"
+    },
+    {
+      "input": 0.995,
+      "output": "100%"
+    },
+    {
+      "input": 1,
+      "output": "100%"
+    }
+  ],
+  "plural": [
+    {
+      "count": 0,
+      "word": "question",
+      "words": null,
+      "output": "0 questions"
+    },
+    {
+      "count": 1,
+      "word": "question",
+      "words": null,
+      "output": "1 question"
+    },
+    {
+      "count": 2,
+      "word": "question",
+      "words": null,
+      "output": "2 questions"
+    },
+    {
+      "count": 1234,
+      "word": "question",
+      "words": null,
+      "output": "1,234 questions"
+    },
+    {
+      "count": 1,
+      "word": "browser",
+      "words": null,
+      "output": "1 browser"
+    },
+    {
+      "count": 3,
+      "word": "browser",
+      "words": null,
+      "output": "3 browsers"
+    },
+    {
+      "count": 2,
+      "word": "category",
+      "words": "categories",
+      "output": "2 categories"
+    },
+    {
+      "count": 1,
+      "word": "category",
+      "words": "categories",
+      "output": "1 category"
+    }
+  ],
+  "localTime": {
+    "timeZone": "Asia/Tokyo",
+    "cases": [
+      {
+        "input": null,
+        "output": "-"
+      },
+      {
+        "input": "",
+        "output": "-"
+      },
+      {
+        "input": "2026-11-08T09:19:52.123+00:00",
+        "output": "8 Nov 18:19"
+      },
+      {
+        "input": "2026-01-05T23:59:59.999+00:00",
+        "output": "6 Jan 08:59"
+      },
+      {
+        "input": "2026-12-31T15:30:00.000+00:00",
+        "output": "1 Jan 00:30"
+      },
+      {
+        "input": "2026-03-01T00:00:00+00:00",
+        "output": "1 Mar 09:00"
+      }
+    ]
+  },
+  "safeNext": [
+    {
+      "input": "/",
+      "output": "/"
+    },
+    {
+      "input": "/jobs/3?show=all",
+      "output": "/jobs/3?show=all"
+    },
+    {
+      "input": "/lessons#top",
+      "output": "/lessons#top"
+    },
+    {
+      "input": "",
+      "output": null
+    },
+    {
+      "input": null,
+      "output": null
+    },
+    {
+      "input": "jobs",
+      "output": null
+    },
+    {
+      "input": "//evil.example",
+      "output": null
+    },
+    {
+      "input": "/\\evil.example",
+      "output": null
+    },
+    {
+      "input": "/a\b",
+      "output": null
+    },
+    {
+      "input": "/tab\there",
+      "output": null
+    },
+    {
+      "input": "/x",
+      "output": null
+    },
+    {
+      "input": "https://evil.example/",
+      "output": null
+    },
+    {
+      "input": "/login",
+      "output": null
+    },
+    {
+      "input": "/login?next=/",
+      "output": null
+    },
+    {
+      "input": "/signup?code=1",
+      "output": null
+    },
+    {
+      "input": "/setup",
+      "output": null
+    },
+    {
+      "input": "/reset",
+      "output": null
+    },
+    {
+      "input": "/logout",
+      "output": null
+    },
+    {
+      "input": {
+        "prefix": "/",
+        "repeat": "a",
+        "times": 1999
+      },
+      "output": {
+        "prefix": "/",
+        "repeat": "a",
+        "times": 1999
+      }
+    },
+    {
+      "input": {
+        "prefix": "/",
+        "repeat": "a",
+        "times": 2000
+      },
+      "output": null
+    },
+    {
+      "input": "/p/abc",
+      "output": "/p/abc"
+    },
+    {
+      "input": "/jobs/new?lesson=x&mode=topic",
+      "output": "/jobs/new?lesson=x&mode=topic"
+    }
+  ]
+}

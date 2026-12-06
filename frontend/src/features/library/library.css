@@ -1,0 +1,132 @@
+/* Composer, lessons, one lesson and the set list. In the components layer, after the shared
+   classes. */
+@layer components {
+  /* --- home: the composer ---------------------------------------------------------------- */
+  .home-stage { position: relative; z-index: 1; max-width: 44rem; margin-inline: auto; }
+  .home-head { text-align: center; margin: 0 auto 24px; max-width: 38rem; }
+  .home-head .page-head-row { justify-content: center; }
+  .home-head .lede { margin-inline: auto; }
+  .display { font-size: clamp(2rem, 1.3rem + 2.4vw, 2.875rem); line-height: 1.12; font-weight: 400; margin: 0 0 10px; letter-spacing: -0.01em; }
+  .composer { padding: 2px 28px 22px; }
+  .composer > .notice { margin: 18px 0 0; }
+  .step { padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .step .field:last-child { margin-bottom: 0; }
+  .step:last-child { border-bottom: 0; }
+  .composer-form .step:last-child { padding-bottom: 0; }
+  .step-title { display: flex; align-items: baseline; gap: 10px; margin: 0 0 12px; font: 600 1rem/1.4 var(--font-sans); }
+  .step-num { font: 500 1.375rem/1 var(--font-serif); color: var(--accent); }
+  .field-box { margin-bottom: 18px; }
+  .field-box > .field { margin-bottom: 0; }
+
+  .chip-group { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip-finder { margin: 0 0 12px; max-width: 20rem; }
+  .chip-finder label { display: block; font-size: 0.8125rem; font-weight: 600; margin-bottom: 4px; }
+  .lesson-chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 100%;
+    min-height: var(--target-primary);
+    padding: 6px 14px 6px 10px;
+    border: 1px solid var(--field-border);
+    border-radius: 12px;
+    background: var(--surface);
+    cursor: pointer;
+  }
+  .lesson-chip[hidden] { display: none; }
+  .lesson-chip:hover { background: var(--surface-2); }
+  .lesson-chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .lesson-chip-mark {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    flex: none;
+    border: 1.5px solid var(--field-border);
+    border-radius: 50%;
+    color: transparent;
+    pointer-events: none;
+  }
+  .mode-topic .lesson-chip-mark { border-radius: 6px; }
+  .lesson-chip-mark .icon { width: 14px; height: 14px; stroke-width: 2.6; }
+  /* Picked: an ink outline and a filled check, so the state never rests on colour. */
+  .lesson-chip:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: var(--surface-2); }
+  .lesson-chip:has(input:checked) .lesson-chip-mark { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+  .lesson-chip:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .lesson-chip-text { display: flex; flex-direction: column; min-width: 0; pointer-events: none; }
+  .lesson-chip-title { font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
+  .lesson-chip-meta { color: var(--muted); font-size: 0.75rem; line-height: 1.4; }
+
+  .field-pair { display: flex; flex-wrap: wrap; gap: 0 24px; }
+  .field-pair .field { margin-bottom: 8px; }
+  .scenario-total { margin: 0 0 18px; }
+  .mix-row { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+  .mix-share { display: inline-flex; align-items: center; gap: 8px; }
+  .step-go { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding-top: 22px; }
+  .step-go .keys { margin: 0; flex: 1 1 14rem; }
+  .more-settings { margin-top: 4px; }
+  .more-grid { display: grid; gap: 4px; padding-top: 8px; }
+  .check-row .field-hint { display: block; margin: 2px 0 0; }
+  .model-status { margin: 0; flex-basis: 100%; }
+  @media (width < 700px) {
+    .segmented.qtypes { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .segmented.presets { grid-auto-flow: row; }
+  }
+  @media (width < 640px) {
+    .composer { padding: 0 16px 18px; }
+    .step-go .button.big { width: 100%; }
+  }
+
+  /* --- drop zone, samples, upload report -------------------------------------------------- */
+  .dropzone {
+    position: relative;
+    display: grid;
+    gap: 8px;
+    margin: 12px 0 0;
+    padding: 14px 16px;
+    border: 1.5px dashed var(--field-border);
+    border-radius: var(--radius);
+    background: var(--canvas);
+  }
+  .dropzone.is-over { border-color: var(--accent); border-style: solid; background: var(--surface-2); }
+  .dropzone.is-busy { opacity: 0.85; }
+  .file-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .dropzone-label { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-height: var(--target-primary); cursor: pointer; }
+  .dropzone-label > .icon { width: 22px; height: 22px; color: var(--accent); }
+  .dropzone-text { font-size: 0.9375rem; }
+  .dropzone-label .field-hint { flex-basis: 100%; margin: 0 0 0 32px; }
+  .dropzone:has(.file-input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .dropzone-status { margin: 0; font-size: 0.875rem; color: var(--muted); }
+  .dropzone-status:empty { display: none; }
+  .dropzone-status .spinner { display: inline-block; margin-right: 8px; vertical-align: -3px; }
+  .dropzone-submit { justify-self: start; }
+  .dropzone-options .disclosure-panel { padding-left: 4px; }
+  .samples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .plain-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .upload-report .chip { margin-right: 2px; vertical-align: 1px; }
+  .task-row.done { display: block; }
+  @media (width < 900px) { .dropzone-label .field-hint { margin-left: 0; } }
+  @media (width < 640px) { .task-row { grid-template-columns: minmax(0, 1fr); } }
+
+  /* --- lessons and one lesson ------------------------------------------------------------ */
+  .row-sub .mono { font-family: var(--font-mono); font-size: 0.75rem; }
+  .index-line { margin: 0 0 8px; }
+  .section-list { display: grid; gap: 2px; }
+  .section-item { margin: 0; padding: 4px 0; border-bottom: 1px solid var(--line); }
+  .section-num { display: inline-block; min-width: 1.6rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .passage {
+    margin: 4px 0 6px;
+    padding: 12px 16px;
+    border-left: 3px solid var(--line);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    background: var(--canvas);
+    font-size: 0.9375rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 24rem;
+    overflow: auto;
+  }
+  .engineer { margin-top: 16px; }
+}
