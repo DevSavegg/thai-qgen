@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="960" height="520" viewBox="0 0 960 520" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>
+<title>MRR@10 of hybrid retrieval against the RRF constant k</title>
+<desc>Line chart of MRR@10 for hybrid retrieval (BM25 and dense, fused with reciprocal rank fusion over the top 50 of each) at k = 0, 1, 3, 10, 30, 60 and 100, for three benchmark sets and two embedding models. BGE-M3 lines are solid and dark, Qwen3-Embedding 0.6B lines are dashed; marker shape gives the set. Vertical guides mark k = 1, the value the system uses, and k = 60, the common default.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker></defs>
+<rect x="0" y="0" width="960" height="520" fill="#FFFFFF"/>
+<text x="24" y="32" font-size="16" text-anchor="start" fill="#111111" font-weight="600">MRR@10 of hybrid retrieval against the RRF constant k</text>
+<text x="24" y="52" font-size="12" text-anchor="start" fill="#444444">[k on a category axis; values from the RRF sweep of the retrieval benchmark]</text>
+<line x1="90" y1="440.0" x2="660" y2="440.0" stroke="#CCCCCC" stroke-width="1"/>
+<text x="82" y="444.0" font-size="12" text-anchor="end" fill="#333333">0.84</text>
+<line x1="90" y1="388.6" x2="660" y2="388.6" stroke="#CCCCCC" stroke-width="1"/>
+<text x="82" y="392.6" font-size="12" text-anchor="end" fill="#333333">0.86</text>
+<line x1="90" y1="337.1" x2="660" y2="337.1" stroke="#CCCCCC" stroke-width="1"/>
+<text x="82" y="341.1" font-size="12" text-anchor="end" fill="#333333">0.88</text>
+<line x1="90" y1="285.7" x2="660" y2="285.7" stroke="#CCCCCC" stroke-width="1"/>
+<text x="82" y="289.7" font-size="12" text-anchor="end" fill="#333333">0.90</text>
+<line x1="90" y1="234.3" x2="660" y2="234.3" stroke="#CCCCCC" stroke-width="1"/>
+<text x="82" y="238.3" font-size="12" text-anchor="end" fill="#333333">0.92</text>
+<line x1="90" y1="182.9" x2="660" y2="182.9" stroke="#CCCCCC" stroke-width="1"/>
+<text x="82" y="186.9" font-size="12" text-anchor="end" fill="#333333">0.94</text>
+<line x1="90" y1="131.4" x2="660" y2="131.4" stroke="#CCCCCC" stroke-width="1"/>
+<text x="82" y="135.4" font-size="12" text-anchor="end" fill="#333333">0.96</text>
+<line x1="90" y1="80.0" x2="660" y2="80.0" stroke="#CCCCCC" stroke-width="1"/>
+<text x="82" y="84.0" font-size="12" text-anchor="end" fill="#333333">0.98</text>
+<line x1="90" y1="80" x2="90" y2="440" stroke="#333333" stroke-width="1.5"/>
+<line x1="90" y1="440" x2="660" y2="440" stroke="#333333" stroke-width="1.5"/>
+<text x="120.0" y="460" font-size="12" text-anchor="middle" fill="#333333">0</text>
+<text x="205.0" y="460" font-size="12" text-anchor="middle" fill="#333333">1</text>
+<text x="290.0" y="460" font-size="12" text-anchor="middle" fill="#333333">3</text>
+<text x="375.0" y="460" font-size="12" text-anchor="middle" fill="#333333">10</text>
+<text x="460.0" y="460" font-size="12" text-anchor="middle" fill="#333333">30</text>
+<text x="545.0" y="460" font-size="12" text-anchor="middle" fill="#333333">60</text>
+<text x="630.0" y="460" font-size="12" text-anchor="middle" fill="#333333">100</text>
+<text x="375.0" y="484" font-size="12" text-anchor="middle" fill="#444444">RRF constant k</text>
+<text x="28" y="260.0" font-size="12" text-anchor="middle" fill="#444444" transform="rotate(-90 28 260.0)">MRR@10</text>
+<line x1="205.0" y1="80" x2="205.0" y2="440" stroke="#333333" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="205.0" y="72" font-size="12" text-anchor="middle" fill="#333333">k = 1 (used)</text>
+<line x1="545.0" y1="80" x2="545.0" y2="440" stroke="#333333" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="545.0" y="72" font-size="12" text-anchor="middle" fill="#333333">k = 60 (common default)</text>
+<polyline points="120.0,116.0 205.0,118.6 290.0,113.4 375.0,113.4 460.0,113.4 545.0,116.0 630.0,116.0" fill="none" stroke="#1F4E79" stroke-width="2"/>
+<circle cx="120.0" cy="116.0" r="4" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<circle cx="205.0" cy="118.6" r="4" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<circle cx="290.0" cy="113.4" r="4" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<circle cx="375.0" cy="113.4" r="4" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<circle cx="460.0" cy="113.4" r="4" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<circle cx="545.0" cy="116.0" r="4" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<circle cx="630.0" cy="116.0" r="4" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="670" y="100" font-size="12" text-anchor="start" fill="#444444">[number after each name: MRR@10 at k = 100]</text>
+<text x="670" y="120.0" font-size="12" text-anchor="start" fill="#111111">Thai 190, BGE-M3  0.966</text>
+<polyline points="120.0,113.4 205.0,113.4 290.0,116.0 375.0,128.9 460.0,134.0 545.0,136.6 630.0,136.6" fill="none" stroke="#5B8DB8" stroke-width="2" stroke-dasharray="6 4"/>
+<circle cx="120.0" cy="113.4" r="4" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<circle cx="205.0" cy="113.4" r="4" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<circle cx="290.0" cy="116.0" r="4" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<circle cx="375.0" cy="128.9" r="4" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<circle cx="460.0" cy="134.0" r="4" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<circle cx="545.0" cy="136.6" r="4" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<circle cx="630.0" cy="136.6" r="4" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="670" y="140.6" font-size="12" text-anchor="start" fill="#111111">Thai 190, Qwen3-Embedding 0.6B  0.958</text>
+<polyline points="120.0,200.9 205.0,203.4 290.0,211.1 375.0,224.0 460.0,234.3 545.0,234.3 630.0,234.3" fill="none" stroke="#1F4E79" stroke-width="2"/>
+<rect x="116.0" y="196.9" width="8" height="8" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="201.0" y="199.4" width="8" height="8" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="286.0" y="207.1" width="8" height="8" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="371.0" y="220.0" width="8" height="8" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="456.0" y="230.3" width="8" height="8" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="541.0" y="230.3" width="8" height="8" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="626.0" y="230.3" width="8" height="8" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="670" y="238.3" font-size="12" text-anchor="start" fill="#111111">Thai 1,903, BGE-M3  0.920</text>
+<polyline points="120.0,221.4 205.0,224.0 290.0,229.1 375.0,244.6 460.0,249.7 545.0,249.7 630.0,252.3" fill="none" stroke="#5B8DB8" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="116.0" y="217.4" width="8" height="8" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="201.0" y="220.0" width="8" height="8" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="286.0" y="225.1" width="8" height="8" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="371.0" y="240.6" width="8" height="8" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="456.0" y="245.7" width="8" height="8" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="541.0" y="245.7" width="8" height="8" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="626.0" y="248.3" width="8" height="8" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="670" y="256.3" font-size="12" text-anchor="start" fill="#111111">Thai 1,903, Qwen3-Embedding 0.6B  0.913</text>
+<polyline points="120.0,357.7 205.0,357.7 290.0,362.9 375.0,375.7 460.0,393.7 545.0,396.3 630.0,396.3" fill="none" stroke="#1F4E79" stroke-width="2"/>
+<polygon points="120.0,352.7 125.0,361.7 115.0,361.7" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<polygon points="205.0,352.7 210.0,361.7 200.0,361.7" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<polygon points="290.0,357.9 295.0,366.9 285.0,366.9" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<polygon points="375.0,370.7 380.0,379.7 370.0,379.7" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<polygon points="460.0,388.7 465.0,397.7 455.0,397.7" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<polygon points="545.0,391.3 550.0,400.3 540.0,400.3" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<polygon points="630.0,391.3 635.0,400.3 625.0,400.3" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="670" y="400.3" font-size="12" text-anchor="start" fill="#111111">English, BGE-M3  0.857</text>
+<polyline points="120.0,401.4 205.0,391.1 290.0,391.1 375.0,393.7 460.0,409.1 545.0,411.7 630.0,411.7" fill="none" stroke="#5B8DB8" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="120.0,396.4 125.0,405.4 115.0,405.4" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<polygon points="205.0,386.1 210.0,395.1 200.0,395.1" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<polygon points="290.0,386.1 295.0,395.1 285.0,395.1" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<polygon points="375.0,388.7 380.0,397.7 370.0,397.7" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<polygon points="460.0,404.1 465.0,413.1 455.0,413.1" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<polygon points="545.0,406.7 550.0,415.7 540.0,415.7" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<polygon points="630.0,406.7 635.0,415.7 625.0,415.7" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="670" y="415.7" font-size="12" text-anchor="start" fill="#111111">English, Qwen3-Embedding 0.6B  0.851</text>
+</svg>

@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="960" height="486" viewBox="0 0 960 486" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>
+<title>Word segmentation and BPE tokens</title>
+<desc>One Thai sentence split into 7 words by PyThaiNLP newmm and into 26 byte-level BPE tokens by the Typhoon 2.5 tokenizer, beside an English sentence of the same length that takes 7 tokens.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker></defs>
+<rect x="0" y="0" width="960" height="486" fill="#FFFFFF"/>
+<text x="20" y="28" font-size="16" text-anchor="start" fill="#1F4E79" font-weight="600">Word segmentation and BPE tokens</text>
+<text x="20" y="46" font-size="12" text-anchor="start" fill="#444444">[Example: one Thai and one English sentence, 41 characters each]</text>
+<text x="40" y="84" font-size="13" text-anchor="start" fill="#1F4E79" font-weight="600">Thai text (41 characters)</text>
+<text x="40" y="116" font-size="20" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">การสังเคราะห์ด้วยแสงเกิดขึ้นในคลอโรพลาสต์</text>
+<text x="40" y="160" font-size="13" text-anchor="start" fill="#1F4E79" font-weight="600">PyThaiNLP newmm words: 7</text>
+<rect x="40" y="172" width="45.62" height="34" rx="4" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="62.8" y="195.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">การ</text>
+<rect x="91.62" y="172" width="98.32" height="34" rx="4" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="140.8" y="195.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">สังเคราะห์</text>
+<rect x="195.94" y="172" width="45.62" height="34" rx="4" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="218.8" y="195.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">ด้วย</text>
+<rect x="247.56" y="172" width="45.62" height="34" rx="4" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="270.4" y="195.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">แสง</text>
+<rect x="299.18" y="172" width="66.7" height="34" rx="4" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="332.5" y="195.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">เกิดขึ้น</text>
+<rect x="371.88" y="172" width="35.08" height="34" rx="4" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="389.4" y="195.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">ใน</text>
+<rect x="412.96" y="172" width="119.4" height="34" rx="4" fill="#DCE8F5" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="472.7" y="195.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">คลอโรพลาสต์</text>
+<text x="40" y="242" font-size="13" text-anchor="start" fill="#1F4E79" font-weight="600">Typhoon 2.5 tokens (byte-level BPE): 26</text>
+<rect x="40" y="254" width="45.62" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="62.8" y="277.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">การ</text>
+<rect x="91.62" y="254" width="24.54" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="103.9" y="277.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">ส</text>
+<rect x="122.16" y="254" width="34.4" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="139.4" y="277.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">◌ัง</text>
+<rect x="162.56" y="254" width="45.62" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="185.4" y="277.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">เคร</text>
+<rect x="214.18" y="254" width="35.08" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="231.7" y="277.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">าะ</text>
+<rect x="255.26" y="254" width="24.54" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="267.5" y="277.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">ห</text>
+<rect x="285.8" y="254" width="23.86" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="297.7" y="277.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">◌์</text>
+<rect x="315.66" y="254" width="24.54" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="327.9" y="277.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">ด</text>
+<rect x="346.20000000000005" y="254" width="23.86" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="358.1" y="277.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">◌้</text>
+<rect x="376.06000000000006" y="254" width="35.08" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="393.6" y="277.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">วย</text>
+<rect x="417.14000000000004" y="254" width="45.62" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="440.0" y="277.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">แสง</text>
+<rect x="468.76000000000005" y="254" width="35.08" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="486.3" y="277.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">เก</text>
+<rect x="509.84000000000003" y="254" width="34.4" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="527.0" y="277.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">◌ิด</text>
+<rect x="550.24" y="254" width="24.54" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="562.5" y="277.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">ข</text>
+<rect x="580.78" y="254" width="23.86" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="592.7" y="277.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">◌ึ</text>
+<rect x="610.64" y="254" width="23.86" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="622.6" y="277.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">◌้</text>
+<rect x="640.5" y="254" width="24.54" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="652.8" y="277.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">น</text>
+<rect x="671.04" y="254" width="35.08" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="688.6" y="277.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">ใน</text>
+<rect x="712.12" y="254" width="35.08" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="729.7" y="277.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">คล</text>
+<rect x="753.2" y="254" width="24.54" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="765.5" y="277.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">อ</text>
+<rect x="783.74" y="254" width="35.08" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="801.3" y="277.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">โร</text>
+<rect x="824.82" y="254" width="24.54" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="837.1" y="277.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">พ</text>
+<rect x="855.36" y="254" width="35.08" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="872.9" y="277.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">ลา</text>
+<rect x="40" y="298" width="24.54" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="52.3" y="321.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">ส</text>
+<rect x="70.53999999999999" y="298" width="24.54" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="82.8" y="321.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">ต</text>
+<rect x="101.07999999999998" y="298" width="23.86" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="113.0" y="321.5" font-size="17" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">◌์</text>
+<text x="40" y="368" font-size="13" text-anchor="start" fill="#1F4E79" font-weight="600">English, same length: 7 tokens</text>
+<rect x="40" y="380" width="66.2" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="73.1" y="402.5" font-size="15" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">Photos</text>
+<rect x="112.2" y="380" width="83.6" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="154.0" y="402.5" font-size="15" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">ynthesis</text>
+<rect x="201.8" y="380" width="83.6" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="243.6" y="402.5" font-size="15" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">_happens</text>
+<rect x="291.4" y="380" width="40.099999999999994" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="311.4" y="402.5" font-size="15" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">_in</text>
+<rect x="337.5" y="380" width="48.8" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="361.9" y="402.5" font-size="15" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">_the</text>
+<rect x="392.3" y="380" width="66.2" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="425.4" y="402.5" font-size="15" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">_chlor</text>
+<rect x="464.5" y="380" width="66.2" height="34" rx="4" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.2"/>
+<text x="497.6" y="402.5" font-size="15" text-anchor="middle" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif' fill="#111111">oplast</text>
+<text x="40" y="448" font-size="12" text-anchor="start" fill="#444444">◌ marks a vowel or tone mark that became a token without its consonant. _ marks a leading space.</text>
+<text x="40" y="468" font-size="12" text-anchor="start" fill="#444444">Whole test set: Thai 1.774 characters per token, English 4.609, so Thai needs 2.6 times as many tokens per character.</text>
+</svg>

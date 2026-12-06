@@ -1,0 +1,372 @@
+[
+ {
+  "text": "บทคัดย่อ",
+  "page": 6,
+  "listed": true
+ },
+ {
+  "text": "บทที่ 1 ภาพรวมของ NLP pipeline",
+  "page": 7,
+  "listed": true
+ },
+ {
+  "text": "1.1 ขอบเขตของรายงาน",
+  "page": 7,
+  "listed": true
+ },
+ {
+  "text": "1.2 ลำดับขั้นของ pipeline",
+  "page": 7,
+  "listed": true
+ },
+ {
+  "text": "รูปที่ 1.1 ลำดับขั้นของ NLP pipeline ตั้งแต่ไฟล์บทเรียนจนถึงชุดคำถามที่ผ่านการตรวจ",
+  "page": 8,
+  "listed": true
+ },
+ {
+  "text": "1.3 model และชุดข้อมูล",
+  "page": 8,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 1.1 model และหน้าที่",
+  "page": 8,
+  "listed": true
+ },
+ {
+  "text": "รูปที่ 1.2 บทบาทของ model แบบ encoder และแบบ decoder",
+  "page": 9,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 1.2 ชุดข้อมูลของการวัด",
+  "page": 10,
+  "listed": true
+ },
+ {
+  "text": "1.4 สรุปผลการวัดและหัวข้อในรายวิชา",
+  "page": 10,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 1.3 สรุปผลการวัดของแต่ละขั้น",
+  "page": 10,
+  "listed": true
+ },
+ {
+  "text": "1.5 ข้อตกลงในการเขียน",
+  "page": 11,
+  "listed": true
+ },
+ {
+  "text": "บทที่ 2 การดึงข้อความ OCR และการทำให้ข้อความเป็นรูปแบบมาตรฐาน",
+  "page": 12,
+  "listed": true
+ },
+ {
+  "text": "2.1 รูปแบบไฟล์บทเรียน",
+  "page": 12,
+  "listed": true
+ },
+ {
+  "text": "2.2 ชั้นข้อความของ PDF และการซ่อมตัวอักษรไทย",
+  "page": 12,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 2.1 การซ่อมตัวอักษรไทยในชั้นข้อความของ PDF",
+  "page": 12,
+  "listed": true
+ },
+ {
+  "text": "2.3 สไลด์ หน้าเอกสาร และการเลือกหน้าไป OCR",
+  "page": 13,
+  "listed": true
+ },
+ {
+  "text": "รูปที่ 2.1 การอ่าน PDF หนึ่งหน้า ตั้งแต่ชั้นข้อความจนถึงการรวมผลของ OCR",
+  "page": 13,
+  "listed": true
+ },
+ {
+  "text": "2.4 การเลือก model OCR และผลการอ่านไฟล์สไลด์ทั้งชุด",
+  "page": 14,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 2.2 ผลของ model OCR",
+  "page": 14,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 2.3 ผลการอ่านไฟล์สไลด์ส่วนตัวทั้งชุด",
+  "page": 15,
+  "listed": true
+ },
+ {
+  "text": "2.5 การทำให้ข้อความเป็นรูปแบบมาตรฐาน การระบุภาษา และการตัดประโยค",
+  "page": 16,
+  "listed": true
+ },
+ {
+  "text": "บทที่ 3 การแบ่ง chunk และ tokenization",
+  "page": 17,
+  "listed": true
+ },
+ {
+  "text": "3.1 tokenization 3 แบบในระบบ",
+  "page": 17,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 3.1 tokenizer ที่ระบบใช้",
+  "page": 17,
+  "listed": true
+ },
+ {
+  "text": "รูปที่ 3.1 การตัดคำด้วย newmm เทียบกับ token ของ BPE",
+  "page": 18,
+  "listed": true
+ },
+ {
+  "text": "3.2 ต้นทุน token ของภาษาไทย",
+  "page": 18,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 3.2 ต้นทุน token ของ tokenizer ของ generator",
+  "page": 18,
+  "listed": true
+ },
+ {
+  "text": "3.3 การแบ่ง chunk",
+  "page": 19,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 3.3 การตรวจขนาด chunk ด้วย tokenizer จริง",
+  "page": 20,
+  "listed": true
+ },
+ {
+  "text": "บทที่ 4 การค้นคืน",
+  "page": 21,
+  "listed": true
+ },
+ {
+  "text": "4.1 การค้นคืนใน pipeline",
+  "page": 21,
+  "listed": true
+ },
+ {
+  "text": "4.2 วิธีค้นคืน 3 แบบ",
+  "page": 21,
+  "listed": true
+ },
+ {
+  "text": "4.3 ชุดข้อมูลและตัวชี้วัด",
+  "page": 22,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 4.1 ชุดข้อมูลของการวัดการค้นคืน",
+  "page": 22,
+  "listed": true
+ },
+ {
+  "text": "4.4 ผลการเปรียบเทียบ",
+  "page": 22,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 4.2 ผลของการค้นคืนเมื่อใช้ BGE-M3",
+  "page": 22,
+  "listed": true
+ },
+ {
+  "text": "4.5 การเลือกค่าคงที่ของ RRF และ BM25",
+  "page": 23,
+  "listed": true
+ },
+ {
+  "text": "รูปที่ 4.1 MRR@10 ของการค้นคืนแบบ hybrid ที่ค่า k ของ RRF ต่าง ๆ",
+  "page": 24,
+  "listed": true
+ },
+ {
+  "text": "บทที่ 5 การวางแผน การสร้าง และการตรวจคำถาม",
+  "page": 26,
+  "listed": true
+ },
+ {
+  "text": "5.1 การวางแผนชุดคำถาม",
+  "page": 26,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 5.1 ค่าเริ่มต้นของการวางแผน",
+  "page": 26,
+  "listed": true
+ },
+ {
+  "text": "5.2 prompt และการสร้างคำถาม",
+  "page": 27,
+  "listed": true
+ },
+ {
+  "text": "5.3 การตรวจคำถาม",
+  "page": 27,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 5.2 การตรวจประเภท reject ของคำถามแบบคำตอบเดียว",
+  "page": 28,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 5.3 สัดส่วนประโยคที่ผ่านเกณฑ์ประโยคอ้างอิง 0.85",
+  "page": 29,
+  "listed": true
+ },
+ {
+  "text": "5.4 repair round และการหาประโยคอ้างอิง",
+  "page": 29,
+  "listed": true
+ },
+ {
+  "text": "บทที่ 6 การ fine-tune generator",
+  "page": 31,
+  "listed": true
+ },
+ {
+  "text": "6.1 เหตุผลของการ fine-tune",
+  "page": 31,
+  "listed": true
+ },
+ {
+  "text": "6.2 ข้อมูลฝึก",
+  "page": 31,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 6.1 ชุดข้อมูลฝึกรุ่นที่ 1 และรุ่นที่ 2",
+  "page": 31,
+  "listed": true
+ },
+ {
+  "text": "6.3 chat template และ loss",
+  "page": 33,
+  "listed": true
+ },
+ {
+  "text": "6.4 การตั้งค่า LoRA",
+  "page": 33,
+  "listed": true
+ },
+ {
+  "text": "6.5 loss และ perplexity",
+  "page": 34,
+  "listed": true
+ },
+ {
+  "text": "รูปที่ 6.1 loss ของชุด validation ระหว่างการฝึก model ที่ fine-tune แล้ว รุ่นที่ 1",
+  "page": 34,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 6.2 loss และ perplexity ของ model ที่ fine-tune แล้ว รุ่นที่ 1",
+  "page": 34,
+  "listed": true
+ },
+ {
+  "text": "6.6 การส่งออกและผลโดยย่อ",
+  "page": 35,
+  "listed": true
+ },
+ {
+  "text": "บทที่ 7 การประเมินผล",
+  "page": 36,
+  "listed": true
+ },
+ {
+  "text": "7.1 วิธีประเมินคุณภาพของคำถาม",
+  "page": 36,
+  "listed": true
+ },
+ {
+  "text": "7.2 อัตราการผ่านของ generator",
+  "page": 36,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 7.1 อัตราการผ่านการตรวจหลัง repair round 1 รอบ วัดด้วย checker Gemma 3 4B",
+  "page": 36,
+  "listed": true
+ },
+ {
+  "text": "7.3 ความถูกต้องของ checker",
+  "page": 38,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 7.2 Gemma 3 4B กับ Typhoon 2.5 Qwen3 4B บนตัวอย่าง 560 ข้อ (ถ่วงน้ำหนัก)",
+  "page": 39,
+  "listed": true
+ },
+ {
+  "text": "รูปที่ 7.1 อัตราการปฏิเสธผิดและอัตราการยอมรับผิดระดับคำถามของ checker 2 ตัว",
+  "page": 40,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 7.3 confusion matrix ของ checker ระดับคำถาม (ไม่ถ่วงน้ำหนัก กลุ่มบวกคือคำถามที่มีข้อบกพร่อง)",
+  "page": 40,
+  "listed": true
+ },
+ {
+  "text": "7.4 ความทับซ้อนกับคำถามอ้างอิง",
+  "page": 41,
+  "listed": true
+ },
+ {
+  "text": "7.5 ความเร็ว",
+  "page": 42,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 7.4 เวลาต่อ job บน GPU RTX A6000",
+  "page": 42,
+  "listed": true
+ },
+ {
+  "text": "บทที่ 8 ข้อจำกัดของผลการวัด",
+  "page": 44,
+  "listed": true
+ },
+ {
+  "text": "8.1 สิ่งที่ตัวเลขยืนยันได้",
+  "page": 44,
+  "listed": true
+ },
+ {
+  "text": "8.2 ข้อจำกัดของการวัด",
+  "page": 44,
+  "listed": true
+ },
+ {
+  "text": "ตารางที่ 8.1 ข้อจำกัดของการวัด",
+  "page": 44,
+  "listed": true
+ },
+ {
+  "text": "8.3 สิ่งที่ยังไม่ได้วัด",
+  "page": 45,
+  "listed": true
+ },
+ {
+  "text": "เอกสารอ้างอิง",
+  "page": 46,
+  "listed": true
+ }
+]

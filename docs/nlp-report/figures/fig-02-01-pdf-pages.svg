@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="960" height="606" viewBox="0 0 960 606" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>
+<title>How one PDF page is read</title>
+<desc>Flow chart for one PDF page: read the text layer with pypdf, repair Thai characters, decide whether the file is a slide deck (slides lose repeated footers and get a Slide N heading; other pages lose repeated top and bottom lines and wrapped lines are joined), then decide whether the page needs OCR (fewer than 40 visible characters and a picture covering at least 10 percent). OCR pages are rendered at 150 dpi, read by Typhoon OCR 1.5 3B, cleaned and merged with the text layer before normalization.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker></defs>
+<rect x="0" y="0" width="960" height="606" fill="#FFFFFF"/>
+<text x="20" y="28" font-size="16" text-anchor="start" fill="#1F4E79" font-weight="600">Reading one PDF page</text>
+<text x="20" y="46" font-size="12" text-anchor="start" fill="#444444">[Flow chart; yellow diamonds are decisions]</text>
+<rect x="40" y="70" width="110" height="32" rx="16" fill="#EEEEEE" stroke="#6B6B6B" stroke-width="1.5"/>
+<text x="95" y="91" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">PDF page</text>
+<rect x="180" y="62" width="220" height="48" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="290.0" y="83.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Read text layer</text>
+<text x="290.0" y="100.0" font-size="12" text-anchor="middle" fill="#111111">pypdf</text>
+<rect x="430" y="62" width="490" height="48" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="675.0" y="83.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Thai repairs</text>
+<text x="675.0" y="100.0" font-size="12" text-anchor="middle" fill="#111111">unmapped glyphs, swapped SARA AA, split SARA AM, gaps in syllables</text>
+<polyline points="150,86 180,86" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="400,86 430,86" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="675,110 675,118 480,118" fill="none" stroke="#333333" stroke-width="1.5"/>
+<polyline points="480,118 480,128" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polygon points="480,128 600,160 480,192 360,160" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.5"/>
+<text x="480" y="165" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Slide deck?</text>
+<text x="30" y="132" font-size="12" text-anchor="start" fill="#444444">most pages aspect &gt;= 1.2 AND (presentation</text>
+<text x="30" y="146" font-size="12" text-anchor="start" fill="#444444">creator OR median &lt;= 700 characters)</text>
+<polyline points="360,160 200,160 200,200" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="345" y="154" font-size="12" text-anchor="middle" fill="#333333" font-weight="600">yes</text>
+<polyline points="600,160 760,160 760,200" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="615" y="154" font-size="12" text-anchor="middle" fill="#333333" font-weight="600">no</text>
+<rect x="40" y="200" width="320" height="56" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="200.0" y="217.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Slides</text>
+<text x="200.0" y="234.5" font-size="12" text-anchor="middle" fill="#111111">drop lines repeated on &gt;= 50% of slides,</text>
+<text x="200.0" y="249.5" font-size="12" text-anchor="middle" fill="#111111">add "## Slide N: title"</text>
+<rect x="600" y="200" width="320" height="56" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="760.0" y="217.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Other pages</text>
+<text x="760.0" y="234.5" font-size="12" text-anchor="middle" fill="#111111">drop repeated top and bottom lines,</text>
+<text x="760.0" y="249.5" font-size="12" text-anchor="middle" fill="#111111">join wrapped lines (Thai: no space)</text>
+<polyline points="200,256 200,270 480,270" fill="none" stroke="#333333" stroke-width="1.5"/>
+<polyline points="760,256 760,270 480,270" fill="none" stroke="#333333" stroke-width="1.5"/>
+<polyline points="480,270 480,284" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polygon points="480,284 600,316 480,348 360,316" fill="#FFF4D6" stroke="#B7791F" stroke-width="1.5"/>
+<text x="480" y="321" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">OCR?</text>
+<text x="480" y="366" font-size="12" text-anchor="middle" fill="#444444">&lt; 40 visible characters AND</text>
+<text x="480" y="380" font-size="12" text-anchor="middle" fill="#444444">largest picture &gt;= 10% of the page</text>
+<polyline points="600,316 680,316" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="640" y="308" font-size="12" text-anchor="middle" fill="#333333" font-weight="600">yes</text>
+<rect x="680" y="292" width="250" height="48" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="805.0" y="313.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Render page</text>
+<text x="805.0" y="330.0" font-size="12" text-anchor="middle" fill="#111111">150 dpi (pypdfium2)</text>
+<rect x="680" y="354" width="250" height="48" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="805.0" y="375.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Typhoon OCR 1.5 3B</text>
+<text x="805.0" y="392.0" font-size="12" text-anchor="middle" fill="#111111">its own training prompt</text>
+<rect x="680" y="416" width="250" height="52" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="805.0" y="439.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Clean</text>
+<text x="805.0" y="456.0" font-size="12" text-anchor="middle" fill="#111111">drop &lt;figure&gt; descriptions, page numbers</text>
+<rect x="680" y="482" width="250" height="56" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="805.0" y="499.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Merge</text>
+<text x="805.0" y="516.5" font-size="12" text-anchor="middle" fill="#111111">keep the text layer, add OCR lines</text>
+<text x="805.0" y="531.5" font-size="12" text-anchor="middle" fill="#111111">with partial_ratio &lt; 85</text>
+<polyline points="805,340 805,354" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="805,402 805,416" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="805,468 805,482" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="360,316 150,316 150,576 330,576" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="320" y="308" font-size="12" text-anchor="middle" fill="#333333" font-weight="600">no</text>
+<polyline points="805,538 805,576 630,576" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="330" y="556" width="300" height="40" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="480.0" y="573.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Normalize</text>
+<text x="480.0" y="590.0" font-size="12" text-anchor="middle" fill="#111111">section 2.5</text>
+</svg>

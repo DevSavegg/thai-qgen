@@ -11,6 +11,8 @@ sentence it came from. A web app, a JSON API and a command-line tool share the s
 **Specification (Thai, 114 pages):** [docs/spec/Thai-QGen-spec.pdf](docs/spec/Thai-QGen-spec.pdf).
 The Markdown chapters it is built from are in [docs/spec/](docs/spec/).
 
+**NLP report (Thai, NLP pipeline and experiments only):** [docs/nlp-report/Thai-QGen-NLP-report.pdf](docs/nlp-report/Thai-QGen-NLP-report.pdf).
+
 ![A finished question set from the English sample lesson: summary, filters and the first question with its key](docs/images/question-set.png)
 
 ```

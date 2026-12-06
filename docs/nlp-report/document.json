@@ -1,0 +1,28 @@
+{
+  "title": "รายงาน NLP pipeline ตั้งแต่การดึงข้อความถึงการประเมินผล",
+  "version": "1.0",
+  "pdf": "Thai-QGen-NLP-report.pdf",
+  "cover": "../spec/cover.local.yaml",
+  "chapters": [
+    "00-front.md",
+    "01-overview.md",
+    "02-input-extraction.md",
+    "03-chunking-tokenization.md",
+    "04-retrieval.md",
+    "05-generation-checking.md",
+    "06-fine-tuning.md",
+    "07-evaluation.md",
+    "08-limitations.md"
+  ],
+  "no_config_names": [
+    "00-",
+    "01-",
+    "02-",
+    "03-",
+    "04-",
+    "05-",
+    "06-",
+    "07-",
+    "08-"
+  ]
+}

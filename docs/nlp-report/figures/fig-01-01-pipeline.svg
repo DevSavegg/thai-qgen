@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="960" height="640" viewBox="0 0 960 640" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>
+<title>Thai-QGen NLP pipeline from lesson file to checked question set</title>
+<desc>Flow chart of the nine pipeline stages. Stages 1 to 3 (extract, normalize, chunk) run once per lesson and store newmm words for BM25 and BGE-M3 vectors. Stages 4 to 9 (retrieve, plan, generate, check, repair, locate evidence) run for every question-set job. A dashed box shows LoRA fine-tuning feeding the generator. A tag under each box names the chapter of the report that covers it.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333333"/></marker></defs>
+<rect x="0" y="0" width="960" height="640" fill="#FFFFFF"/>
+<text x="20" y="28" font-size="16" text-anchor="start" fill="#1F4E79" font-weight="600">NLP pipeline: lesson file to checked question set</text>
+<text x="20" y="46" font-size="12" text-anchor="start" fill="#444444">[Stages 1 to 3 run once per lesson; stages 4 to 9 run for every question-set job]</text>
+<text x="20" y="74" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">Per lesson, when it enters the library</text>
+<text x="20" y="290" font-size="12" text-anchor="start" fill="#1F4E79" font-weight="600">Per question-set job</text>
+<line x1="20" y1="270" x2="940" y2="270" stroke="#CCCCCC" stroke-width="1"/>
+<rect x="20" y="106" width="100" height="60" fill="#EEEEEE" stroke="#6B6B6B" stroke-width="1.5"/>
+<text x="70.0" y="125.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Lesson file</text>
+<text x="70.0" y="142.5" font-size="12" text-anchor="middle" fill="#444444">PDF, DOCX,</text>
+<text x="70.0" y="157.5" font-size="12" text-anchor="middle" fill="#444444">HTML, TXT, MD</text>
+<rect x="140" y="88" width="210" height="96" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="140" y1="110" x2="350" y2="110" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="245.0" y="104" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">1</text>
+<text x="245.0" y="129.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Extract</text>
+<text x="245.0" y="146.0" font-size="12" text-anchor="middle" fill="#111111">PDF text layer + Thai repairs</text>
+<text x="245.0" y="161.0" font-size="12" text-anchor="middle" fill="#111111">OCR of picture pages:</text>
+<text x="245.0" y="176.0" font-size="12" text-anchor="middle" fill="#111111">Typhoon OCR 1.5 3B, 150 dpi</text>
+<text x="245.0" y="199" font-size="12" text-anchor="middle" fill="#444444" font-style="italic">Ch. 2</text>
+<rect x="370" y="88" width="150" height="96" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="370" y1="110" x2="520" y2="110" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="445.0" y="104" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">2</text>
+<text x="445.0" y="136.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Normalize</text>
+<text x="445.0" y="153.5" font-size="12" text-anchor="middle" fill="#111111">NFC, Thai mark order,</text>
+<text x="445.0" y="168.5" font-size="12" text-anchor="middle" fill="#111111">language, sentences</text>
+<text x="445.0" y="199" font-size="12" text-anchor="middle" fill="#444444" font-style="italic">Ch. 2</text>
+<rect x="540" y="88" width="180" height="96" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="540" y1="110" x2="720" y2="110" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="630.0" y="104" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">3</text>
+<text x="630.0" y="129.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Chunk</text>
+<text x="630.0" y="146.0" font-size="12" text-anchor="middle" fill="#111111">&lt;= 1,200 estimated</text>
+<text x="630.0" y="161.0" font-size="12" text-anchor="middle" fill="#111111">tokens, heading-aware,</text>
+<text x="630.0" y="176.0" font-size="12" text-anchor="middle" fill="#111111">no overlap</text>
+<text x="630.0" y="199" font-size="12" text-anchor="middle" fill="#444444" font-style="italic">Ch. 3</text>
+<rect x="740" y="94" width="210" height="34" fill="#F3F6F9" stroke="none"/>
+<polyline points="950,94 740,94 740,128 950,128" fill="none" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="774" y1="94" x2="774" y2="128" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="757" y="116" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">D1</text>
+<text x="782" y="116" font-size="12" text-anchor="start" fill="#111111">newmm words (BM25)</text>
+<rect x="740" y="144" width="210" height="34" fill="#F3F6F9" stroke="none"/>
+<polyline points="950,144 740,144 740,178 950,178" fill="none" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="774" y1="144" x2="774" y2="178" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="757" y="166" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">D2</text>
+<text x="782" y="166" font-size="12" text-anchor="start" fill="#111111">BGE-M3 vectors, 1,024-d</text>
+<polyline points="120,136 140,136" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="350,136 370,136" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="520,136 540,136" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="720,118 740,111" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="720,154 740,161" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="845,178 845,250 190,250" fill="none" stroke="#333333" stroke-width="1.5"/>
+<polyline points="190,250 190,306" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="480" y="244" font-size="12" text-anchor="middle" fill="#444444">chunks with their words and vectors</text>
+<rect x="30" y="306" width="200" height="96" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="30" y1="328" x2="230" y2="328" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="130.0" y="322" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">4</text>
+<text x="130.0" y="347.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Retrieve</text>
+<text x="130.0" y="364.0" font-size="12" text-anchor="middle" fill="#111111">topic mode only;</text>
+<text x="130.0" y="379.0" font-size="12" text-anchor="middle" fill="#111111">BM25 + embedding search,</text>
+<text x="130.0" y="394.0" font-size="12" text-anchor="middle" fill="#111111">RRF k = 1, top 50 each</text>
+<text x="130.0" y="417" font-size="12" text-anchor="middle" fill="#444444" font-style="italic">Ch. 4</text>
+<rect x="280" y="306" width="200" height="96" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="280" y1="328" x2="480" y2="328" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="380.0" y="322" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">5</text>
+<text x="380.0" y="347.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Plan slots</text>
+<text x="380.0" y="364.0" font-size="12" text-anchor="middle" fill="#111111">chunk, Bloom level,</text>
+<text x="380.0" y="379.0" font-size="12" text-anchor="middle" fill="#111111">difficulty, type,</text>
+<text x="380.0" y="394.0" font-size="12" text-anchor="middle" fill="#111111">key position</text>
+<text x="380.0" y="417" font-size="12" text-anchor="middle" fill="#444444" font-style="italic">Ch. 5</text>
+<rect x="520" y="306" width="240" height="96" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="520" y1="328" x2="760" y2="328" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="640.0" y="322" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">6</text>
+<text x="640.0" y="347.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Generate</text>
+<text x="640.0" y="364.0" font-size="12" text-anchor="middle" fill="#111111">Typhoon 2.5 Qwen3 4B, full prompt,</text>
+<text x="640.0" y="379.0" font-size="12" text-anchor="middle" fill="#111111">or fine-tuned model, short prompt;</text>
+<text x="640.0" y="394.0" font-size="12" text-anchor="middle" fill="#111111">JSON schema, temperature 0.7</text>
+<text x="640.0" y="417" font-size="12" text-anchor="middle" fill="#444444" font-style="italic">Ch. 5</text>
+<rect x="790" y="320" width="150" height="68" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="865.0" y="343.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Fine-tuning</text>
+<text x="865.0" y="360.5" font-size="12" text-anchor="middle" fill="#111111">LoRA r = 32,</text>
+<text x="865.0" y="375.5" font-size="12" text-anchor="middle" fill="#111111">GGUF Q4_K_M</text>
+<text x="865.0" y="403" font-size="12" text-anchor="middle" fill="#444444" font-style="italic">Ch. 6</text>
+<polyline points="230,354 280,354" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="480,354 520,354" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="790,354 760,354" fill="none" stroke="#333333" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<rect x="520" y="468" width="240" height="96" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="520" y1="490" x2="760" y2="490" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="640.0" y="484" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">7</text>
+<text x="640.0" y="509.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Check</text>
+<text x="640.0" y="526.0" font-size="12" text-anchor="middle" fill="#111111">code checks; checker at temp. 0</text>
+<text x="640.0" y="541.0" font-size="12" text-anchor="middle" fill="#111111">with chunk and closed book;</text>
+<text x="640.0" y="556.0" font-size="12" text-anchor="middle" fill="#111111">duplicate if cosine &gt;= 0.85</text>
+<text x="640.0" y="579" font-size="12" text-anchor="middle" fill="#444444" font-style="italic">Ch. 5</text>
+<rect x="280" y="468" width="200" height="96" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="280" y1="490" x2="480" y2="490" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="380.0" y="484" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">8</text>
+<text x="380.0" y="516.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Repair</text>
+<text x="380.0" y="533.5" font-size="12" text-anchor="middle" fill="#111111">1 repair round</text>
+<text x="380.0" y="548.5" font-size="12" text-anchor="middle" fill="#111111">+ 2 tries for empty slots</text>
+<text x="380.0" y="579" font-size="12" text-anchor="middle" fill="#444444" font-style="italic">Ch. 5</text>
+<rect x="30" y="468" width="200" height="96" rx="10" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<line x1="30" y1="490" x2="230" y2="490" stroke="#1F4E79" stroke-width="1.2"/>
+<text x="130.0" y="484" font-size="12" text-anchor="middle" fill="#111111" font-weight="600">9</text>
+<text x="130.0" y="509.0" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Locate evidence</text>
+<text x="130.0" y="526.0" font-size="12" text-anchor="middle" fill="#111111">evidence sentence</text>
+<text x="130.0" y="541.0" font-size="12" text-anchor="middle" fill="#111111">as offsets in the</text>
+<text x="130.0" y="556.0" font-size="12" text-anchor="middle" fill="#111111">normalized lesson</text>
+<text x="130.0" y="579" font-size="12" text-anchor="middle" fill="#444444" font-style="italic">Ch. 5</text>
+<polyline points="710,402 710,468" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="520,516 480,516" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="280,516 230,516" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="420,468 420,436 580,436 580,402" fill="none" stroke="#333333" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<text x="500" y="430" font-size="12" text-anchor="middle" fill="#444444">failed or empty slots</text>
+<rect x="290" y="596" width="300" height="34" fill="#EEEEEE" stroke="#6B6B6B" stroke-width="1.5"/>
+<text x="440.0" y="617.5" font-size="13" text-anchor="middle" fill="#111111" font-weight="600">Checked question set</text>
+<polyline points="60,564 60,613 290,613" fill="none" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="600" y="618" font-size="12" text-anchor="start" fill="#444444" font-style="italic">evaluated in Ch. 7</text>
+</svg>

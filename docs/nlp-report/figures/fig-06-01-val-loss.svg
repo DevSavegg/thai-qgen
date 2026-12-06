@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="960" height="470" viewBox="0 0 960 470" font-family='"IBM Plex Sans Thai", "Segoe UI Symbol", sans-serif'>
+<title>Held-out loss of fine-tuned model 1 during training</title>
+<desc>Line chart of the validation loss of fine-tuned model 1 at eight points between epoch 0.26 and 2.00, for all 68 validation rows, the 50 SciQ English rows and the 18 Thai rows written by the base model. All three lines fall during the first epoch and stay flat after about epoch 1.3; the Thai line is the lowest.</desc>
+<rect x="0" y="0" width="960" height="470" fill="#FFFFFF"/>
+<text x="24" y="32" font-size="16" font-weight="600" fill="#111111">Held-out loss of fine-tuned model 1 (cross-entropy per completion token)</text>
+<line x1="110" y1="400.0" x2="700" y2="400.0" stroke="#CCCCCC" stroke-width="1"/>
+<text x="100" y="404.0" font-size="12" text-anchor="end" fill="#333333">0.10</text>
+<line x1="110" y1="348.3" x2="700" y2="348.3" stroke="#CCCCCC" stroke-width="1"/>
+<text x="100" y="352.3" font-size="12" text-anchor="end" fill="#333333">0.15</text>
+<line x1="110" y1="296.7" x2="700" y2="296.7" stroke="#CCCCCC" stroke-width="1"/>
+<text x="100" y="300.7" font-size="12" text-anchor="end" fill="#333333">0.20</text>
+<line x1="110" y1="245.0" x2="700" y2="245.0" stroke="#CCCCCC" stroke-width="1"/>
+<text x="100" y="249.0" font-size="12" text-anchor="end" fill="#333333">0.25</text>
+<line x1="110" y1="193.3" x2="700" y2="193.3" stroke="#CCCCCC" stroke-width="1"/>
+<text x="100" y="197.3" font-size="12" text-anchor="end" fill="#333333">0.30</text>
+<line x1="110" y1="141.7" x2="700" y2="141.7" stroke="#CCCCCC" stroke-width="1"/>
+<text x="100" y="145.7" font-size="12" text-anchor="end" fill="#333333">0.35</text>
+<line x1="110" y1="90.0" x2="700" y2="90.0" stroke="#CCCCCC" stroke-width="1"/>
+<text x="100" y="94.0" font-size="12" text-anchor="end" fill="#333333">0.40</text>
+<line x1="110.0" y1="400" x2="110.0" y2="405" stroke="#333333" stroke-width="1"/>
+<text x="110.0" y="422" font-size="12" text-anchor="middle" fill="#333333">0.0</text>
+<line x1="257.5" y1="400" x2="257.5" y2="405" stroke="#333333" stroke-width="1"/>
+<text x="257.5" y="422" font-size="12" text-anchor="middle" fill="#333333">0.5</text>
+<line x1="405.0" y1="400" x2="405.0" y2="405" stroke="#333333" stroke-width="1"/>
+<text x="405.0" y="422" font-size="12" text-anchor="middle" fill="#333333">1.0</text>
+<line x1="552.5" y1="400" x2="552.5" y2="405" stroke="#333333" stroke-width="1"/>
+<text x="552.5" y="422" font-size="12" text-anchor="middle" fill="#333333">1.5</text>
+<line x1="700.0" y1="400" x2="700.0" y2="405" stroke="#333333" stroke-width="1"/>
+<text x="700.0" y="422" font-size="12" text-anchor="middle" fill="#333333">2.0</text>
+<line x1="110" y1="90" x2="110" y2="400" stroke="#333333" stroke-width="1.5"/>
+<line x1="110" y1="400" x2="700" y2="400" stroke="#333333" stroke-width="1.5"/>
+<text x="405" y="446" font-size="12" text-anchor="middle" fill="#444444">Epoch</text>
+<text x="34" y="245" font-size="12" text-anchor="middle" fill="#444444" transform="rotate(-90 34 245)">Validation loss</text>
+<polyline points="186.7,165.4 263.4,196.4 337.1,206.8 410.9,210.9 487.6,215.0 564.3,215.0 641.0,216.1 700.0,216.1" fill="none" stroke="#1F4E79" stroke-width="2"/>
+<circle cx="186.7" cy="165.4" r="4" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<circle cx="263.4" cy="196.4" r="4" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<circle cx="337.1" cy="206.8" r="4" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<circle cx="410.9" cy="210.9" r="4" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<circle cx="487.6" cy="215.0" r="4" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<circle cx="564.3" cy="215.0" r="4" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<circle cx="641.0" cy="216.1" r="4" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<circle cx="700.0" cy="216.1" r="4" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="712.0" y="220.1" font-size="12" fill="#111111">0.278</text>
+<text x="178.7" y="169.4" font-size="12" text-anchor="end" fill="#111111">0.327</text>
+<polyline points="186.7,138.6 263.4,157.2 337.1,164.4 410.9,171.6 487.6,172.7 564.3,173.7 641.0,172.7 700.0,173.7" fill="none" stroke="#1F4E79" stroke-width="2" stroke-dasharray="7 5"/>
+<circle cx="186.7" cy="138.6" r="4" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<circle cx="263.4" cy="157.2" r="4" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<circle cx="337.1" cy="164.4" r="4" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<circle cx="410.9" cy="171.6" r="4" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<circle cx="487.6" cy="172.7" r="4" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<circle cx="564.3" cy="173.7" r="4" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<circle cx="641.0" cy="172.7" r="4" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<circle cx="700.0" cy="173.7" r="4" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="712.0" y="177.7" font-size="12" fill="#111111">0.319</text>
+<text x="178.7" y="142.6" font-size="12" text-anchor="end" fill="#111111">0.353</text>
+<polyline points="186.7,250.2 263.4,314.2 337.1,332.8 410.9,330.8 487.6,342.1 564.3,340.1 641.0,342.1 700.0,342.1" fill="none" stroke="#1F4E79" stroke-width="2" stroke-dasharray="2 4"/>
+<rect x="183.2" y="246.7" width="7" height="7" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="259.9" y="310.7" width="7" height="7" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="333.6" y="329.3" width="7" height="7" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="407.4" y="327.3" width="7" height="7" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="484.1" y="338.6" width="7" height="7" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="560.8" y="336.6" width="7" height="7" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="637.5" y="338.6" width="7" height="7" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<rect x="696.5" y="338.6" width="7" height="7" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="712.0" y="346.1" font-size="12" fill="#111111">0.156</text>
+<text x="178.7" y="254.2" font-size="12" text-anchor="end" fill="#111111">0.245</text>
+<line x1="760" y1="120" x2="800" y2="120" stroke="#1F4E79" stroke-width="2"/>
+<circle cx="780" cy="120" r="4" fill="#1F4E79" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="808" y="124" font-size="12" fill="#333333">All (68 rows)</text>
+<line x1="760" y1="168" x2="800" y2="168" stroke="#1F4E79" stroke-width="2" stroke-dasharray="7 5"/>
+<circle cx="780" cy="168" r="4" fill="#E8F0FA" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="808" y="172" font-size="12" fill="#333333">SciQ</text>
+<text x="808" y="188" font-size="12" fill="#333333">English (50 rows)</text>
+<line x1="760" y1="216" x2="800" y2="216" stroke="#1F4E79" stroke-width="2" stroke-dasharray="2 4"/>
+<rect x="776.5" y="212.5" width="7" height="7" fill="#FFFFFF" stroke="#1F4E79" stroke-width="1.5"/>
+<text x="808" y="220" font-size="12" fill="#333333">Thai</text>
+<text x="808" y="236" font-size="12" fill="#333333">base-model items (18 rows)</text>
+</svg>
