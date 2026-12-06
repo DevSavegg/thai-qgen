@@ -8,6 +8,13 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Added
 
+- `notebooks/thai_qgen_pipeline.ipynb`, a notebook that sets up and runs the pipeline stage by
+  stage on Google Colab, a local machine or a rented GPU machine, and the test lessons as a
+  public Hugging Face dataset.
+- `tools/run_notebook.py` and the `Notebook smoke test` workflow, which run the notebook from top
+  to bottom on clean Linux machines without a GPU.
+- A privacy-check rule that rejects a notebook with saved cell outputs, and notebooks in the
+  wording check.
 - One repository layout: `backend/` (the `qgen` pipeline and the `qgen_api` service), `frontend/`,
   `training/`, `evaluation/`, `data/`, `docs/` and `tools/`, installed by a single `uv sync`.
 - `docs/api/openapi.yaml`, the JSON API contract.

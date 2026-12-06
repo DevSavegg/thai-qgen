@@ -28,6 +28,9 @@ evaluation/decks.local.json
 data/cache/reference_overlap/
 runs/reference_overlap/
 
+# Everything the pipeline notebook writes (environment, lessons, index, question sets)
+workspace/
+
 # Thai specification build output and local cover details
 docs/spec/build/out/
 docs/spec/cover.local.yaml

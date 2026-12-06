@@ -69,6 +69,31 @@ PowerShell (in a POSIX shell the commands are the same except where noted):
 For development, run `uv run qgen serve` and, in a second terminal, `npm run dev` inside
 `frontend/`. The app is then on `http://localhost:5173`, with `/api` proxied to the server.
 
+## Pipeline notebook
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/DevSavegg/thai-qgen/blob/main/notebooks/thai_qgen_pipeline.ipynb) <!-- privacy-check: allow -->
+
+[notebooks/thai_qgen_pipeline.ipynb](notebooks/thai_qgen_pipeline.ipynb) runs the NLP pipeline
+without the web app, one stage per section: chunking, indexing, hybrid search, generation with
+the checks, and export. The notebook sets itself up. It clones the project when it is opened on
+its own, creates a `workspace/` folder (`courses/`, `library/`, `outputs/`, `models/`,
+`downloads/`, `logs/`), installs the pipeline into `workspace/.venv` with uv, starts Ollama,
+pulls the models, and downloads the test lessons from the Hugging Face dataset
+[savegg/thai-qgen-lessons](https://huggingface.co/datasets/savegg/thai-qgen-lessons). <!-- privacy-check: allow -->
+
+- **Google Colab:** choose a T4 GPU runtime and run all cells. The first run takes about ten
+  minutes, mostly for downloads.
+- **Your own computer:** install Ollama, open the notebook in Jupyter or VS Code and run all
+  cells. The notebook's own files stay inside `workspace/`, which git ignores; Ollama keeps the
+  models in its own store.
+- **A rented GPU machine (Linux, root user):** run all cells. The notebook installs Ollama itself.
+
+The questions are written by the fine-tuned generator when the machine has it: Ollama already
+holds `qgen-typhoon-sft`, or the environment variables `QGEN_HF_MODEL_REPO` and `HF_TOKEN` give
+access to the private model repository. Everywhere else the notebook uses the public Typhoon 2.5
+Qwen3 4B. `.github/workflows/notebook.yml` runs the notebook from top to bottom on a clean Linux
+machine without a GPU.
+
 ## Configuration
 
 The web app needs no configuration. Scripts that call paid APIs or external services read their
@@ -174,6 +199,7 @@ evaluation/   measurement scripts, the review rubric and the reports
 deploy/       remote inference: the GPU pod's gateway, start script, model lock and launcher
 data/         frozen test lessons (data/test/); git-ignored library and training data
 docs/         architecture, API contract, design notes and decisions, Thai specification
+notebooks/    the pipeline notebook (Google Colab or a local machine)
 tools/        repository checks (privacy and wording)
 ```
 
