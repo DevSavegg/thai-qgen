@@ -23,7 +23,7 @@ from pdf_fixtures import FakeOcr
 
 import qgen_api.worker as worker_module
 from qgen import extract as qextract
-from qgen import pipeline
+from qgen import pipeline, remote
 from qgen.llm import LLMResult
 from qgen_api.worker import Clients
 
@@ -281,10 +281,12 @@ class TypedVerifier:
 
 def refuse_real_servers(monkeypatch):
     """
-    Two chunks per lesson, and any attempt to build a real model client fails the test.
+    Two chunks per lesson, the models on this machine whatever the shell's QGEN_OLLAMA_URL says,
+    and any attempt to build a real model client fails the test.
 
     @param monkeypatch the test's monkeypatch
     """
+    monkeypatch.delenv(remote.URL_ENV, raising=False)
     monkeypatch.setattr(pipeline, "CHUNK_MAX_TOKENS", 60)
     monkeypatch.setattr(pipeline, "CHUNK_MIN_TOKENS", 20)
 

@@ -49,6 +49,7 @@ from qgen_api.jobview import CHECK_LABELS, busy_text, load_job_view, stage_text
 from qgen_api.server import create_app
 from qgen_api.spa import NOT_BUILT
 from qgen import extract as qextract
+from qgen import remote
 from qgen.checks import BANNED_OPTION, CHECK_NAMES, CHECK_ORDER, FORM, STANDALONE
 from qgen.library import FAILED
 from qgen.llm import LLMError
@@ -244,6 +245,23 @@ def test_the_sample_lesson_and_how_each_lesson_was_read(client, store):
 
 
 # --- jobs -------------------------------------------------------------------------------------
+
+
+def test_the_composer_starts_on_the_fine_tuned_preset_while_the_models_are_remote(
+        client, store, monkeypatch):
+    upload(client, ("plants.json", lesson_json("plants", PLANTS)))
+    run(client)
+    monkeypatch.setenv(remote.URL_ENV, "https://gpu.example.com")
+    assert client.get("/api/meta").json()["default_preset"] == "sft-short"
+    remote_job = store.get_job(start_job(client))
+    assert remote_job.request["generator"] == "qgen-typhoon-sft"
+    assert remote_job.request["style"] == "short"
+    chosen = store.get_job(start_job(client, preset="typhoon-full"))
+    assert chosen.request["generator"] == "typhoon" and chosen.request["style"] == "full"
+
+    monkeypatch.setenv(remote.URL_ENV, "http://127.0.0.1:11434")
+    assert client.get("/api/meta").json()["default_preset"] == "typhoon-full"
+    assert store.get_job(start_job(client)).request["generator"] == "typhoon"
 
 
 def test_a_whole_lesson_job_from_the_form_runs_through_the_worker(client, store, fakes):

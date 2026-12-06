@@ -187,6 +187,9 @@ What changes for a remote URL (`backend/qgen/remote.py`):
   3 times in all, after 1 s and 2 s. Calls that already send a fixed seed send the same seed again.
 - Local URLs (127.0.0.1, localhost, ::1, 0.0.0.0) keep the earlier non-streaming requests, so
   local results do not change.
+- The composer starts on the "Fine-tuned, fast" preset, and a request to `POST /api/jobs` without
+  a preset uses it. With a local URL both start on "Typhoon, full prompt". The other presets stay
+  selectable (`REMOTE_DEFAULT_PRESET` in `backend/qgen_api/presets.py`).
 
 ## 6. Health check
 

@@ -41,6 +41,9 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Changed
 
+- With a remote model server (`QGEN_OLLAMA_URL` names another machine), a new question set starts
+  on the fine-tuned preset. With a local server it starts on Typhoon with the full prompt, as
+  before.
 - The API package is `qgen_api` (it was `app`).
 - Scripts that take `--verifier` default to `typhoon`, the verifier the app uses.
 - `evaluation/cloud/eval_setup.sh` pulls `gemma3:4b` only with `--with-gemma`.

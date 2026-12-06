@@ -14,8 +14,8 @@ the stand-alone check), temperature 0.7.
 The fields come from POST /api/jobs (JSON, schemas.JobCreate), and parse_job_spec checks each one
 and says what is wrong.
 
-Tuning knobs: PRESETS, DEFAULT_N_ITEMS, MAX_N_ITEMS, MAX_REPAIR_ROUNDS, SECONDS_PER_ITEM,
-DEFAULT_MIX, FORMS_ON.
+Tuning knobs: PRESETS, REMOTE_DEFAULT_PRESET, DEFAULT_N_ITEMS, MAX_N_ITEMS, MAX_REPAIR_ROUNDS,
+SECONDS_PER_ITEM, DEFAULT_MIX, FORMS_ON.
 """
 
 from __future__ import annotations
@@ -27,6 +27,7 @@ from typing import Any
 
 from qgen.planner import MAX_ITEMS
 from qgen.rag import TopicRequest
+from qgen.remote import RemoteConfig
 from qgen.retrieve import DEFAULT_MODE
 from qgen.schema import (
     DEFAULT_OPTIONS,
@@ -81,6 +82,24 @@ DEFAULT_PRESET = PRESETS[0].key
 Typhoon 2.5 4B with the full prompt: the generator the plan builds on
 (docs/design/decisions.md).
 """
+
+REMOTE_DEFAULT_PRESET = "sft-short"
+"""
+The preset the composer starts on while the models run on a remote server (QGEN_OLLAMA_URL names
+another machine): the fine-tuned generator, which that deployment is set up to serve
+(docs/deploy-runpod.md).
+"""
+
+
+def default_preset(config: RemoteConfig | None = None) -> str:
+    """
+    @param config the remote-inference settings (default RemoteConfig.from_env())
+    @return the key of the preset a new question set starts on: REMOTE_DEFAULT_PRESET while the
+            configured Ollama server is another machine, DEFAULT_PRESET otherwise
+    """
+    config = config or RemoteConfig.from_env()
+    return REMOTE_DEFAULT_PRESET if config.remote else DEFAULT_PRESET
+
 
 VERIFIER = "typhoon"
 """
@@ -419,7 +438,7 @@ def parse_job_spec(data: Mapping[str, Any], known_lessons: Sequence[str]) -> Job
                                   "Repair rounds")
     if not 0 <= repair_rounds <= MAX_REPAIR_ROUNDS:
         raise ValueError(f"Repair rounds must be between 0 and {MAX_REPAIR_ROUNDS}.")
-    preset = str(data.get("preset") or DEFAULT_PRESET)
+    preset = str(data.get("preset") or default_preset())
     preset_by_key(preset)
     verifier = _flag(data.get("verifier"), default=True)
     types = _types(data)
