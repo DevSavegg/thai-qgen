@@ -1,0 +1,529 @@
+{
+ "sheet_id": "0-60-202611082017",
+ "setups": [
+  "app",
+  "sft"
+ ],
+ "questions": {
+  "Q01": {
+   "setup": "sft",
+   "lesson_id": "th-earthquake",
+   "lang": "th",
+   "slot": 4,
+   "round": 1,
+   "repeat_of": null
+  },
+  "Q02": {
+   "setup": "sft",
+   "lesson_id": "en-chao-phraya",
+   "lang": "en",
+   "slot": 0,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q03": {
+   "setup": "app",
+   "lesson_id": "th-earthquake",
+   "lang": "th",
+   "slot": 4,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q04": {
+   "setup": "sft",
+   "lesson_id": "en-periodic-table",
+   "lang": "en",
+   "slot": 1,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q05": {
+   "setup": "app",
+   "lesson_id": "th-immune-system",
+   "lang": "th",
+   "slot": 2,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q06": {
+   "setup": "app",
+   "lesson_id": "th-supply-demand",
+   "lang": "th",
+   "slot": 1,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q07": {
+   "setup": "sft",
+   "lesson_id": "en-newton-laws",
+   "lang": "en",
+   "slot": 1,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q08": {
+   "setup": "app",
+   "lesson_id": "th-siamese-revolution",
+   "lang": "th",
+   "slot": 1,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q09": {
+   "setup": "app",
+   "lesson_id": "en-chao-phraya",
+   "lang": "en",
+   "slot": 5,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q10": {
+   "setup": "sft",
+   "lesson_id": "th-solar-system",
+   "lang": "th",
+   "slot": 0,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q11": {
+   "setup": "sft",
+   "lesson_id": "en-dna",
+   "lang": "en",
+   "slot": 3,
+   "round": 1,
+   "repeat_of": null
+  },
+  "Q12": {
+   "setup": "app",
+   "lesson_id": "th-ecosystem",
+   "lang": "th",
+   "slot": 4,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q13": {
+   "setup": "app",
+   "lesson_id": "en-periodic-table",
+   "lang": "en",
+   "slot": 2,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q14": {
+   "setup": "app",
+   "lesson_id": "en-greenhouse",
+   "lang": "en",
+   "slot": 0,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q15": {
+   "setup": "app",
+   "lesson_id": "th-moon",
+   "lang": "th",
+   "slot": 3,
+   "round": 1,
+   "repeat_of": null
+  },
+  "Q16": {
+   "setup": "sft",
+   "lesson_id": "th-ayutthaya",
+   "lang": "th",
+   "slot": 5,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q17": {
+   "setup": "app",
+   "lesson_id": "th-industrial-revolution",
+   "lang": "th",
+   "slot": 0,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q18": {
+   "setup": "sft",
+   "lesson_id": "th-siamese-revolution",
+   "lang": "th",
+   "slot": 1,
+   "round": 1,
+   "repeat_of": null
+  },
+  "Q19": {
+   "setup": "sft",
+   "lesson_id": "th-ecosystem",
+   "lang": "th",
+   "slot": 5,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q20": {
+   "setup": "app",
+   "lesson_id": "en-earthquake",
+   "lang": "en",
+   "slot": 4,
+   "round": 1,
+   "repeat_of": null
+  },
+  "Q21": {
+   "setup": "app",
+   "lesson_id": "en-ayutthaya",
+   "lang": "en",
+   "slot": 1,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q22": {
+   "setup": "sft",
+   "lesson_id": "en-ayutthaya",
+   "lang": "en",
+   "slot": 0,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q23": {
+   "setup": "sft",
+   "lesson_id": "en-ecosystem",
+   "lang": "en",
+   "slot": 0,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q24": {
+   "setup": "app",
+   "lesson_id": "th-greenhouse",
+   "lang": "th",
+   "slot": 1,
+   "round": 1,
+   "repeat_of": null
+  },
+  "Q25": {
+   "setup": "app",
+   "lesson_id": "en-atom",
+   "lang": "en",
+   "slot": 4,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q26": {
+   "setup": "app",
+   "lesson_id": "en-moon",
+   "lang": "en",
+   "slot": 1,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q27": {
+   "setup": "app",
+   "lesson_id": "th-solar-system",
+   "lang": "th",
+   "slot": 2,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q28": {
+   "setup": "sft",
+   "lesson_id": "en-solar-system",
+   "lang": "en",
+   "slot": 0,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q29": {
+   "setup": "app",
+   "lesson_id": "en-sukhothai",
+   "lang": "en",
+   "slot": 1,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q30": {
+   "setup": "sft",
+   "lesson_id": "th-evolution",
+   "lang": "th",
+   "slot": 1,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q31": {
+   "setup": "app",
+   "lesson_id": "en-dna",
+   "lang": "en",
+   "slot": 1,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q32": {
+   "setup": "sft",
+   "lesson_id": "th-supply-demand",
+   "lang": "th",
+   "slot": 4,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q33": {
+   "setup": "sft",
+   "lesson_id": "en-moon",
+   "lang": "en",
+   "slot": 4,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q34": {
+   "setup": "app",
+   "lesson_id": "th-atom",
+   "lang": "th",
+   "slot": 5,
+   "round": 1,
+   "repeat_of": null
+  },
+  "Q35": {
+   "setup": "app",
+   "lesson_id": "en-newton-laws",
+   "lang": "en",
+   "slot": 1,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q36": {
+   "setup": "sft",
+   "lesson_id": "th-periodic-table",
+   "lang": "th",
+   "slot": 5,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q37": {
+   "setup": "sft",
+   "lesson_id": "th-moon",
+   "lang": "th",
+   "slot": 3,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q38": {
+   "setup": "sft",
+   "lesson_id": "th-atom",
+   "lang": "th",
+   "slot": 4,
+   "round": 1,
+   "repeat_of": null
+  },
+  "Q39": {
+   "setup": "app",
+   "lesson_id": "th-dna",
+   "lang": "th",
+   "slot": 4,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q40": {
+   "setup": "sft",
+   "lesson_id": "th-immune-system",
+   "lang": "th",
+   "slot": 1,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q41": {
+   "setup": "sft",
+   "lesson_id": "en-greenhouse",
+   "lang": "en",
+   "slot": 1,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q42": {
+   "setup": "sft",
+   "lesson_id": "th-sukhothai",
+   "lang": "th",
+   "slot": 3,
+   "round": 1,
+   "repeat_of": null
+  },
+  "Q43": {
+   "setup": "sft",
+   "lesson_id": "th-magnet",
+   "lang": "th",
+   "slot": 2,
+   "round": 1,
+   "repeat_of": null
+  },
+  "Q44": {
+   "setup": "sft",
+   "lesson_id": "th-dna",
+   "lang": "th",
+   "slot": 5,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q45": {
+   "setup": "sft",
+   "lesson_id": "en-sukhothai",
+   "lang": "en",
+   "slot": 3,
+   "round": 1,
+   "repeat_of": null
+  },
+  "Q46": {
+   "setup": "app",
+   "lesson_id": "th-magnet",
+   "lang": "th",
+   "slot": 3,
+   "round": 1,
+   "repeat_of": null
+  },
+  "Q47": {
+   "setup": "app",
+   "lesson_id": "en-evolution",
+   "lang": "en",
+   "slot": 4,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q48": {
+   "setup": "sft",
+   "lesson_id": "en-supply-demand",
+   "lang": "en",
+   "slot": 3,
+   "round": 1,
+   "repeat_of": null
+  },
+  "Q49": {
+   "setup": "app",
+   "lesson_id": "en-solar-system",
+   "lang": "en",
+   "slot": 4,
+   "round": 1,
+   "repeat_of": null
+  },
+  "Q50": {
+   "setup": "app",
+   "lesson_id": "en-ecosystem",
+   "lang": "en",
+   "slot": 0,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q51": {
+   "setup": "sft",
+   "lesson_id": "en-evolution",
+   "lang": "en",
+   "slot": 2,
+   "round": 1,
+   "repeat_of": null
+  },
+  "Q52": {
+   "setup": "app",
+   "lesson_id": "th-chao-phraya",
+   "lang": "th",
+   "slot": 1,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q53": {
+   "setup": "sft",
+   "lesson_id": "en-atom",
+   "lang": "en",
+   "slot": 0,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q54": {
+   "setup": "sft",
+   "lesson_id": "th-newton-laws",
+   "lang": "th",
+   "slot": 3,
+   "round": 1,
+   "repeat_of": null
+  },
+  "Q55": {
+   "setup": "sft",
+   "lesson_id": "en-immune-system",
+   "lang": "en",
+   "slot": 0,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q56": {
+   "setup": "app",
+   "lesson_id": "th-evolution",
+   "lang": "th",
+   "slot": 5,
+   "round": 1,
+   "repeat_of": null
+  },
+  "Q57": {
+   "setup": "app",
+   "lesson_id": "en-magnet",
+   "lang": "en",
+   "slot": 1,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q58": {
+   "setup": "app",
+   "lesson_id": "th-sukhothai",
+   "lang": "th",
+   "slot": 0,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q59": {
+   "setup": "app",
+   "lesson_id": "en-immune-system",
+   "lang": "en",
+   "slot": 0,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q60": {
+   "setup": "sft",
+   "lesson_id": "en-earthquake",
+   "lang": "en",
+   "slot": 0,
+   "round": 0,
+   "repeat_of": null
+  },
+  "Q61": {
+   "setup": "app",
+   "lesson_id": "th-siamese-revolution",
+   "lang": "th",
+   "slot": 1,
+   "round": 0,
+   "repeat_of": "Q08"
+  },
+  "Q62": {
+   "setup": "app",
+   "lesson_id": "en-chao-phraya",
+   "lang": "en",
+   "slot": 5,
+   "round": 0,
+   "repeat_of": "Q09"
+  },
+  "Q63": {
+   "setup": "sft",
+   "lesson_id": "th-ecosystem",
+   "lang": "th",
+   "slot": 5,
+   "round": 0,
+   "repeat_of": "Q19"
+  },
+  "Q64": {
+   "setup": "app",
+   "lesson_id": "en-atom",
+   "lang": "en",
+   "slot": 4,
+   "round": 0,
+   "repeat_of": "Q25"
+  },
+  "Q65": {
+   "setup": "app",
+   "lesson_id": "th-supply-demand",
+   "lang": "th",
+   "slot": 1,
+   "round": 0,
+   "repeat_of": "Q06"
+  }
+ }
+}

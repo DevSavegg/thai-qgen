@@ -1,0 +1,7 @@
+{
+ "skipped_decks": ["duplicate-of-another-deck.pdf"],
+ "sample_th": [["thai-deck-a", 7], ["thai-deck-a", 8], ["thai-deck-b", 15]],
+ "sample_en": [["english-deck-a", 2], ["english-deck-b", 48]],
+ "sample_photo": [["thai-deck-c", 10], ["english-deck-c", 4]],
+ "raster_decks": ["thai-deck-a", "thai-deck-b", "english-deck-a"]
+}
