@@ -70,6 +70,11 @@ from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
+try:  # the word segmenter of the project; without it only the listed compounds stay whole
+    from pythainlp.tokenize import word_tokenize as thai_word_tokenize
+except ImportError:
+    thai_word_tokenize = None
+
 BUILD_DIR = Path(__file__).resolve().parent
 SPEC_DIR = BUILD_DIR.parent
 REPO_ROOT = SPEC_DIR.parents[1]
@@ -193,12 +198,49 @@ KEEP_NEXT_RE = re.compile(
 # header) also stays on one line, so the table does not squeeze its column and split the word.
 TABLE_CELL_RE = re.compile(r"<(t[dh])((?: [^>]*)?)>(.*?)</\1>", re.DOTALL)
 CELL_CODE_RE = re.compile(r"<code>([^<\s]+)</code>")
-LONG_CODE_RE = re.compile(r"(?<!<pre>)<code>([^<\s]+)</code>")
+LONG_CODE_RE = re.compile(r"(?<!<pre>)<code>([^<]+)</code>")
 SHORT_CODE_CHARS = 20
 SHORT_CELL_CHARS = 16
 # Outside tables, code longer than this gets break points: a line in front of a code span that
 # cannot break is spread across the page by the distributed alignment.
-INLINE_CODE_CHARS = 12
+INLINE_CODE_CHARS = 7
+# The endpoint tables of the API appendix have five columns of very different content. Their
+# columns get fixed widths (class endpoints in the style sheet), wide enough for every
+# operationId, and their code breaks after separators and, when it must, between the words of
+# a camel-case name.
+ENDPOINT_HEADER = "operationId"
+ENDPOINT_COLUMNS = (27, 25, 13, 11, 24)
+ANY_CODE_RE = re.compile(r"<code>([^<]+)</code>")
+# In code, a network address stays on one line with its port, and so does a command-line
+# option with its dashes (Chromium would break right after the dashes).
+HOST_PORT_RE = re.compile(r"(?<![\w.])(?:(?:\d{1,3}\.){3}\d{1,3}|localhost):\d{2,5}")
+OPTION_RE = re.compile(r"--?[A-Za-z][\w-]*(?:=\S+)?")
+OPTION_CHARS = 24
+# The line breaker of Chromium splits many Thai words in the middle. The build keeps each word
+# found by the PyThaiNLP segmenter on one line when it has 5 to 12 letters (a shorter word is a
+# single syllable, a longer one would stretch the line in front of it), and each compound
+# listed here, which the segmenter splits into two words. A reference such as "บทที่ 7" or
+# "ตารางที่ 6.7", a requirement ID and a duration with its unit stay on one line as well.
+THAI_RUN_RE = re.compile(r"[\u0e00-\u0e7f]+")
+THAI_WORD_CHARS = (5, 12)
+# A number stays on one line with the unit or the counted noun that follows it ("8 GB",
+# "30 วัน", "2 บทเรียน"), when that word has at most UNIT_CHARS letters.
+NUMBER_UNIT_RE = re.compile(r"(?<![\w.,])(\d[\d,.]* )(?:((?:GB|MB|KB|ms|px|pt|mm)\b)|([\u0e00-\u0e7f]+))")
+UNIT_CHARS = 8
+THAI_COMPOUNDS = (
+    "บทเรียน ผู้ใช้ ไม่ได้ คำตอบ ภาษาไทย ภาษาอังกฤษ ติดตั้ง ตัวเลือก รูปแบบ ค้นคืน ตัวอักษร เริ่มต้น "
+    "ใช้งาน หน้าจอ ขั้นตอน รหัสผ่าน ภาคผนวก อัปโหลด ความหมาย ข้อกำหนด ส่งออก เวกเตอร์ รายละเอียด "
+    "ผู้เรียน คำอธิบาย คำสั่ง เผยแพร่ ผู้จัดทำ ข้อจำกัด ผู้ดูแล ตรวจพินิจ ค่าว่าง เรียกใช้ เครื่องมือ "
+    "อภิธานศัพท์ ทับซ้อน องค์ประกอบ นำเข้า เชื่อมั่น ความเสี่ยง ความยาก ตรวจสอบ ตัวพิมพ์ "
+    "หน่วยความจำ ความต้องการ มิลลิวินาที ส่วนต่อประสาน เครื่องเดียว เชิงหน้าที่ ทีละข้อ "
+    "สัญญาอนุญาต ชุดคำถาม ค่าเริ่มต้น ตัวห้อย ความกว้าง ลิงก์เชิญ เข้าสู่ระบบ ชุดข้อมูล").split()
+KEEP_TOGETHER_RE = re.compile(
+    r"(?:บทที่|ตารางที่|รูปที่|หัวข้อ|ภาคผนวก|รุ่นที่|รุ่น|อันดับที่|ร้อยละ|เท่ากับ) "
+    r"(?:\d+(?:\.\d+)*|[ก-ฮ](?:\.\d+)?)(?![\dก-๙])|"
+    r"\d[\d,.]* (?:มิลลิวินาที|วินาที|นาที|ชั่วโมง)|"
+    r"N?FR-[A-Z]{2,5}-\d{2}|"
+    r"(?:(?<![\w.,])\d[\d,.]* )?(?:" + "|".join(sorted(THAI_COMPOUNDS, key=len, reverse=True)) + ")")
+HTML_TAG_RE = re.compile(r"(<[^>]+>)")
 # A list item whose letters are mostly Latin (an English reference) is justified between words;
 # spreading its letters apart, as the Thai distributed alignment does, makes it hard to read.
 LIST_ITEM_RE = re.compile(r"<li>((?:(?!<li>|</li>).)*)</li>", re.DOTALL)
@@ -206,7 +248,8 @@ LATIN_SHARE = 0.6
 # A table with more columns than this has no room to keep its short cells on one line.
 SHORT_CELL_MAX_COLUMNS = 6
 TABLE_RE = re.compile(r"<table>.*?</table>", re.DOTALL)
-CODE_BREAK_RE = re.compile(r"(?<=[_/.:=,-])(?=[A-Za-z&{\[])|(?<=[/:])(?=\d)")
+CODE_BREAK_RE = re.compile(r"(?<=[\w})\]][_/.,-])(?=[A-Za-z&{\[])|(?<=[\w/]/)(?=\d)")
+CAMEL_BREAK_RE = re.compile(r"(?<=[a-z])(?=[A-Z])")
 REQ_ID_CELL_RE = re.compile(r"<td>((?:FR-[A-Z]+|NFR|IR)-\d+)</td>")
 
 # Thai writing rules that a script can check (listed in docs/spec/README.md, "Source rules the build checks").
@@ -685,14 +728,15 @@ def endpoints_markdown(yaml_text: str, appendix_letter: str = "ค") -> str:
               "`docs/api/openapi.yaml` ทุกครั้งที่สร้างเอกสาร\n")]
     for number, (tag, ops) in enumerate(by_tag.items(), start=1):
         title = TAG_TITLES.get(tag, tag)
-        parts.append(f"*ตารางที่ {appendix_letter}.{number} endpoint กลุ่ม{title}*\n")
-        parts.append("| Method | Path | operationId | สิทธิ์ | Status | คำอธิบาย (จากข้อกำหนด) |")
-        parts.append("|---|---|---|---|---|---|")
+        gap = " " if title[:1].isascii() else ""
+        parts.append(f"*ตารางที่ {appendix_letter}.{number} endpoint กลุ่ม{gap}{title}*\n")
+        parts.append("| Endpoint | operationId | สิทธิ์ | Status | คำอธิบาย (จากข้อกำหนด) |")
+        parts.append("|---|---|---|---|---|")
         for op in ops:
             access = "สาธารณะ" if op["public"] else ("owner" if tag == "admin" else "ผู้ใช้ที่เข้าระบบ")
             codes = ", ".join(op["codes"])
             summary = op["summary"].replace("|", "\\|")
-            parts.append(f"| {op['method']} | `{op['path']}` | `{op['operation_id']}` | {access} "
+            parts.append(f"| `{op['method']} {op['path']}` | `{op['operation_id']}` | {access} "
                          f"| {codes} | {summary} |")
         parts.append("")
     return "\n".join(parts)
@@ -996,7 +1040,14 @@ def postprocess(body: str, doc: Document, root: Path, fonts_css: str = "",
                 few characters of plain text kept on one line when the table has few columns
         """
         head = match.group(0).split("</tr>", 1)[0]
-        narrow = len(re.findall(r"<th[ >]", head)) <= SHORT_CELL_MAX_COLUMNS
+        columns = len(re.findall(r"<th[ >]", head))
+        if ENDPOINT_HEADER in head and columns == len(ENDPOINT_COLUMNS):
+            widths = "".join(f'<col style="width: {width}%">' for width in ENDPOINT_COLUMNS)
+            fixed = ANY_CODE_RE.sub(
+                lambda code: "<code>" + breakable_code(code.group(1), camel=True) + "</code>",
+                match.group(0))
+            return fixed.replace("<table>", f'<table class="endpoints"><colgroup>{widths}</colgroup>', 1)
+        narrow = columns <= SHORT_CELL_MAX_COLUMNS
 
         def cell(found: re.Match) -> str:
             tag, attrs, inner = found.group(1), found.group(2), found.group(3)
@@ -1012,7 +1063,7 @@ def postprocess(body: str, doc: Document, root: Path, fonts_css: str = "",
     if typography is not None and typography.break_long_code:
         body = LONG_CODE_RE.sub(
             lambda match: match.group(0) if len(html.unescape(match.group(1))) <= INLINE_CODE_CHARS
-            else "<code>" + CODE_BREAK_RE.sub("<wbr>", match.group(1)) + "</code>", body)
+            else "<code>" + breakable_code(match.group(1)) + "</code>", body)
 
     def list_item(match: re.Match) -> str:
         """
@@ -1026,7 +1077,96 @@ def postprocess(body: str, doc: Document, root: Path, fonts_css: str = "",
         return match.group(0)
 
     body = LIST_ITEM_RE.sub(list_item, body)
+    if typography is not None and typography.break_long_code:
+        body = keep_thai_together(body)
     return body
+
+
+def breakable_code(code: str, camel: bool = False) -> str:
+    """
+    Gives the text of a code span its break points.
+
+    @param code the escaped text of a code span, without tags
+    @param camel whether the code may also break between the words of a camel-case name
+    @return the text with a break point after each separator inside a name, with each
+            command-line option kept on one line, and each network address kept with its port
+    """
+    def token(match: re.Match) -> str:
+        text = match.group(0)
+        if len(text) <= OPTION_CHARS and OPTION_RE.fullmatch(text):
+            return f'<span class="nb">{text}</span>'
+        text = CODE_BREAK_RE.sub("<wbr>", text)
+        if camel:
+            text = CAMEL_BREAK_RE.sub("<wbr>", text)
+        return HOST_PORT_RE.sub(r'<span class="nb">\g<0></span>', text)
+
+    return re.sub(r"\S+", token, code)
+
+
+def keep_thai_together(body: str) -> str:
+    """
+    Wraps in a span that stays on one line (class nb): each Thai word of 5 to 12 letters found
+    by the PyThaiNLP segmenter, each compound of THAI_COMPOUNDS, each reference to a numbered
+    chapter, table, figure, section or appendix, each requirement ID and each number with the
+    unit or the counted noun that follows it. Text inside code and inside tags is left as it is,
+    and no character of the text changes. Without PyThaiNLP only the listed compounds, the
+    references and a number with a Latin unit are wrapped.
+
+    @param body HTML of the document body
+    @return the HTML with those spans added
+    """
+    shortest, longest = THAI_WORD_CHARS
+
+    def split(run: str) -> list[str]:
+        found = thai_word_tokenize(run, engine="newmm") if thai_word_tokenize is not None else []
+        return found if "".join(found) == run else [run]
+
+    def whole(found: list[str]) -> str:
+        return "".join(f'<span class="nb">{word}</span>' if shortest <= len(word) <= longest else word
+                       for word in found)
+
+    def words(match: re.Match) -> str:
+        run = match.group(0)
+        return run if len(run) < shortest else whole(split(run))
+
+    def counted(match: re.Match) -> str:
+        number, unit, run = match.group(1), match.group(2), match.group(3)
+        if unit:
+            return f'<span class="nb">{number}{unit}</span>'
+        found = split(run)
+        if thai_word_tokenize is None or len(found[0]) > UNIT_CHARS:
+            return number + words(re.match(".*", run, re.DOTALL))
+        return f'<span class="nb">{number}{found[0]}</span>' + whole(found[1:])
+
+    def plain(part: str) -> str:
+        pieces, at = [], 0
+        for match in NUMBER_UNIT_RE.finditer(part):
+            pieces.append(THAI_RUN_RE.sub(words, part[at:match.start()]))
+            pieces.append(counted(match))
+            at = match.end()
+        pieces.append(THAI_RUN_RE.sub(words, part[at:]))
+        return "".join(pieces)
+
+    def text(part: str) -> str:
+        pieces, at = [], 0
+        for match in KEEP_TOGETHER_RE.finditer(part):
+            pieces.append(plain(part[at:match.start()]))
+            pieces.append(f'<span class="nb">{match.group(0)}</span>')
+            at = match.end()
+        pieces.append(plain(part[at:]))
+        return "".join(pieces)
+
+    parts = HTML_TAG_RE.split(body)
+    depth = 0
+    for index, part in enumerate(parts):
+        if index % 2:
+            if re.match(r"<(code|pre)[ >]", part):
+                depth += 1
+            elif re.match(r"</(code|pre)>", part):
+                depth = max(0, depth - 1)
+        elif part and not depth:
+            parts[index] = text(part)
+    return "".join(parts)
 
 
 def _split_caption(caption: str) -> tuple[str, str]:

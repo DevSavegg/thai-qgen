@@ -105,14 +105,14 @@ figure.fig {
   break-inside: avoid;
   text-align: center;
 }
-/* A figure never takes more than about five eighths of the text height, so that it moves to
+/* A figure never takes more than about four sevenths of the text height, so that it moves to
    the next page less often and leaves a smaller gap when it does. */
-figure.fig img { max-width: 100%; max-height: 155mm; height: auto; }
+figure.fig img { max-width: 100%; max-height: 140mm; height: auto; }
 
 ul, ol { margin: 0 0 0.35em 0; padding-left: 12.7mm; }
 li { margin: 0; break-inside: avoid; }
-/* An English reference is justified between its words, not between its letters. */
-li.latin { text-justify: inter-word; }
+/* An English reference is set flush left: justified, its long words leave wide gaps. */
+li.latin { text-justify: inter-word; text-align: left; }
 /* A list item that holds a code block may continue on the next page; kept whole, it would
    take its heading and introduction with it and leave a blank area behind. */
 li:has(pre) { break-inside: auto; }
@@ -156,7 +156,11 @@ code {
    separators (wbr), which the browser uses before it breaks inside a word. */
 body { overflow-wrap: break-word; }
 td code, th code { overflow-wrap: anywhere; }
-code.nw, td.nw, th.nw { white-space: nowrap; }
+code.nw, td.nw, th.nw, span.nb { white-space: nowrap; }
+/* The endpoint tables of the API appendix: fixed column widths (set by the build in a
+   colgroup), so that no column is squeezed to a few letters by its neighbours. */
+table.endpoints { table-layout: fixed; }
+table.endpoints code { font-size: 0.62em; }
 pre {
   background: var(--code-bg);
   border: 0.6pt solid var(--line);
@@ -167,6 +171,9 @@ pre {
   line-height: 1.35;
   text-align: left;
   font-size: 16pt;
+  /* A code block of up to four lines is not split between pages. */
+  orphans: 3;
+  widows: 2;
 }
 pre code { background: none; padding: 0; font-size: 0.6em; }
 
@@ -211,8 +218,10 @@ a { color: inherit; text-decoration: none; }
 /* Contents and lists of figures and tables */
 .toc { margin: 0; padding: 0; list-style: none; }
 .toc li { margin: 0; text-align: left; }
-.toc a { display: flex; align-items: baseline; gap: 6pt; }
-.toc .t { flex: 0 1 auto; }
+/* An entry too long for one line wraps early enough to leave room for its leader, and the
+   leader and the page number sit on its last line. */
+.toc a { display: flex; align-items: last baseline; gap: 6pt; }
+.toc .t { flex: 0 1 auto; max-width: calc(100% - 2.4em - 16mm); }
 .toc .dots { flex: 1 1 auto; border-bottom: 0.8pt dotted #555555; transform: translateY(-3pt); }
 .toc .pg { flex: 0 0 2.4em; text-align: right; }
 .toc .l1 { font-weight: 700; margin-top: 0.3em; }

@@ -209,7 +209,7 @@ def test_long_code_in_a_table_cell_breaks_after_its_separators(tmp_path):
     assert '<th><code class="nw">.env</code></th>' in sarabun
     assert "<code>QGEN_<wbr>OLLAMA_<wbr>FALLBACK_<wbr>URL</code>" in sarabun
     assert "<code>deploy/<wbr>runpod/<wbr>models.<wbr>lock.<wbr>json</code>" in sarabun
-    assert "<code>http://<wbr>127.0.0.1:<wbr>11434</code></td>" in sarabun
+    assert '<code>http://<wbr><span class="nb">127.0.0.1:11434</span></code></td>' in sarabun
     plex = bs.postprocess(html, bs.Document(body=""), tmp_path, typography=bs.TYPOGRAPHIES["plex"])
     assert "<wbr>" not in plex and "<code>QGEN_OLLAMA_FALLBACK_URL</code>" in plex
 
@@ -219,7 +219,8 @@ def test_long_code_in_a_paragraph_breaks_after_its_separators_and_a_code_block_d
               "```\nhttp://127.0.0.1:8000/setup?code=...\n```\n")
     body = bs.postprocess(bs.markdown_to_html(source), bs.Document(body=""), tmp_path,
                           typography=bs.TYPOGRAPHIES["sarabun"])
-    assert "<code>http://<wbr>127.0.0.1:<wbr>8000/<wbr>setup?code=...</code> แล้วตั้งค่า <code>.env</code>" in body
+    assert ('<code>http://<wbr><span class="nb">127.0.0.1:8000</span>/<wbr>setup?code=...</code> แล้ว'
+            '<span class="nb">ตั้งค่า</span> <code>.env</code>') in body
     assert "<code>QGEN_<wbr>OLLAMA_<wbr>URL</code>" in bs.postprocess(
         bs.markdown_to_html("ตัวแปร `QGEN_OLLAMA_URL` ในข้อความ"), bs.Document(body=""), tmp_path,
         typography=bs.TYPOGRAPHIES["sarabun"])
@@ -248,3 +249,71 @@ def test_a_label_stays_with_the_code_block_it_names(tmp_path):
     source = "# บทที่ 1 หนึ่ง\n\n`qgen.checks.PROMPT`\n\n```\nAnswer the question.\n```\n"
     body = bs.postprocess(bs.markdown_to_html(source), bs.Document(body=""), tmp_path)
     assert '<p class="keep-next"><code>qgen.checks.PROMPT</code></p>' in body
+
+
+def test_code_breaks_inside_a_name_and_not_before_a_port_a_value_or_an_option(tmp_path):
+    def printed(markdown: str) -> str:
+        return bs.postprocess(bs.markdown_to_html(markdown), bs.Document(body=""), tmp_path,
+                              typography=bs.TYPOGRAPHIES["sarabun"])
+
+    assert "<code>GET /api/<wbr>tasks/<wbr>{task_<wbr>id}</code>" in printed("เรียก `GET /api/tasks/{task_id}` ซ้ำ")
+    assert "<code>qgen_<wbr>session</code>" in printed("คุกกี้ `qgen_session` ของระบบ")
+    assert ('<code>QGEN_<wbr>MODEL=typhoon <span class="nb">--host</span> 0.0.0.0</code>'
+            in printed("ตั้ง `QGEN_MODEL=typhoon --host 0.0.0.0` ก่อน"))
+    assert ('<code><span class="nb">--host-header=rewrite</span></code>'
+            in printed("ห้ามใช้ตัวเลือก `--host-header=rewrite` กับคำสั่งนี้"))
+    assert "<code>qgen_<wbr>api</code>" in printed("อยู่ใน package `qgen_api` ของระบบ")
+    assert "<code>.env</code>" in printed("ไฟล์ `.env` ของระบบ")
+
+
+def test_a_thai_compound_and_a_numbered_reference_stay_on_one_line(tmp_path):
+    source = ("# บทที่ 1 หนึ่ง\n\nผู้ใช้เปิดบทเรียนตามตารางที่ 6.7 ของบทที่ 6 และภาคผนวก ก "
+              "โดยภาคผนวกของเอกสารใช้ `บทเรียน` ในหัวข้อ 6.3.1\n\n```\nบทเรียน\n```\n")
+    html = bs.markdown_to_html(source)
+    body = bs.postprocess(html, bs.Document(body=""), tmp_path, typography=bs.TYPOGRAPHIES["sarabun"])
+    for kept in ("ผู้ใช้", "บทเรียน", "ตารางที่ 6.7", "บทที่ 6", "ภาคผนวก ก", "ภาคผนวก", "หัวข้อ 6.3.1"):
+        assert f'<span class="nb">{kept}</span>' in body
+    assert "<code>บทเรียน</code>" in body and "<pre><code>บทเรียน\n</code></pre>" in body
+    assert bs.strip_tags(body) == bs.strip_tags(bs.postprocess(html, bs.Document(body=""), tmp_path))
+    assert "nb" not in bs.postprocess(html, bs.Document(body=""), tmp_path)
+
+
+def test_an_endpoint_table_gets_fixed_columns_and_breaks_in_its_code(tmp_path):
+    source = ("# ภาคผนวก ค API\n\nตารางที่ ค.1 แสดง endpoint\n\n*ตารางที่ ค.1 endpoint กลุ่ม task*\n\n"
+              "| Endpoint | operationId | สิทธิ์ | Status | คำอธิบาย |\n|---|---|---|---|---|\n"
+              "| `GET /api/items/{item_id}/regenerations` | `listItemRegenerations` | ผู้ใช้ | `200` | รายการ |\n")
+    body = bs.postprocess(bs.markdown_to_html(source), bs.Document(body=""), tmp_path,
+                          typography=bs.TYPOGRAPHIES["sarabun"])
+    assert '<table class="endpoints"><colgroup>' in body and body.count("<col style=") == 5
+    assert "<code>GET /api/<wbr>items/<wbr>{item_<wbr>id}/<wbr>regenerations</code>" in body
+    assert "<code>list<wbr>Item<wbr>Regenerations</code>" in body
+    assert "<code>200</code>" in body and 'class="nw"' not in body
+
+
+def test_an_endpoint_table_caption_separates_a_latin_group_name():
+    spec = ("paths:\n  /api/tasks/{task_id}:\n    get:\n      tags: [tasks]\n      operationId: getTask\n"
+            "      summary: Read a task\n      responses:\n        '200':\n          description: ok\n"
+            "  /api/lessons:\n    get:\n      tags: [lessons]\n      operationId: listLessons\n"
+            "      summary: List lessons\n      responses:\n        '200':\n          description: ok\n")
+    text = bs.endpoints_markdown(spec)
+    assert "endpoint กลุ่ม task ของ worker (tasks)*" in text
+    assert "endpoint กลุ่มบทเรียน (lessons)*" in text
+
+
+def test_a_line_breaks_only_between_thai_words(tmp_path):
+    pytest.importorskip("pythainlp")
+    source = ("# บทที่ 1 หนึ่ง\n\nดังนั้นผู้สอนจึงเชื่อมต่อกับระบบได้ร้อยละ 79 ภายใน 30.8 มิลลิวินาที "
+              "ตามความต้องการ FR-ACC-10 ของรุ่นที่ 2\n")
+    html = bs.markdown_to_html(source)
+    body = bs.postprocess(html, bs.Document(body=""), tmp_path, typography=bs.TYPOGRAPHIES["sarabun"])
+    for kept in ("ดังนั้น", "ผู้สอน", "เชื่อมต่อ", "ร้อยละ 79", "30.8 มิลลิวินาที", "FR-ACC-10", "รุ่นที่ 2"):
+        assert f'<span class="nb">{kept}</span>' in body
+    counted = bs.postprocess(bs.markdown_to_html("หน่วยความจำ 8 GB เก็บได้ 30 วันสำหรับ 2 บทเรียนของรุ่น 1.0"),
+                             bs.Document(body=""), tmp_path, typography=bs.TYPOGRAPHIES["sarabun"])
+    for kept in ("8 GB", "30 วัน", "2 บทเรียน", "รุ่น 1.0"):
+        assert f'<span class="nb">{kept}</span>' in counted
+    for kept in ():
+        assert f'<span class="nb">{kept}</span>' in body
+    assert '<span class="nb">จึง</span>' not in body and '<span class="nb">กับ</span>' not in body
+    assert bs.strip_tags(body) == bs.strip_tags(bs.postprocess(html, bs.Document(body=""), tmp_path))
+

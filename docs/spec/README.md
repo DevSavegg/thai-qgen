@@ -49,14 +49,29 @@ uv run --group docs python docs/spec/build/build_spec.py --check          # chec
   header row. A paragraph that introduces a table or a list stays on the page where that table or
   list starts (the build marks it with the class `keep-next`); so do a paragraph in front of a
   code block and a paragraph of at most 220 characters in front of a figure. A figure is never
-  split and is at most 155 mm tall.
+  split and is at most 140 mm tall.
 - Line breaks in the `sarabun` typography: short code in a table cell (up to 20 characters, no
-  spaces) stays on one line. Longer code in a table, and code of more than 12 characters in a
-  paragraph or a list, gets break points after its separators (`_`, `/`, `.`, `:`, `-`), so a
-  narrow column breaks a path or a setting name between its parts and a paragraph line in front
-  of a long code span is not stretched. A table cell that holds at most 16 characters of plain
+  spaces) stays on one line. Longer code in a table, and code of more than 8 characters in a
+  paragraph or a list, gets break points after a separator inside a name (`_`, `/`, `.`, `,`,
+  `-`), so a narrow column breaks a path or a setting name between its parts and a paragraph line
+  in front of a long code span is not stretched. Code never breaks before a port number, after
+  `=`, or inside the dashes of an option. A table cell that holds at most 16 characters of plain
   text stays on one line in a table of up to 6 columns. A list item whose letters are mostly
-  Latin (an English reference) is justified between words, not between letters.
+  Latin (an English reference) is set flush left.
+- Thai words: the line breaker of Chromium splits many Thai words in the middle. The build
+  segments the text with PyThaiNLP (`newmm`) and keeps each word of 5 to 12 letters on one line
+  (class `nb`), so a line breaks only between words. It does the same for the compounds of
+  `THAI_COMPOUNDS` in `build_spec.py`, for a reference to a numbered chapter, table, figure,
+  section or appendix with its number, for a requirement ID, and for a number with the unit or
+  the counted noun that follows it ("8 GB", "30 วัน").
+  The text itself is unchanged, so searching and copying from the PDF work as before.
+- In code, a command-line option stays on one line with its dashes, and a network address with
+  its port.
+- The endpoint tables of the API appendix (the tables with an `operationId` column) have fixed
+  column widths, wide enough for every operationId.
+- The lists of contents, figures and tables: an entry too long for one line wraps before the
+  page-number column, and its leader and page number sit on its last line.
+- A code block of up to four lines is not split between two pages.
 - A fenced code block indented under a list item is converted to an indented code block of that
   item before Python-Markdown runs, which reads a fence only at the left margin. The numbered
   list then continues after the block.
